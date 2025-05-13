@@ -223,17 +223,22 @@ module elem_convec
 
          end subroutine full_convec_ijk_H
 
-
+         !
+         !  Compute the split-form convective term using two-point fluxes
+         !
          subroutine full_convec_ijk(nelem,npoin,connec,Ngp,dNgp,He,gpvol,dlxigp_ip,xgp,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u,q,rho,pr,E,Rmass,Rmom,Rener,initialze,fact)
-
+          !_two_point
             implicit none
 
-            integer(4), intent(in)  :: nelem, npoin
-            integer(4), intent(in)  :: connec(nelem,nnode)
-            real(rp),    intent(in)  :: Ngp(ngaus,nnode), dNgp(ndime,nnode,ngaus)
-            real(rp),    intent(in)  :: He(ndime,ndime,ngaus,nelem),xgp(ngaus,ndime),dlxigp_ip(ngaus,ndime,porder+1)
-            real(rp),    intent(in)  :: gpvol(1,ngaus,nelem)
-            integer(4), intent(in)  :: invAtoIJK(porder+1,porder+1,porder+1),gmshAtoI(nnode), gmshAtoJ(nnode), gmshAtoK(nnode)
+            integer(4), intent(in)  :: nelem ! Number of elements
+            integer(4), intent(in)  :: npoin ! Number of points in the domain
+            integer(4), intent(in)  :: connec(nelem,nnode) ! Connectivity matrix that returns the global index of a point in an element
+            real(rp),    intent(in)  :: Ngp(ngaus,nnode), dNgp(ndime,nnode,ngaus) ! Not used here...
+            real(rp),    intent(in)  :: He(ndime,ndime,ngaus,nelem) ! Inverse of the mapping Jacobian He = J^{-1} (contains the contravariant basis vectors)
+            real(rp),    intent(in)  :: xgp(ngaus,ndime)! Not used here...
+            real(rp),    intent(in)  :: dlxigp_ip(ngaus,ndime,porder+1) ! Derivative of Lagrange interpolating polynomials
+            real(rp),    intent(in)  :: gpvol(1,ngaus,nelem) ! Mass matrix entry (quadrature weight multiplied by determinant of mapping Jacobian)
+            integer(4), intent(in)  :: invAtoIJK(porder+1,porder+1,porder+1),gmshAtoI(nnode), gmshAtoJ(nnode), gmshAtoK(nnode) ! Connectivity functions
             real(rp),    intent(in)  :: q(npoin,ndime), u(npoin,ndime), rho(npoin),pr(npoin), E(npoin)
             real(rp),    intent(inout) :: Rmass(npoin)
             real(rp),    intent(inout) :: Rmom(npoin,ndime)
@@ -244,13 +249,16 @@ module elem_convec
             integer(4)              :: ipoin(nnode)
             real(rp)                 :: Re_mom(nnode,ndime)
             real(rp)                 :: Re_mass(nnode), Re_ener(nnode),aux
-            real(rp)                 :: gradIsoRho(ndime),gradIsoP(ndime), gradIsoE(ndime),gradIsoU(ndime,ndime), gradIsoF(ndime,ndime,ndime), gradIsoQ(ndime,ndime), gradIsoFe(ndime,ndime),gradIsoRE(ndime),gradIsoFue(ndime,ndime), gradIsok(ndime),gradIsoRk(ndime),gradIsoFuk(ndime,ndime),gradIsoFk(ndime,ndime)
-            real(rp)                 :: gradRho(ndime),gradP(ndime),gradE(ndime),gradU(ndime,ndime),divF(ndime),divU,divFe,divQ,gradQ(ndime,ndime),gradIsoFuu(ndime,ndime,ndime),gradRE(ndime),divFue,gradk(ndime),divFk,gradRk(ndime),divFuk
+            real(rp)                 :: gradIsoF(ndime,ndime,ndime), gradIsoQ(ndime,ndime), gradIsoRE(ndime),gradIsok(ndime),gradIsoRk(ndime)
+            real(rp)                 :: gradRho(ndime),gradP(ndime),gradE(ndime),gradU(ndime,ndime),divF(ndime),divU,divFe,divQ,gradQ(ndime,ndime),gradRE(ndime),divFue,gradk(ndime),divFk,gradRk(ndime),divFuk
             real(rp)                 :: ul(nnode,ndime), ql(nnode,ndime), rhol(nnode), prl(nnode),El(nnode),fel(nnode,ndime),fl(nnode,ndime,ndime),fuul(nnode,ndime,ndime),divFuu(ndime),REl(nnode),fuel(nnode,ndime),kl(nnode),fkl(nnode,ndime),fukl(nnode,ndime),Rkl(nnode)
             real(rp), dimension(porder+1) :: dlxi_ip, dleta_ip, dlzeta_ip
             real(rp)  :: aux_fact = 1.0_rp
+            real(rp) :: volume_flux(5)
+            integer :: iigaus
 
             call nvtxStartRange("Full convection")
+            ! Initialize the RHS vectors to zero
             if(present(initialze)) then
                if (initialze .eqv. .true.) then
                !$acc kernels
@@ -291,7 +299,15 @@ module elem_convec
                      ql(inode,idime) = q(ipoin(inode),idime)
                   end do
                end do
-               !$acc loop vector private(dlxi_ip,dleta_ip,dlzeta_ip, gradIsoRho,gradIsoP,gradIsoRE,gradIsoRk, gradIsoE, gradIsok,gradIsoU, gradIsoF, gradIsoFuu, gradIsoQ, gradIsoFe,gradIsoFue,gradIsoFk,gradIsoFuk,gradRho,gradP,gradE,gradRE,gradk,gradRk,gradU,divF,divU,divQ,divFe,divFue,divFk,divFuk,gradQ,divFuu)
+
+               ! Initialize RHS
+               Re_mass = 0.0_rp
+               Re_mom = 0.0_rp
+               Re_ener = 0.0_rp
+
+               ! Compute local RHS operato
+
+               !$acc loop vector private(dlxi_ip,dleta_ip,dlzeta_ip,gradIsoRE,gradIsoRk, gradIsok, gradIsoQ, gradRho,gradP,gradE,gradRE,gradk,gradRk,gradU,divF,divU,divQ,divFe,divFue,divFk,divFuk,gradQ,divFuu)
                do igaus = 1,ngaus
                   !$acc loop seq
                   do ii=1,porder+1
@@ -303,148 +319,109 @@ module elem_convec
                   isoJ = gmshAtoJ(igaus) 
                   isoK = gmshAtoK(igaus) 
 
-                  gradIsoRho(:) = 0.0_rp
-                  gradIsoP(:) = 0.0_rp
-                  gradIsoE(:) = 0.0_rp
-                  gradIsoRE(:) = 0.0_rp
-                  gradIsok(:) = 0.0_rp
-                  gradIsoRk(:) = 0.0_rp
-                  gradIsoU(:,:) = 0.0_rp
-                  gradIsoF(:,:,:) = 0.0_rp
-                  gradIsoFuu(:,:,:) = 0.0_rp
-                  gradIsoQ(:,:) = 0.0_rp
-                  gradIsoFe(:,:) = 0.0_rp
-                  gradIsoFue(:,:) = 0.0_rp
-                  gradIsoFk(:,:) = 0.0_rp
-                  gradIsoFuk(:,:) = 0.0_rp
+                  ! Compute the local CG operator using two-point fluxes and taking advantage of their symmetry
+
+                  ! xi Contribution (the loop starts from isoI + 1 because the volume fluxes are symmetric!)
                   !$acc loop seq
-                  do ii=1,porder+1
-                     gradIsoRho(1) = gradIsoRho(1) + dlxi_ip(ii)*rhol(invAtoIJK(ii,isoJ,isoK))
-                     gradIsoRho(2) = gradIsoRho(2) + dleta_ip(ii)*rhol(invAtoIJK(isoI,ii,isoK))
-                     gradIsoRho(3) = gradIsoRho(3) + dlzeta_ip(ii)*rhol(invAtoIJK(isoI,isoJ,ii))
+                  do ii= isoI + 1, porder + 1
+                     iigaus = invAtoIJK(ii, isoJ, isoK)
 
-                     gradIsoP(1) = gradIsoP(1) + dlxi_ip(ii)*prl(invAtoIJK(ii,isoJ,isoK))
-                     gradIsoP(2) = gradIsoP(2) + dleta_ip(ii)*prl(invAtoIJK(isoI,ii,isoK))
-                     gradIsoP(3) = gradIsoP(3) + dlzeta_ip(ii)*prl(invAtoIJK(isoI,isoJ,ii))
+                     ! Call two-point flux function
+                     ! (flux_conv_numerical is defined at compilation -Set in CMAKE as definition)
+                     call flux_conv_numerical(volume_flux, &
+                                              rhol(igaus), ul(igaus, :), prl(igaus), El(igaus), kl(igaus), & ! "Left" state
+                                              rhol(iigaus), ul(iigaus, :), prl(iigaus), El(iigaus), kl(iigaus), & ! "Right" state
+                                              He(:, 1, igaus, ielem), He(:, 1, iigaus, ielem)) ! Metric terms left and right
 
-                     gradIsoE(1) = gradIsoE(1) + dlxi_ip(ii)*(El(invAtoIJK(ii,isoJ,isoK)))
-                     gradIsoE(2) = gradIsoE(2) + dleta_ip(ii)*(El(invAtoIJK(isoI,ii,isoK)))
-                     gradIsoE(3) = gradIsoE(3) + dlzeta_ip(ii)*(El(invAtoIJK(isoI,isoJ,ii)))
-
-                     gradIsoRE(1) = gradIsoRE(1) + dlxi_ip(ii)*(REl(invAtoIJK(ii,isoJ,isoK)))
-                     gradIsoRE(2) = gradIsoRE(2) + dleta_ip(ii)*(REl(invAtoIJK(isoI,ii,isoK)))
-                     gradIsoRE(3) = gradIsoRE(3) + dlzeta_ip(ii)*(REl(invAtoIJK(isoI,isoJ,ii)))
-
-                     gradIsok(1) = gradIsok(1) + dlxi_ip(ii)*(kl(invAtoIJK(ii,isoJ,isoK)))
-                     gradIsok(2) = gradIsok(2) + dleta_ip(ii)*(kl(invAtoIJK(isoI,ii,isoK)))
-                     gradIsok(3) = gradIsok(3) + dlzeta_ip(ii)*(kl(invAtoIJK(isoI,isoJ,ii)))
-
-                     gradIsoRk(1) = gradIsoRk(1) + dlxi_ip(ii)*(Rkl(invAtoIJK(ii,isoJ,isoK)))
-                     gradIsoRk(2) = gradIsoRk(2) + dleta_ip(ii)*(Rkl(invAtoIJK(isoI,ii,isoK)))
-                     gradIsoRk(3) = gradIsoRk(3) + dlzeta_ip(ii)*(Rkl(invAtoIJK(isoI,isoJ,ii)))
-
-
+                     ! Add contribution to igaus
+                     Re_mass(igaus) = Re_mass(igaus) + 2.0_rp * dlxi_ip(ii) * volume_flux(1)
+                     Re_ener(igaus) = Re_ener(igaus) + 2.0_rp * dlxi_ip(ii) * volume_flux(5)
                      !$acc loop seq
-                     do idime=1,ndime
-                        gradIsoU(idime,1) = gradIsoU(idime,1) + dlxi_ip(ii)*ul(invAtoIJK(ii,isoJ,isoK),idime)
-                        gradIsoU(idime,2) = gradIsoU(idime,2) + dleta_ip(ii)*ul(invAtoIJK(isoI,ii,isoK),idime)
-                        gradIsoU(idime,3) = gradIsoU(idime,3) + dlzeta_ip(ii)*ul(invAtoIJK(isoI,isoJ,ii),idime)
-
-                        gradIsoQ(idime,1) = gradIsoQ(idime,1) + dlxi_ip(ii)*ql(invAtoIJK(ii,isoJ,isoK),idime)
-                        gradIsoQ(idime,2) = gradIsoQ(idime,2) + dleta_ip(ii)*ql(invAtoIJK(isoI,ii,isoK),idime)
-                        gradIsoQ(idime,3) = gradIsoQ(idime,3) + dlzeta_ip(ii)*ql(invAtoIJK(isoI,isoJ,ii),idime)
-
-                        gradIsoFe(idime,1) = gradIsoFe(idime,1) + dlxi_ip(ii)*rhol(invAtoIJK(ii,isoJ,isoK))*El(invAtoIJK(ii,isoJ,isoK))*ul(invAtoIJK(ii,isoJ,isoK),idime)
-                        gradIsoFe(idime,2) = gradIsoFe(idime,2) + dleta_ip(ii)*rhol(invAtoIJK(isoI,ii,isoK))*El(invAtoIJK(isoI,ii,isoK))*ul(invAtoIJK(isoI,ii,isoK),idime)
-                        gradIsoFe(idime,3) = gradIsoFe(idime,3) + dlzeta_ip(ii)*rhol(invAtoIJK(isoI,isoJ,ii))*El(invAtoIJK(isoI,isoJ,ii))*ul(invAtoIJK(isoI,isoJ,ii),idime)
-
-                        gradIsoFue(idime,1) = gradIsoFue(idime,1) + dlxi_ip(ii)*El(invAtoIJK(ii,isoJ,isoK))*ul(invAtoIJK(ii,isoJ,isoK),idime)
-                        gradIsoFue(idime,2) = gradIsoFue(idime,2) + dleta_ip(ii)*El(invAtoIJK(isoI,ii,isoK))*ul(invAtoIJK(isoI,ii,isoK),idime)
-                        gradIsoFue(idime,3) = gradIsoFue(idime,3) + dlzeta_ip(ii)*El(invAtoIJK(isoI,isoJ,ii))*ul(invAtoIJK(isoI,isoJ,ii),idime)
-
-                        gradIsoFk(idime,1) = gradIsoFk(idime,1) + dlxi_ip(ii)*rhol(invAtoIJK(ii,isoJ,isoK))*kl(invAtoIJK(ii,isoJ,isoK))*ul(invAtoIJK(ii,isoJ,isoK),idime)
-                        gradIsoFk(idime,2) = gradIsoFk(idime,2) + dleta_ip(ii)*rhol(invAtoIJK(isoI,ii,isoK))*kl(invAtoIJK(isoI,ii,isoK))*ul(invAtoIJK(isoI,ii,isoK),idime)
-                        gradIsoFk(idime,3) = gradIsoFk(idime,3) + dlzeta_ip(ii)*rhol(invAtoIJK(isoI,isoJ,ii))*kl(invAtoIJK(isoI,isoJ,ii))*ul(invAtoIJK(isoI,isoJ,ii),idime)
-
-                        gradIsoFuk(idime,1) = gradIsoFuk(idime,1) + dlxi_ip(ii)*kl(invAtoIJK(ii,isoJ,isoK))*ul(invAtoIJK(ii,isoJ,isoK),idime)
-                        gradIsoFuk(idime,2) = gradIsoFuk(idime,2) + dleta_ip(ii)*kl(invAtoIJK(isoI,ii,isoK))*ul(invAtoIJK(isoI,ii,isoK),idime)
-                        gradIsoFuk(idime,3) = gradIsoFuk(idime,3) + dlzeta_ip(ii)*kl(invAtoIJK(isoI,isoJ,ii))*ul(invAtoIJK(isoI,isoJ,ii),idime)
-
-                        !$acc loop seq
-                        do jdime=1, ndime
-                           gradIsoF(idime,jdime,1) = gradIsoF(idime,jdime,1) + dlxi_ip(ii)*ql(invAtoIJK(ii,isoJ,isoK),idime)*ul(invAtoIJK(ii,isoJ,isoK),jdime)
-                           gradIsoF(idime,jdime,2) = gradIsoF(idime,jdime,2) + dleta_ip(ii)*ql(invAtoIJK(isoI,ii,isoK),idime)*ul(invAtoIJK(isoI,ii,isoK),jdime)
-                           gradIsoF(idime,jdime,3) = gradIsoF(idime,jdime,3) + dlzeta_ip(ii)*ql(invAtoIJK(isoI,isoJ,ii),idime)*ul(invAtoIJK(isoI,isoJ,ii),jdime)
-                           gradIsoFuu(idime,jdime,1) = gradIsoFuu(idime,jdime,1) + dlxi_ip(ii)*ul(invAtoIJK(ii,isoJ,isoK),idime)*ul(invAtoIJK(ii,isoJ,isoK),jdime)
-                           gradIsoFuu(idime,jdime,2) = gradIsoFuu(idime,jdime,2) + dleta_ip(ii)*ul(invAtoIJK(isoI,ii,isoK),idime)*ul(invAtoIJK(isoI,ii,isoK),jdime)
-                           gradIsoFuu(idime,jdime,3) = gradIsoFuu(idime,jdime,3) + dlzeta_ip(ii)*ul(invAtoIJK(isoI,isoJ,ii),idime)*ul(invAtoIJK(isoI,isoJ,ii),jdime)
-                        end do
+                     do idime=1, ndime
+                        Re_mom(igaus,idime) = Re_mom(igaus,idime) + 2.0_rp * dlxi_ip(ii) * volume_flux(idime + 1)
                      end do
+
+                     ! Add contribution to iigaus
+                     ! TODO: Maybe it's better to simply use the derivative matrix
+                     Re_mass(iigaus) = Re_mass(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 1, isoI) * volume_flux(1)
+                     Re_ener(iigaus) = Re_ener(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 1, isoI) * volume_flux(5)
+                     !$acc loop seq
+                     do idime=1, ndime
+                        Re_mom(iigaus,idime) = Re_mom(iigaus,idime) + 2.0_rp * dlxigp_ip(iigaus, 1, isoI) * volume_flux(idime + 1)
+                     end do
+                  end do ! ii= isoI + 1, porder + 1
+
+                  ! eta Contribution (the loop starts from isoJ + 1 because the volume fluxes are symmetric!)
+                  !$acc loop seq
+                  do ii= isoJ + 1, porder + 1
+                     iigaus = invAtoIJK(isoI, ii, isoK)
+                     
+                     ! Call two-point flux function
+                     ! (flux_conv_numerical is defined at compilation -Set in CMAKE as definition)
+                     call flux_conv_numerical(volume_flux, &
+                                              rhol(igaus), ul(igaus, :), prl(igaus), El(igaus), kl(igaus), & ! "Left" state
+                                              rhol(iigaus), ul(iigaus, :), prl(iigaus), El(iigaus), kl(iigaus), & ! "Right" state
+                                              He(:, 2, igaus, ielem), He(:, 2, iigaus, ielem)) ! Metric terms left and right
+
+                     ! Add contribution to igaus
+                     Re_mass(igaus) = Re_mass(igaus) + 2.0_rp * dleta_ip(ii) * volume_flux(1)
+                     Re_ener(igaus) = Re_ener(igaus) + 2.0_rp * dleta_ip(ii) * volume_flux(5)
+                     !$acc loop seq
+                     do idime=1, ndime
+                        Re_mom(igaus,idime) = Re_mom(igaus,idime) + 2.0_rp * dleta_ip(ii) * volume_flux(idime + 1)
+                     end do
+
+                     ! Add contribution to iigaus
+                     ! TODO: Maybe it's better to simply use the derivative matrix
+                     Re_mass(iigaus) = Re_mass(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 2, isoJ) * volume_flux(1)
+                     Re_ener(iigaus) = Re_ener(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 2, isoJ) * volume_flux(5)
+                     !$acc loop seq
+                     do idime=1, ndime
+                        Re_mom(iigaus,idime) = Re_mom(iigaus,idime) + 2.0_rp * dlxigp_ip(iigaus, 2, isoJ) * volume_flux(idime + 1)
+                     end do ! ii= isoJ + 1, porder + 1
                   end do
 
-                  gradRho(:) = 0.0_rp
-                  gradP(:) = 0.0_rp
-                  gradE(:) = 0.0_rp
-                  gradRE(:) = 0.0_rp
-                  gradk(:) = 0.0_rp
-                  gradRk(:) = 0.0_rp
-                  gradU(:,:) = 0.0_rp
-                  gradQ(:,:) = 0.0_rp
-                  divF(:) = 0.0_rp
-                  divFuu(:) = 0.0_rp
-                  divQ = 0.0_rp
-                  divFe = 0.0_rp
-                  divFue = 0.0_rp
-                  divFk = 0.0_rp
-                  divFuk = 0.0_rp
+                  ! zeta Contribution (the loop starts from isoK + 1 because the volume fluxes are symmetric!)
                   !$acc loop seq
-                  do idime=1, ndime
+                  do ii= isoK + 1, porder + 1
+                     iigaus = invAtoIJK(isoI, isoJ, ii)
+                     
+                     ! Call two-point flux function
+                     ! (flux_conv_numerical is defined at compilation -Set in CMAKE as definition)
+                     call flux_conv_numerical(volume_flux, &
+                                              rhol(igaus), ul(igaus, :), prl(igaus), El(igaus), kl(igaus), & ! "Left" state
+                                              rhol(iigaus), ul(iigaus, :), prl(iigaus), El(iigaus), kl(iigaus), & ! "Right" state
+                                              He(:, 3, igaus, ielem), He(:, 3, iigaus, ielem)) ! Metric terms left and right
+
+                     ! Add contribution to igaus
+                     Re_mass(igaus) = Re_mass(igaus) + 2.0_rp * dlzeta_ip(ii) * volume_flux(1)
+                     Re_ener(igaus) = Re_ener(igaus) + 2.0_rp * dlzeta_ip(ii) * volume_flux(5)
                      !$acc loop seq
-                     do jdime=1, ndime
-                         gradRho(idime) = gradRho(idime) + He(idime,jdime,igaus,ielem) * gradIsoRho(jdime)
-                         gradP(idime)   = gradP(idime) + He(idime,jdime,igaus,ielem) * gradIsoP(jdime)
-                         gradE(idime)   = gradE(idime) + He(idime,jdime,igaus,ielem) * gradIsoE(jdime)
-                         gradRE(idime)  = gradRE(idime) + He(idime,jdime,igaus,ielem) * gradIsoRE(jdime)
-                         divFe = divFe + He(idime,jdime,igaus,ielem) * gradIsoFe(idime,jdime)
-                         divFue = divFue + He(idime,jdime,igaus,ielem) * gradIsoFue(idime,jdime)
-                         gradk(idime)   = gradk(idime) + He(idime,jdime,igaus,ielem) * gradIsok(jdime)
-                         gradRk(idime)  = gradRk(idime) + He(idime,jdime,igaus,ielem) * gradIsoRk(jdime)
-                         divFk = divFk + He(idime,jdime,igaus,ielem) * gradIsoFk(idime,jdime)
-                         divFuk = divFuk + He(idime,jdime,igaus,ielem) * gradIsoFuk(idime,jdime)
-                         !$acc loop seq
-                         do kdime=1,ndime
-                            gradU(idime,jdime) = gradU(idime,jdime) + He(jdime,kdime,igaus,ielem) * gradIsoU(idime,kdime)
-                            gradQ(idime,jdime) = gradQ(idime,jdime) + He(jdime,kdime,igaus,ielem) * gradIsoQ(idime,kdime)
-                            divF(idime) = divF(idime) + He(jdime,kdime,igaus,ielem)*gradIsoF(idime,jdime,kdime)
-                            divFuu(idime) = divFuu(idime) + He(jdime,kdime,igaus,ielem)*gradIsoFuu(idime,jdime,kdime)
-                         end do
+                     do idime=1, ndime
+                        Re_mom(igaus,idime) = Re_mom(igaus,idime) + 2.0_rp * dlzeta_ip(ii) * volume_flux(idime + 1)
                      end do
-                  end do
-                  divU  = gradU(1,1)  + gradU(2,2)  + gradU(3,3)
-                  divQ  = gradQ(1,1)  + gradQ(2,2)  + gradQ(3,3) 
-                  Re_mass(igaus) = 0.5_rp*(divQ+rhol(igaus)*divU) 
-                  Re_ener(igaus) =0.25_rp*(divFe+El(igaus)*divQ+REl(igaus)*divU+rhol(igaus)*divFue) + &
-                                  0.25_rp*(divFk+kl(igaus)*divQ+Rkl(igaus)*divU+rhol(igaus)*divFuk)
-                  aux = 0.0_rp
-                  !$acc loop seq
-                  do idime=1, ndime
-                     Re_mom(igaus,idime) = 0.25_rp*(divF(idime)+ul(igaus,idime)*divQ+ql(igaus,idime)*divU+rhol(igaus)*divFuu(idime)) + gradP(idime)
-                     Re_mass(igaus) = Re_mass(igaus) + 0.5_rp*(ul(igaus,idime)*gradRho(idime))
-                     Re_ener(igaus) = Re_ener(igaus) + 0.25_rp*(ql(igaus,idime)*gradE(idime)+ul(igaus,idime)*gradRE(idime)+&
-                                                                El(igaus)*ul(igaus,idime)*gradRho(idime)) +&
-                                                     0.25_rp*(ql(igaus,idime)*gradk(idime)+ul(igaus,idime)*gradRk(idime)+&
-                                                                kl(igaus)*ul(igaus,idime)*gradRho(idime)) 
+
+                     ! Add contribution to iigaus
+                     ! TODO: Maybe it's better to simply use the derivative matrix
+                     Re_mass(iigaus) = Re_mass(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 3, isoK) * volume_flux(1)
+                     Re_ener(iigaus) = Re_ener(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 3, isoK) * volume_flux(5)
                      !$acc loop seq
-                     do jdime=1, ndime
-                        aux = ul(igaus,idime)*ul(igaus,jdime)
-                        Re_mom(igaus,idime) = Re_mom(igaus,idime) + 0.25_rp*(aux*gradRho(jdime)  &
-                                                                  + ql(igaus,jdime)*gradU(idime,jdime)+ul(igaus,jdime)*gradQ(idime,jdime))
+                     do idime=1, ndime
+                        Re_mom(iigaus,idime) = Re_mom(iigaus,idime) + 2.0_rp * dlxigp_ip(iigaus, 3, isoK) * volume_flux(idime + 1)
                      end do
+                  end do ! ii= isoK + 1, porder + 1
+               end do ! igaus = 1,ngaus
+               !
+               ! Scale RHS with quadrature weight and Jacobian
+               !
+               do igaus = 1,ngaus
+                  do idime = 1,ndime
                      Re_mom(igaus,idime) = gpvol(1,igaus,ielem)*Re_mom(igaus,idime)
                   end do
                   Re_mass(igaus) = gpvol(1,igaus,ielem)*Re_mass(igaus)
                   Re_ener(igaus) = gpvol(1,igaus,ielem)*Re_ener(igaus)
-               end do
+               end do ! igaus = 1,ngaus
+
                !
                ! Final assembly
                !
@@ -468,6 +445,350 @@ module elem_convec
             call nvtxEndRange
 
          end subroutine full_convec_ijk
+
+         !
+         ! Kinetic enery preserving two-point flux corresponding to Kennedy-Gruber's split form with metrics dealiasing
+         ! See:
+         ! * Kennedy, C. A., & Gruber, A. (2008). Reduced aliasing formulations of the convective terms within the Navier–Stokes equations 
+         !   for a compressible fluid. Journal of Computational Physics, 227(3), 1676-1700. https://doi.org/10.1016/j.jcp.2007.09.020.
+         ! * Gassner, G. J., Winters, A. R., & Kopriva, D. A. (2016). Split form nodal discontinuous Galerkin schemes with summation-by-parts 
+         !   property for the compressible Euler equations. Journal of Computational Physics, 327, 39-66. https://doi.org/10.1016/j.jcp.2016.09.013
+         ! TODO: This can be made more efficient if the total energy is at hand!
+         !
+         pure subroutine flux_kennedy_gruber(f, rho_ll, u_ll, p_ll, e_ll, k_ll, rho_rr, u_rr, p_rr, e_rr, k_rr, metrics_ll, metrics_rr)
+            implicit none
+            !-arguments-------------
+            real(rp), intent(out) :: f(5)
+            real(rp), intent(in)  :: rho_ll ! Density on the "left"
+            real(rp), intent(in)  :: u_ll(3) ! Velocities on the "left"
+            real(rp), intent(in)  :: p_ll ! Pressure on the "left"
+            real(rp), intent(in)  :: e_ll ! Specific internal energy on the "left"
+            real(rp), intent(in)  :: k_ll ! Specific kinetic energy on the "left"
+            real(rp), intent(in)  :: rho_rr ! Density on the "right"
+            real(rp), intent(in)  :: u_rr(3) ! Velocities on the "right"
+            real(rp), intent(in)  :: p_rr ! Pressure on the "right"
+            real(rp), intent(in)  :: e_rr ! Specific internal energy on the "right"
+            real(rp), intent(in)  :: k_rr ! Specific kinetic energy on the "right"
+            real(rp), intent(in)  :: metrics_ll(3), metrics_rr(3) ! Metric terms left and right
+            !--- local variables ---
+            real(rp) :: rho_avg, v1_avg, v2_avg, v3_avg, v_dot_n_avg, p_avg, e_avg
+            real(rp) :: metrics(3)
+            !-----------------------
+            
+            ! Compute "normal direction" with "metrics dealiasing"
+            ! Note that metrics dealiasing is standard in DG and it improves robustness. It is equivalent to the split form
+            ! in Cartesian meshes (He(:, j, igaus, ielem) === He(:, j, iigaus, ielem) aling lines in j direction!) but might differ in curvilinear meshes
+            metrics = 0.5_rp * (metrics_ll + metrics_rr)
+
+            ! Average each factor of products in flux
+            rho_avg = 0.5_rp * (rho_ll + rho_rr)
+            v1_avg = 0.5_rp * (u_ll(1) + u_rr(1))
+            v2_avg = 0.5_rp * (u_ll(2) + u_rr(2))
+            v3_avg = 0.5_rp * (u_ll(3) + u_rr(3))
+            v_dot_n_avg = v1_avg * metrics(1) + v2_avg * metrics(2) + &
+                          v3_avg * metrics(3)
+            p_avg = 0.5_rp * (p_ll + p_rr)
+            e_avg = 0.5_rp * ((e_ll + k_ll) + (e_rr + k_rr))
+
+            ! Calculate fluxes depending on metrics
+            f(1) = rho_avg * v_dot_n_avg
+            f(2) = f(1) * v1_avg + p_avg * metrics(1)
+            f(3) = f(1) * v2_avg + p_avg * metrics(2)
+            f(4) = f(1) * v3_avg + p_avg * metrics(3)
+            f(5) = f(1) * e_avg + p_avg * v_dot_n_avg
+         end subroutine flux_kennedy_gruber
+
+         !
+         ! Kinetic enery preserving two-point flux corresponding to Kennedy-Gruber's split form without(!) metrics dealiasing
+         ! See:
+         ! * Kennedy, C. A., & Gruber, A. (2008). Reduced aliasing formulations of the convective terms within the Navier–Stokes equations 
+         !   for a compressible fluid. Journal of Computational Physics, 227(3), 1676-1700. https://doi.org/10.1016/j.jcp.2007.09.020.
+         ! * Gassner, G. J., Winters, A. R., & Kopriva, D. A. (2016). Split form nodal discontinuous Galerkin schemes with summation-by-parts 
+         !   property for the compressible Euler equations. Journal of Computational Physics, 327, 39-66. https://doi.org/10.1016/j.jcp.2016.09.013
+         ! TODO: This can be made more efficient if the total energy is at hand!
+         !
+         pure subroutine flux_kennedy_gruber_std(f, rho_ll, u_ll, p_ll, e_ll, k_ll, rho_rr, u_rr, p_rr, e_rr, k_rr, metrics_ll, metrics_rr)
+            implicit none
+            !-arguments-------------
+            real(rp), intent(out) :: f(5)
+            real(rp), intent(in)  :: rho_ll ! Density on the "left"
+            real(rp), intent(in)  :: u_ll(3) ! Velocities on the "left"
+            real(rp), intent(in)  :: p_ll ! Pressure on the "left"
+            real(rp), intent(in)  :: e_ll ! Specific internal energy on the "left"
+            real(rp), intent(in)  :: k_ll ! Specific kinetic energy on the "left"
+            real(rp), intent(in)  :: rho_rr ! Density on the "right"
+            real(rp), intent(in)  :: u_rr(3) ! Velocities on the "right"
+            real(rp), intent(in)  :: p_rr ! Pressure on the "right"
+            real(rp), intent(in)  :: e_rr ! Specific internal energy on the "right"
+            real(rp), intent(in)  :: k_rr ! Specific kinetic energy on the "right"
+            real(rp), intent(in)  :: metrics_ll(3), metrics_rr(3) ! Metric terms left and right
+            !--- local variables ---
+            real(rp) :: rho_avg, v1_avg, v2_avg, v3_avg, v_dot_n_ll, v_dot_n_rr, v_dot_n_avg, p_avg, e_avg
+            !-----------------------
+
+            ! Average each factor of products in flux
+            rho_avg = 0.5_rp * (rho_ll + rho_rr)
+            v1_avg = 0.5_rp * (u_ll(1) + u_rr(1))
+            v2_avg = 0.5_rp * (u_ll(2) + u_rr(2))
+            v3_avg = 0.5_rp * (u_ll(3) + u_rr(3))
+            v_dot_n_ll = u_ll(1) * metrics_ll(1) + u_ll(2) * metrics_ll(2) + u_ll(3) * metrics_ll(3)
+            v_dot_n_rr = u_rr(1) * metrics_rr(1) + u_rr(2) * metrics_rr(2) + u_rr(3) * metrics_rr(3)
+            v_dot_n_avg = 0.5_rp * (v_dot_n_ll + v_dot_n_rr)
+
+            p_avg = 0.5_rp * (p_ll + p_rr)
+            e_avg = 0.5_rp * ((e_ll + k_ll) + (e_rr + k_rr))
+
+            ! Calculate fluxes depending on metrics
+            f(1) = rho_avg * v_dot_n_avg
+            f(2) = f(1) * v1_avg + 0.5_rp * (p_ll * metrics_ll(1) + p_rr * metrics_rr(1))
+            f(3) = f(1) * v2_avg + 0.5_rp * (p_ll * metrics_ll(2) + p_rr * metrics_rr(2))
+            f(4) = f(1) * v3_avg + 0.5_rp * (p_ll * metrics_ll(3) + p_rr * metrics_rr(3))
+            f(5) = f(1) * e_avg + p_avg * v_dot_n_avg
+         end subroutine flux_kennedy_gruber_std
+
+         !
+         ! Kinetic enery preserving and pressure equilibrium preserving two-point flux corresponding to Shima's split form with metrics dealiasing
+         ! See:
+         ! * Shima, N., Kuya, Y., Tamaki, Y., & Kawai, S. (2021). Preventing spurious pressure oscillations in split convective form discretization 
+         !   for compressible flows. Journal of Computational Physics, 427, 110060. https://doi.org/10.1016/j.jcp.2020.110060.
+         ! TODO: gamma = 1.4 is hard-coded!!
+         !
+         pure subroutine flux_shima_etal(f, rho_ll, u_ll, p_ll, e_ll, k_ll, rho_rr, u_rr, p_rr, e_rr, k_rr, metrics_ll, metrics_rr)
+            implicit none
+            !-arguments-------------
+            real(rp), intent(out) :: f(5)
+            real(rp), intent(in)  :: rho_ll ! Density on the "left"
+            real(rp), intent(in)  :: u_ll(3) ! Velocities on the "left"
+            real(rp), intent(in)  :: p_ll ! Pressure on the "left"
+            real(rp), intent(in)  :: e_ll ! Specific internal energy on the "left"
+            real(rp), intent(in)  :: k_ll ! Specific kinetic energy on the "left"
+            real(rp), intent(in)  :: rho_rr ! Density on the "right"
+            real(rp), intent(in)  :: u_rr(3) ! Velocities on the "right"
+            real(rp), intent(in)  :: p_rr ! Pressure on the "right"
+            real(rp), intent(in)  :: e_rr ! Specific internal energy on the "right"
+            real(rp), intent(in)  :: k_rr ! Specific kinetic energy on the "right"
+            real(rp), intent(in)  :: metrics_ll(3), metrics_rr(3) ! Metric terms left and right
+            !--- local variables ---
+            real(rp) :: rho_avg, v1_avg, v2_avg, v3_avg, v_dot_n_avg, p_avg, v_dot_n_ll, v_dot_n_rr, velocity_square_avg
+            real(rp) :: metrics(3)
+            !-----------------------
+            
+            ! Compute "normal direction" with "metrics dealiasing"
+            ! Note that metrics dealiasing is standard in DG and it improves robustness. It is equivalent to the split form
+            ! in Cartesian meshes (He(:, j, igaus, ielem) === He(:, j, iigaus, ielem) aling lines in j direction!) but might differ in curvilinear meshes
+            metrics = 0.5_rp * (metrics_ll + metrics_rr)
+
+            v_dot_n_ll = u_ll(1) * metrics(1) + u_ll(2) * metrics(2) + u_ll(3) * metrics(3)
+            v_dot_n_rr = u_rr(1) * metrics(1) + u_rr(2) * metrics(2) + u_rr(3) * metrics(3)
+
+            ! Average each factor of products in flux
+            rho_avg = 0.5_rp * (rho_ll + rho_rr)
+            v1_avg = 0.5_rp * (u_ll(1) + u_rr(1))
+            v2_avg = 0.5_rp * (u_ll(2) + u_rr(2))
+            v3_avg = 0.5_rp * (u_ll(3) + u_rr(3))
+            v_dot_n_avg = v1_avg * metrics(1) + v2_avg * metrics(2) + &
+                          v3_avg * metrics(3)
+            p_avg = 0.5_rp * (p_ll + p_rr)
+            velocity_square_avg = 0.5_rp * (u_ll(1) * u_rr(1) + u_ll(2) * u_rr(2) + u_ll(3) * u_rr(3))
+
+            ! Calculate fluxes depending on metrics
+            f(1) = rho_avg * v_dot_n_avg
+            f(2) = f(1) * v1_avg + p_avg * metrics(1)
+            f(3) = f(1) * v2_avg + p_avg * metrics(2)
+            f(4) = f(1) * v3_avg + p_avg * metrics(3)
+            f(5) = f(1) * velocity_square_avg + p_avg * v_dot_n_avg / (1.4_rp - 1.0_rp) & ! TODO: WARNIING: Hardcoded gamma=1.4
+                  + 0.5_rp * (p_ll * v_dot_n_rr + p_rr * v_dot_n_ll)
+
+         end subroutine flux_shima_etal
+
+         !
+         ! Kinetic enery preserving, pressure equilibrium preserving and entropy conserving two-point flux by Ranocha
+         ! See:
+         ! * Hendrik Ranocha (2018). Generalised Summation-by-Parts Operators and Entropy Stability of Numerical Methods
+         !   for Hyperbolic Balance Laws [PhD thesis, TU Braunschweig](https://cuvillier.de/en/shop/publications/7743)
+         ! * Hendrik Ranocha (2020). Entropy Conserving and Kinetic Energy Preserving Numerical Methods for
+         !   the Euler Equations Using Summation-by-Parts Operators [Proceedings of ICOSAHOM 2018](https://doi.org/10.1007/978-3-030-39647-3_42)
+         !
+         ! TODO: WARNING: Hardcoded gamma=1.4
+         pure subroutine flux_ranocha(f, rho_ll, u_ll, p_ll, e_ll, k_ll, rho_rr, u_rr, p_rr, e_rr, k_rr, metrics_ll, metrics_rr)
+            implicit none
+            !-arguments-------------
+            real(rp), intent(out) :: f(5)
+            real(rp), intent(in)  :: rho_ll ! Density on the "left"
+            real(rp), intent(in)  :: u_ll(3) ! Velocities on the "left"
+            real(rp), intent(in)  :: p_ll ! Pressure on the "left"
+            real(rp), intent(in)  :: e_ll ! Specific internal energy on the "left"
+            real(rp), intent(in)  :: k_ll ! Specific kinetic energy on the "left"
+            real(rp), intent(in)  :: rho_rr ! Density on the "right"
+            real(rp), intent(in)  :: u_rr(3) ! Velocities on the "right"
+            real(rp), intent(in)  :: p_rr ! Pressure on the "right"
+            real(rp), intent(in)  :: e_rr ! Specific internal energy on the "right"
+            real(rp), intent(in)  :: k_rr ! Specific kinetic energy on the "right"
+            real(rp), intent(in)  :: metrics_ll(3), metrics_rr(3) ! Metric terms left and right
+            !--- local variables ---
+            real(rp) :: rho_mean, v1_avg, v2_avg, v3_avg, p_avg, v_dot_n_ll, v_dot_n_rr, velocity_square_avg, inv_rho_p_mean
+            real(rp) :: metrics(3)
+            !-----------------------
+            
+            ! Compute "normal direction" with "metrics dealiasing"
+            ! Note that metrics dealiasing is standard in DG and it improves robustness. It is equivalent to the split form
+            ! in Cartesian meshes (He(:, j, igaus, ielem) === He(:, j, iigaus, ielem) aling lines in j direction!) but might differ in curvilinear meshes
+            metrics = 0.5_rp * (metrics_ll + metrics_rr)
+
+            v_dot_n_ll = u_ll(1) * metrics(1) + u_ll(2) * metrics(2) + u_ll(3) * metrics(3)
+            v_dot_n_rr = u_rr(1) * metrics(1) + u_rr(2) * metrics(2) + u_rr(3) * metrics(3)
+
+            ! Compute the necessary mean values
+            rho_mean = ln_mean(rho_ll, rho_rr)
+            ! Algebraically equivalent to `inv_ln_mean(rho_ll / p_ll, rho_rr / p_rr)`
+            ! in exact arithmetic
+            inv_rho_p_mean = p_ll * p_rr / inv_ln_mean(rho_ll * p_rr, rho_rr * p_ll)
+            v1_avg = 0.5_rp * (u_ll(1) + u_rr(1))
+            v2_avg = 0.5_rp * (u_ll(2) + u_rr(2))
+            v3_avg = 0.5_rp * (u_ll(3) + u_rr(3))
+            p_avg = 0.5_rp * (p_ll + p_rr)
+            velocity_square_avg = 0.5_rp * (u_ll(1) * u_rr(1) + u_ll(2) * u_rr(2) + u_ll(3) * u_rr(3))
+
+            ! Calculate fluxes depending on metrics
+            f(1) = rho_mean * 0.5_rp * (v_dot_n_ll + v_dot_n_rr)
+            f(2) = f(1) * v1_avg + p_avg * metrics(1)
+            f(3) = f(1) * v2_avg + p_avg * metrics(2)
+            f(4) = f(1) * v3_avg + p_avg * metrics(3)
+            f(5) = f(1) * (velocity_square_avg + inv_rho_p_mean * (1.4_rp - 1.0_rp)) & ! TODO: WARNIING: Hardcoded gamma=1.4
+                  + 0.5_rp * (p_ll * v_dot_n_rr + p_rr * v_dot_n_ll)
+
+         end subroutine flux_ranocha
+
+         !
+         ! Kinetic enery preserving and entropy conserving two-point flux by Chandrashekar
+         ! See:
+         ! * Chandrashekar (2013). Kinetic Energy Preserving and Entropy Stable Finite Volume Schemes
+         !   for Compressible Euler and Navier-Stokes Equations
+         !   [DOI: 10.4208/cicp.170712.010313a](https://doi.org/10.4208/cicp.170712.010313a)
+         ! TODO: WARNING: Hardcoded gamma=1.4
+         !
+         pure subroutine flux_chandrashekar(f, rho_ll, u_ll, p_ll, e_ll, k_ll, rho_rr, u_rr, p_rr, e_rr, k_rr, metrics_ll, metrics_rr)
+            implicit none
+            !-arguments-------------
+            real(rp), intent(out) :: f(5)
+            real(rp), intent(in)  :: rho_ll ! Density on the "left"
+            real(rp), intent(in)  :: u_ll(3) ! Velocities on the "left"
+            real(rp), intent(in)  :: p_ll ! Pressure on the "left"
+            real(rp), intent(in)  :: e_ll ! Specific internal energy on the "left"
+            real(rp), intent(in)  :: k_ll ! Specific kinetic energy on the "left"
+            real(rp), intent(in)  :: rho_rr ! Density on the "right"
+            real(rp), intent(in)  :: u_rr(3) ! Velocities on the "right"
+            real(rp), intent(in)  :: p_rr ! Pressure on the "right"
+            real(rp), intent(in)  :: e_rr ! Specific internal energy on the "right"
+            real(rp), intent(in)  :: k_rr ! Specific kinetic energy on the "right"
+            real(rp), intent(in)  :: metrics_ll(3), metrics_rr(3) ! Metric terms left and right
+            !--- local variables ---
+            real(rp) :: rho_avg, rho_mean, v1_avg, v2_avg, v3_avg, p_mean, v_dot_n_ll, v_dot_n_rr, velocity_square_avg, inv_rho_p_mean
+            real(rp) :: beta_ll, beta_rr, beta_avg, beta_mean, specific_kin_ll, specific_kin_rr
+            real(rp) :: metrics(3)
+            !-----------------------
+            
+            ! Compute "normal direction" with "metrics dealiasing"
+            ! Note that metrics dealiasing is standard in DG and it improves robustness. It is equivalent to the split form
+            ! in Cartesian meshes (He(:, j, igaus, ielem) === He(:, j, iigaus, ielem) aling lines in j direction!) but might differ in curvilinear meshes
+            metrics = 0.5_rp * (metrics_ll + metrics_rr)
+
+            v_dot_n_ll = u_ll(1) * metrics(1) + u_ll(2) * metrics(2) + u_ll(3) * metrics(3)
+            v_dot_n_rr = u_rr(1) * metrics(1) + u_rr(2) * metrics(2) + u_rr(3) * metrics(3)
+
+            beta_ll = 0.5_rp * rho_ll / p_ll
+            beta_rr = 0.5_rp * rho_rr / p_rr
+            specific_kin_ll = 0.5_rp * (u_ll(1)**2 + u_ll(2)**2 + u_ll(3)**2)
+            specific_kin_rr = 0.5_rp * (u_rr(1)**2 + u_rr(2)**2 + u_rr(3)**2)
+
+            ! Compute the necessary mean values
+            rho_avg = 0.5_rp * (rho_ll + rho_rr)
+            rho_mean = ln_mean(rho_ll, rho_rr)
+            beta_mean = ln_mean(beta_ll, beta_rr)
+            beta_avg = 0.5_rp * (beta_ll + beta_rr)
+            v1_avg = 0.5_rp * (u_ll(1) + u_rr(1))
+            v2_avg = 0.5_rp * (u_ll(2) + u_rr(2))
+            v3_avg = 0.5_rp * (u_ll(3) + u_rr(3))
+            p_mean = 0.5_rp * rho_avg / beta_avg
+            velocity_square_avg = specific_kin_ll + specific_kin_rr
+
+            ! Calculate fluxes depending on metrics
+            f(1) = rho_mean * 0.5_rp * (v_dot_n_ll + v_dot_n_rr)
+            f(2) = f(1) * v1_avg + p_mean * metrics(1)
+            f(3) = f(1) * v2_avg + p_mean * metrics(2)
+            f(4) = f(1) * v3_avg + p_mean * metrics(3)
+            f(5) = f(1) * 0.5_rp * (1._rp / (1.4_rp - 1.0_rp) / beta_mean - velocity_square_avg) + & ! TODO: WARNIING: Hardcoded gamma=1.4
+                   f(2) * v1_avg + f(3) * v2_avg + f(4) * v3_avg
+
+         end subroutine flux_chandrashekar
+
+         !==================================================================================================================================
+         !> Computes the logarithmic mean: (aR-aL)/(LOG(aR)-LOG(aL)) = (aR-aL)/LOG(aR/aL)
+         !> Problem: if aL~= aR, then 0/0, but should tend to --> 0.5*(aR+aL)
+         !>
+         !> introduce xi=aR/aL and f=(aR-aL)/(aR+aL) = (xi-1)/(xi+1)
+         !> => xi=(1+f)/(1-f)
+         !> => Log(xi) = log(1+f)-log(1-f), and for smaRl f (f^2<1.0E-02) :
+         !>
+         !>    Log(xi) ~=     (f - 1/2 f^2 + 1/3 f^3 - 1/4 f^4 + 1/5 f^5 - 1/6 f^6 + 1/7 f^7)
+         !>                  +(f + 1/2 f^2 + 1/3 f^3 + 1/4 f^4 + 1/5 f^5 + 1/6 f^6 + 1/7 f^7)
+         !>             = 2*f*(1           + 1/3 f^2           + 1/5 f^4           + 1/7 f^6)
+         !>  (aR-aL)/Log(xi) = (aR+aL)*f/(2*f*(1 + 1/3 f^2 + 1/5 f^4 + 1/7 f^6)) = (aR+aL)/(2 + 2/3 f^2 + 2/5 f^4 + 2/7 f^6)
+         !>  (aR-aL)/Log(xi) = 0.5*(aR+aL)*(105/ (105+35 f^2+ 21 f^4 + 15 f^6)
+         !==================================================================================================================================
+         PURE FUNCTION LN_MEAN(aL,aR)
+         ! MODULES
+         IMPLICIT NONE
+         !----------------------------------------------------------------------------------------------------------------------------------
+         ! INPUT VARIABLES
+         REAL(rp),INTENT(IN) :: aL  !< left value
+         REAL(rp),INTENT(IN) :: aR  !< right value
+         !----------------------------------------------------------------------------------------------------------------------------------
+         ! INPUT / OUTPUT VARIABLES
+         REAL(rp)            :: LN_MEAN  !< result
+         !----------------------------------------------------------------------------------------------------------------------------------
+         ! LOCaR VaLIABLES
+         REAL(rp)           :: Xi,u
+         REAL(rp),PARAMETER :: eps=1.0E-4_rp  ! tolerance for f^2, such that switch is smooth in double precision
+         !==================================================================================================================================
+         Xi = aR/aL
+         u=(Xi*(Xi-2.0_rp)+1.0_rp)/(Xi*(Xi+2.0_rp)+1.0_rp) !u=f^2, f=(aR-aL)/(aR+aL)=(xi-1)/(xi+1)
+         LN_MEAN=MERGE((aL+aR)*52.5_rp/(105.0_rp + u*(35.0_rp + u*(21.0_rp +u*15.0_rp))), & !u <eps (test true)
+                     (aR-aL)/LOG(Xi)                                         , & !u>=eps (test false)
+                     (u.LT.eps)                                              )   !test
+         END FUNCTION LN_MEAN
+
+         !
+         ! Compute the inverse `1 / ln_mean(x, y)` of the logarithmic mean LN_MEAN
+         ! This function may be used to increase performance where the inverse of the
+         ! logarithmic mean is needed, by replacing a (slow) division by a (fast)
+         ! multiplication.
+         PURE FUNCTION inv_LN_MEAN(aL,aR)
+         ! MODULES
+         IMPLICIT NONE
+         !----------------------------------------------------------------------------------------------------------------------------------
+         ! INPUT VARIABLES
+         REAL(rp),INTENT(IN) :: aL  !< left value
+         REAL(rp),INTENT(IN) :: aR  !< right value
+         !----------------------------------------------------------------------------------------------------------------------------------
+         ! INPUT / OUTPUT VARIABLES
+         REAL(rp)            :: inv_LN_MEAN  !< result
+         !----------------------------------------------------------------------------------------------------------------------------------
+         ! LOCaR VaLIABLES
+         REAL(rp)           :: f2
+         REAL(rp),PARAMETER :: eps = 1.0e-4_rp  ! tolerance for f^2, such that switch is smooth in double precision
+         real(rp),parameter :: f23 = 2._rp/3._rp
+         real(rp),parameter :: f25 = 2._rp/5._rp
+         real(rp),parameter :: f27 = 2._rp/7._rp
+         !==================================================================================================================================
+
+         f2 = (aL * (aL - 2.0_rp * aR) + aR * aR) / (aL * (aL + 2.0_rp * aR) + aR * aR)
+
+         inv_LN_MEAN=MERGE( (2.0_rp + f23 * f2 + f25 * f2**2 + f27 * f2**3)/(aL+aR), & !u <eps (test true)
+                     LOG(aR/aL) / (aR-aL)                       , & !u>=eps (test false)
+                     (f2.LT.eps)                                              )   !test
+         END FUNCTION inv_LN_MEAN
+
 
          subroutine generic_scalar_convec_ijk(nelem,npoin,connec,Ngp, &
                dNgp,He,gpvol,dlxigp_ip,xgp,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,q,eta,u,Rconvec,initialze,fact)
