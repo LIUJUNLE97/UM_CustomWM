@@ -284,6 +284,8 @@ module elem_convec
                do inode = 1,nnode
                   ipoin(inode) = connec(ielem,inode)
                   kl(inode) = 0.0_rp
+                  Re_mass(inode) = 0.0_rp
+                  Re_ener(inode) = 0.0_rp
                   !$acc loop seq
                   do idime = 1,ndime
                      kl(inode) = kl(inode) + u(ipoin(inode),idime)*u(ipoin(inode),idime)*0.5_rp
@@ -297,17 +299,13 @@ module elem_convec
                   do idime = 1,ndime
                      ul(inode,idime) = u(ipoin(inode),idime)
                      ql(inode,idime) = q(ipoin(inode),idime)
+                     Re_mom(inode,idime) = 0.0_rp
                   end do
                end do
 
-               ! Initialize RHS
-               Re_mass = 0.0_rp
-               Re_mom = 0.0_rp
-               Re_ener = 0.0_rp
-
                ! Compute local RHS operato
 
-               !$acc loop vector private(dlxi_ip,dleta_ip,dlzeta_ip,gradIsoRE,gradIsoRk, gradIsok, gradIsoQ, gradRho,gradP,gradE,gradRE,gradk,gradRk,gradU,divF,divU,divQ,divFe,divFue,divFk,divFuk,gradQ,divFuu)
+               !$acc loop vector private(dlxi_ip,dleta_ip,dlzeta_ip,volume_flux)
                do igaus = 1,ngaus
                   !$acc loop seq
                   do ii=1,porder+1
@@ -334,20 +332,32 @@ module elem_convec
                                               He(:, 1, igaus, ielem), He(:, 1, iigaus, ielem)) ! Metric terms left and right
 
                      ! Add contribution to igaus
+                     !$acc atomic update
                      Re_mass(igaus) = Re_mass(igaus) + 2.0_rp * dlxi_ip(ii) * volume_flux(1)
+                     !$acc end atomic
+                     !$acc atomic update
                      Re_ener(igaus) = Re_ener(igaus) + 2.0_rp * dlxi_ip(ii) * volume_flux(5)
+                     !$acc end atomic
                      !$acc loop seq
                      do idime=1, ndime
+                        !$acc atomic update
                         Re_mom(igaus,idime) = Re_mom(igaus,idime) + 2.0_rp * dlxi_ip(ii) * volume_flux(idime + 1)
+                        !$acc end atomic
                      end do
 
                      ! Add contribution to iigaus
                      ! TODO: Maybe it's better to simply use the derivative matrix
+                     !$acc atomic update
                      Re_mass(iigaus) = Re_mass(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 1, isoI) * volume_flux(1)
+                     !$acc end atomic
+                     !$acc atomic update
                      Re_ener(iigaus) = Re_ener(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 1, isoI) * volume_flux(5)
+                     !$acc end atomic
                      !$acc loop seq
                      do idime=1, ndime
+                        !$acc atomic update
                         Re_mom(iigaus,idime) = Re_mom(iigaus,idime) + 2.0_rp * dlxigp_ip(iigaus, 1, isoI) * volume_flux(idime + 1)
+                        !$acc end atomic
                      end do
                   end do ! ii= isoI + 1, porder + 1
 
@@ -364,20 +374,32 @@ module elem_convec
                                               He(:, 2, igaus, ielem), He(:, 2, iigaus, ielem)) ! Metric terms left and right
 
                      ! Add contribution to igaus
+                     !$acc atomic update
                      Re_mass(igaus) = Re_mass(igaus) + 2.0_rp * dleta_ip(ii) * volume_flux(1)
+                     !$acc end atomic
+                     !$acc atomic update
                      Re_ener(igaus) = Re_ener(igaus) + 2.0_rp * dleta_ip(ii) * volume_flux(5)
+                     !$acc end atomic
                      !$acc loop seq
                      do idime=1, ndime
+                        !$acc atomic update
                         Re_mom(igaus,idime) = Re_mom(igaus,idime) + 2.0_rp * dleta_ip(ii) * volume_flux(idime + 1)
+                        !$acc end atomic
                      end do
 
                      ! Add contribution to iigaus
                      ! TODO: Maybe it's better to simply use the derivative matrix
+                     !$acc atomic update
                      Re_mass(iigaus) = Re_mass(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 2, isoJ) * volume_flux(1)
+                     !$acc end atomic
+                     !$acc atomic update
                      Re_ener(iigaus) = Re_ener(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 2, isoJ) * volume_flux(5)
+                     !$acc end atomic
                      !$acc loop seq
                      do idime=1, ndime
+                        !$acc atomic update
                         Re_mom(iigaus,idime) = Re_mom(iigaus,idime) + 2.0_rp * dlxigp_ip(iigaus, 2, isoJ) * volume_flux(idime + 1)
+                        !$acc end atomic
                      end do ! ii= isoJ + 1, porder + 1
                   end do
 
@@ -394,26 +416,39 @@ module elem_convec
                                               He(:, 3, igaus, ielem), He(:, 3, iigaus, ielem)) ! Metric terms left and right
 
                      ! Add contribution to igaus
+                     !$acc atomic update
                      Re_mass(igaus) = Re_mass(igaus) + 2.0_rp * dlzeta_ip(ii) * volume_flux(1)
+                     !$acc end atomic
+                     !$acc atomic update
                      Re_ener(igaus) = Re_ener(igaus) + 2.0_rp * dlzeta_ip(ii) * volume_flux(5)
+                     !$acc end atomic
                      !$acc loop seq
                      do idime=1, ndime
+                        !$acc atomic update
                         Re_mom(igaus,idime) = Re_mom(igaus,idime) + 2.0_rp * dlzeta_ip(ii) * volume_flux(idime + 1)
+                        !$acc end atomic
                      end do
 
                      ! Add contribution to iigaus
                      ! TODO: Maybe it's better to simply use the derivative matrix
+                     !$acc atomic update
                      Re_mass(iigaus) = Re_mass(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 3, isoK) * volume_flux(1)
+                     !$acc end atomic
+                     !$acc atomic update
                      Re_ener(iigaus) = Re_ener(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 3, isoK) * volume_flux(5)
+                     !$acc end atomic
                      !$acc loop seq
                      do idime=1, ndime
+                        !$acc atomic update
                         Re_mom(iigaus,idime) = Re_mom(iigaus,idime) + 2.0_rp * dlxigp_ip(iigaus, 3, isoK) * volume_flux(idime + 1)
+                        !$acc end atomic
                      end do
                   end do ! ii= isoK + 1, porder + 1
                end do ! igaus = 1,ngaus
                !
                ! Scale RHS with quadrature weight and Jacobian
                !
+               !$acc loop vector
                do igaus = 1,ngaus
                   do idime = 1,ndime
                      Re_mom(igaus,idime) = gpvol(1,igaus,ielem)*Re_mom(igaus,idime)
@@ -456,6 +491,7 @@ module elem_convec
          ! TODO: This can be made more efficient if the total energy is at hand!
          !
          pure subroutine flux_kennedy_gruber(f, rho_ll, u_ll, p_ll, e_ll, k_ll, rho_rr, u_rr, p_rr, e_rr, k_rr, metrics_ll, metrics_rr)
+         !$acc routine seq
             implicit none
             !-arguments-------------
             real(rp), intent(out) :: f(5)
@@ -508,6 +544,7 @@ module elem_convec
          ! TODO: This can be made more efficient if the total energy is at hand!
          !
          pure subroutine flux_kennedy_gruber_std(f, rho_ll, u_ll, p_ll, e_ll, k_ll, rho_rr, u_rr, p_rr, e_rr, k_rr, metrics_ll, metrics_rr)
+         !$acc routine seq
             implicit none
             !-arguments-------------
             real(rp), intent(out) :: f(5)
@@ -554,6 +591,7 @@ module elem_convec
          ! TODO: gamma = 1.4 is hard-coded!!
          !
          pure subroutine flux_shima_etal(f, rho_ll, u_ll, p_ll, e_ll, k_ll, rho_rr, u_rr, p_rr, e_rr, k_rr, metrics_ll, metrics_rr)
+         !$acc routine seq
             implicit none
             !-arguments-------------
             real(rp), intent(out) :: f(5)
@@ -611,6 +649,7 @@ module elem_convec
          !
          ! TODO: WARNING: Hardcoded gamma=1.4
          pure subroutine flux_ranocha(f, rho_ll, u_ll, p_ll, e_ll, k_ll, rho_rr, u_rr, p_rr, e_rr, k_rr, metrics_ll, metrics_rr)
+         !$acc routine seq
             implicit none
             !-arguments-------------
             real(rp), intent(out) :: f(5)
@@ -668,6 +707,7 @@ module elem_convec
          ! TODO: WARNING: Hardcoded gamma=1.4
          !
          pure subroutine flux_chandrashekar(f, rho_ll, u_ll, p_ll, e_ll, k_ll, rho_rr, u_rr, p_rr, e_rr, k_rr, metrics_ll, metrics_rr)
+         !$acc routine seq
             implicit none
             !-arguments-------------
             real(rp), intent(out) :: f(5)
@@ -737,6 +777,7 @@ module elem_convec
          !>  (aR-aL)/Log(xi) = 0.5*(aR+aL)*(105/ (105+35 f^2+ 21 f^4 + 15 f^6)
          !==================================================================================================================================
          PURE FUNCTION LN_MEAN(aL,aR)
+         !$acc routine seq
          ! MODULES
          IMPLICIT NONE
          !----------------------------------------------------------------------------------------------------------------------------------
