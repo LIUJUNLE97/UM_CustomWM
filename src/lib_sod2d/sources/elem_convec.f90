@@ -249,13 +249,11 @@ module elem_convec
             integer(4)              :: ipoin(nnode)
             real(rp)                 :: Re_mom(nnode,ndime)
             real(rp)                 :: Re_mass(nnode), Re_ener(nnode),aux
-            real(rp)                 :: gradIsoF(ndime,ndime,ndime), gradIsoQ(ndime,ndime), gradIsoRE(ndime),gradIsok(ndime),gradIsoRk(ndime)
-            real(rp)                 :: gradRho(ndime),gradP(ndime),gradE(ndime),gradU(ndime,ndime),divF(ndime),divU,divFe,divQ,gradQ(ndime,ndime),gradRE(ndime),divFue,gradk(ndime),divFk,gradRk(ndime),divFuk
-            real(rp)                 :: ul(nnode,ndime), ql(nnode,ndime), rhol(nnode), prl(nnode),El(nnode),fel(nnode,ndime),fl(nnode,ndime,ndime),fuul(nnode,ndime,ndime),divFuu(ndime),REl(nnode),fuel(nnode,ndime),kl(nnode),fkl(nnode,ndime),fukl(nnode,ndime),Rkl(nnode)
+            real(rp)                 :: ul(nnode,ndime), rhol(nnode), prl(nnode),El(nnode),kl(nnode)
             real(rp), dimension(porder+1) :: dlxi_ip, dleta_ip, dlzeta_ip
             real(rp)  :: aux_fact = 1.0_rp
-            real(rp) :: volume_flux(5)
-            integer :: iigaus
+            real(rp) :: volume_flux_ii(5),volume_flux_jj(5),volume_flux_kk(5)
+            integer(4) :: iigaus,jjgaus,kkgaus
 
             call nvtxStartRange("Full convection")
             ! Initialize the RHS vectors to zero
@@ -278,7 +276,7 @@ module elem_convec
                aux_fact = fact
             end if
 
-            !$acc parallel loop gang private(ipoin,Re_ener,Re_mass,Re_mom,ul,ql,rhol,prl,El,REl,kl,Rkl) !!vector_length(vecLength)
+            !$acc parallel loop gang private(ipoin,Re_ener,Re_mass,Re_mom,ul,rhol,prl,El,kl) !!vector_length(vecLength)
             do ielem = 1,nelem
                !$acc loop vector
                do inode = 1,nnode
@@ -292,20 +290,17 @@ module elem_convec
                   end do
                   rhol(inode) = rho(ipoin(inode))
                   El(inode) = E(ipoin(inode))
-                  REl(inode) = rho(ipoin(inode))*E(ipoin(inode))
-                  Rkl(inode) = rho(ipoin(inode))*kl(inode)
                   prl(inode) = pr(ipoin(inode))
                   !$acc loop seq
                   do idime = 1,ndime
                      ul(inode,idime) = u(ipoin(inode),idime)
-                     ql(inode,idime) = q(ipoin(inode),idime)
                      Re_mom(inode,idime) = 0.0_rp
                   end do
                end do
 
                ! Compute local RHS operato
 
-               !$acc loop vector private(dlxi_ip,dleta_ip,dlzeta_ip,volume_flux)
+               !$acc loop vector private(dlxi_ip,dleta_ip,dlzeta_ip,volume_flux_ii,volume_flux_jj,volume_flux_kk)
                do igaus = 1,ngaus
                   !$acc loop seq
                   do ii=1,porder+1
@@ -316,7 +311,7 @@ module elem_convec
                   isoI = gmshAtoI(igaus) 
                   isoJ = gmshAtoJ(igaus) 
                   isoK = gmshAtoK(igaus) 
-
+#if 0
                   ! Compute the local CG operator using two-point fluxes and taking advantage of their symmetry
 
                   ! xi Contribution (the loop starts from isoI + 1 because the volume fluxes are symmetric!)
@@ -444,6 +439,44 @@ module elem_convec
                         !$acc end atomic
                      end do
                   end do ! ii= isoK + 1, porder + 1
+#else 
+                  ! more slow on CPU but GPU friendly
+                  ! Compute the local CG operator using two-point fluxes 
+
+                  ! xi/eta/zeta Contribution
+                  !$acc loop seq
+                  do ii= 1, porder + 1
+                     iigaus = invAtoIJK(ii, isoJ, isoK)
+                     jjgaus = invAtoIJK(isoI, ii, isoK)
+                     kkgaus = invAtoIJK(isoI, isoJ, ii)
+                     ! Call two-point flux function
+                     ! (flux_conv_numerical is defined at compilation -Set in CMAKE as definition)
+                     call flux_conv_numerical(volume_flux_ii, &
+                                              rhol(igaus), ul(igaus, :), prl(igaus), El(igaus), kl(igaus), & ! "Left" state
+                                              rhol(iigaus), ul(iigaus, :), prl(iigaus), El(iigaus), kl(iigaus), & ! "Right" state
+                                              He(:, 1, igaus, ielem), He(:, 1, iigaus, ielem)) ! Metric terms left and right
+                     
+                     call flux_conv_numerical(volume_flux_jj, &
+                                              rhol(igaus), ul(igaus, :), prl(igaus), El(igaus), kl(igaus), & ! "Left" state
+                                              rhol(jjgaus), ul(jjgaus, :), prl(jjgaus), El(jjgaus), kl(jjgaus), & ! "Right" state
+                                              He(:, 2, igaus, ielem), He(:, 2, jjgaus, ielem)) ! Metric terms left and right
+                     
+                     call flux_conv_numerical(volume_flux_kk, &
+                                              rhol(igaus), ul(igaus, :), prl(igaus), El(igaus), kl(igaus), & ! "Left" state
+                                              rhol(kkgaus), ul(kkgaus, :), prl(kkgaus), El(kkgaus), kl(kkgaus), & ! "Right" state
+                                              He(:, 3, igaus, ielem), He(:, 3, kkgaus, ielem)) ! Metric terms left and right
+
+                     ! Add contribution to igaus
+                     Re_mass(igaus) = Re_mass(igaus) + 2.0_rp*(dlxi_ip(ii)*volume_flux_ii(1)+dleta_ip(ii)*volume_flux_jj(1)+dlzeta_ip(ii)*volume_flux_kk(1))
+                     Re_ener(igaus) = Re_ener(igaus) + 2.0_rp*(dlxi_ip(ii)*volume_flux_ii(5)+dleta_ip(ii)*volume_flux_jj(5)+dlzeta_ip(ii)*volume_flux_kk(5))
+                     !$acc loop seq
+                     do idime=1, ndime
+                        Re_mom(igaus,idime) = Re_mom(igaus,idime) + 2.0_rp*(dlxi_ip(ii)*volume_flux_ii(idime+1)+dleta_ip(ii)*volume_flux_jj(idime+1)+dlzeta_ip(ii)*volume_flux_kk(idime+1))
+                     end do
+                  end do ! ii= isoI + 1, porder + 1
+#endif
+
+
                end do ! igaus = 1,ngaus
                !
                ! Scale RHS with quadrature weight and Jacobian
