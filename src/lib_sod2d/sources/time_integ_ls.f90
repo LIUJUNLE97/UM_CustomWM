@@ -602,7 +602,7 @@ module time_integ_ls
             ! Compute diffusion terms with values at current substep
             !
             call nvtxStartRange("CONVDIFFS")
-            call full_convec_ijk(nelem,npoin,connec,Ngp,dNgp,He,gpvol,dlxigp_ip,xgp,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u(:,:,pos),q(:,:,pos),rho(:,pos),&
+            call full_convec_ijk(nelem,npoin,connec,Ngp,dNgp,He,gpvol,dlxigp_ip,wgp,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u(:,:,pos),q(:,:,pos),rho(:,pos),&
                                     pr(:,pos),aux_h,Rmass,Rmom,Rener,.true.,-1.0_rp)    
             if(flag_lps_stab) then
                call nvtxStartRange("Stab + Diffu")

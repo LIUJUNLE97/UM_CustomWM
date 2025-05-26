@@ -226,7 +226,7 @@ module elem_convec
          !
          !  Compute the split-form convective term using two-point fluxes
          !
-         subroutine full_convec_ijk(nelem,npoin,connec,Ngp,dNgp,He,gpvol,dlxigp_ip,xgp,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u,q,rho,pr,E,Rmass,Rmom,Rener,initialze,fact)
+         subroutine full_convec_ijk(nelem,npoin,connec,Ngp,dNgp,He,gpvol,dlxigp_ip,wgp,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u,q,rho,pr,E,Rmass,Rmom,Rener,initialze,fact)
           !_two_point
             implicit none
 
@@ -235,7 +235,7 @@ module elem_convec
             integer(4), intent(in)  :: connec(nelem,nnode) ! Connectivity matrix that returns the global index of a point in an element
             real(rp),    intent(in)  :: Ngp(ngaus,nnode), dNgp(ndime,nnode,ngaus) ! Not used here...
             real(rp),    intent(in)  :: He(ndime,ndime,ngaus,nelem) ! Inverse of the mapping Jacobian He = J^{-1} (contains the contravariant basis vectors)
-            real(rp),    intent(in)  :: xgp(ngaus,ndime)! Not used here...
+            real(rp),    intent(in)  :: wgp(ngaus)! Not used here...
             real(rp),    intent(in)  :: dlxigp_ip(ngaus,ndime,porder+1) ! Derivative of Lagrange interpolating polynomials
             real(rp),    intent(in)  :: gpvol(1,ngaus,nelem) ! Mass matrix entry (quadrature weight multiplied by determinant of mapping Jacobian)
             integer(4), intent(in)  :: invAtoIJK(porder+1,porder+1,porder+1),gmshAtoI(nnode), gmshAtoJ(nnode), gmshAtoK(nnode) ! Connectivity functions
@@ -254,6 +254,7 @@ module elem_convec
             real(rp)  :: aux_fact = 1.0_rp
             real(rp) :: volume_flux_ii(5),volume_flux_jj(5),volume_flux_kk(5)
             integer(4) :: iigaus,jjgaus,kkgaus
+            real(rp) :: metrics(3),detJR,detJL, HeJR(ndime), HeJL(ndime)
 
             call nvtxStartRange("Full convection")
             ! Initialize the RHS vectors to zero
@@ -300,7 +301,7 @@ module elem_convec
 
                ! Compute local RHS operato
 
-               !$acc loop vector private(dlxi_ip,dleta_ip,dlzeta_ip,volume_flux_ii,volume_flux_jj,volume_flux_kk)
+               !$acc loop vector private(dlxi_ip,dleta_ip,dlzeta_ip,volume_flux_ii,volume_flux_jj,volume_flux_kk,metrics,HeJR,HeJL)
                do igaus = 1,ngaus
                   !$acc loop seq
                   do ii=1,porder+1
@@ -321,37 +322,37 @@ module elem_convec
 
                      ! Call two-point flux function
                      ! (flux_conv_numerical is defined at compilation -Set in CMAKE as definition)
-                     call flux_conv_numerical(volume_flux, &
+                     call flux_conv_numerical(volume_flux_ii, &
                                               rhol(igaus), ul(igaus, :), prl(igaus), El(igaus), kl(igaus), & ! "Left" state
                                               rhol(iigaus), ul(iigaus, :), prl(iigaus), El(iigaus), kl(iigaus), & ! "Right" state
-                                              He(:, 1, igaus, ielem), He(:, 1, iigaus, ielem)) ! Metric terms left and right
+                                              He(:, 1, igaus, ielem), He(:, 1, iigaus, ielem),metrics) ! Metric terms left and right
 
                      ! Add contribution to igaus
                      !$acc atomic update
-                     Re_mass(igaus) = Re_mass(igaus) + 2.0_rp * dlxi_ip(ii) * volume_flux(1)
+                     Re_mass(igaus) = Re_mass(igaus) + 2.0_rp * dlxi_ip(ii) * volume_flux_ii(1)
                      !$acc end atomic
                      !$acc atomic update
-                     Re_ener(igaus) = Re_ener(igaus) + 2.0_rp * dlxi_ip(ii) * volume_flux(5)
+                     Re_ener(igaus) = Re_ener(igaus) + 2.0_rp * dlxi_ip(ii) * volume_flux_ii(5)
                      !$acc end atomic
                      !$acc loop seq
                      do idime=1, ndime
                         !$acc atomic update
-                        Re_mom(igaus,idime) = Re_mom(igaus,idime) + 2.0_rp * dlxi_ip(ii) * volume_flux(idime + 1)
+                        Re_mom(igaus,idime) = Re_mom(igaus,idime) + 2.0_rp * dlxi_ip(ii) * volume_flux_ii(idime + 1)
                         !$acc end atomic
                      end do
 
                      ! Add contribution to iigaus
                      ! TODO: Maybe it's better to simply use the derivative matrix
                      !$acc atomic update
-                     Re_mass(iigaus) = Re_mass(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 1, isoI) * volume_flux(1)
+                     Re_mass(iigaus) = Re_mass(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 1, ii) * volume_flux_ii(1)
                      !$acc end atomic
                      !$acc atomic update
-                     Re_ener(iigaus) = Re_ener(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 1, isoI) * volume_flux(5)
+                     Re_ener(iigaus) = Re_ener(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 1, ii) * volume_flux_ii(5)
                      !$acc end atomic
                      !$acc loop seq
                      do idime=1, ndime
                         !$acc atomic update
-                        Re_mom(iigaus,idime) = Re_mom(iigaus,idime) + 2.0_rp * dlxigp_ip(iigaus, 1, isoI) * volume_flux(idime + 1)
+                        Re_mom(iigaus,idime) = Re_mom(iigaus,idime) + 2.0_rp * dlxigp_ip(iigaus, 1, ii) * volume_flux_ii(idime + 1)
                         !$acc end atomic
                      end do
                   end do ! ii= isoI + 1, porder + 1
@@ -363,37 +364,37 @@ module elem_convec
                      
                      ! Call two-point flux function
                      ! (flux_conv_numerical is defined at compilation -Set in CMAKE as definition)
-                     call flux_conv_numerical(volume_flux, &
+                     call flux_conv_numerical(volume_flux_jj, &
                                               rhol(igaus), ul(igaus, :), prl(igaus), El(igaus), kl(igaus), & ! "Left" state
                                               rhol(iigaus), ul(iigaus, :), prl(iigaus), El(iigaus), kl(iigaus), & ! "Right" state
-                                              He(:, 2, igaus, ielem), He(:, 2, iigaus, ielem)) ! Metric terms left and right
+                                              He(:, 2, igaus, ielem), He(:, 2, iigaus, ielem),metrics) ! Metric terms left and right
 
                      ! Add contribution to igaus
                      !$acc atomic update
-                     Re_mass(igaus) = Re_mass(igaus) + 2.0_rp * dleta_ip(ii) * volume_flux(1)
+                     Re_mass(igaus) = Re_mass(igaus) + 2.0_rp * dleta_ip(ii) * volume_flux_jj(1)
                      !$acc end atomic
                      !$acc atomic update
-                     Re_ener(igaus) = Re_ener(igaus) + 2.0_rp * dleta_ip(ii) * volume_flux(5)
+                     Re_ener(igaus) = Re_ener(igaus) + 2.0_rp * dleta_ip(ii) * volume_flux_jj(5)
                      !$acc end atomic
                      !$acc loop seq
                      do idime=1, ndime
                         !$acc atomic update
-                        Re_mom(igaus,idime) = Re_mom(igaus,idime) + 2.0_rp * dleta_ip(ii) * volume_flux(idime + 1)
+                        Re_mom(igaus,idime) = Re_mom(igaus,idime) + 2.0_rp * dleta_ip(ii) * volume_flux_jj(idime + 1)
                         !$acc end atomic
                      end do
 
                      ! Add contribution to iigaus
                      ! TODO: Maybe it's better to simply use the derivative matrix
                      !$acc atomic update
-                     Re_mass(iigaus) = Re_mass(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 2, isoJ) * volume_flux(1)
+                     Re_mass(iigaus) = Re_mass(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 2, ii) * volume_flux_jj(1)
                      !$acc end atomic
                      !$acc atomic update
-                     Re_ener(iigaus) = Re_ener(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 2, isoJ) * volume_flux(5)
+                     Re_ener(iigaus) = Re_ener(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 2, ii) * volume_flux_jj(5)
                      !$acc end atomic
                      !$acc loop seq
                      do idime=1, ndime
                         !$acc atomic update
-                        Re_mom(iigaus,idime) = Re_mom(iigaus,idime) + 2.0_rp * dlxigp_ip(iigaus, 2, isoJ) * volume_flux(idime + 1)
+                        Re_mom(iigaus,idime) = Re_mom(iigaus,idime) + 2.0_rp * dlxigp_ip(iigaus, 2, ii) * volume_flux_jj(idime + 1)
                         !$acc end atomic
                      end do ! ii= isoJ + 1, porder + 1
                   end do
@@ -405,37 +406,37 @@ module elem_convec
                      
                      ! Call two-point flux function
                      ! (flux_conv_numerical is defined at compilation -Set in CMAKE as definition)
-                     call flux_conv_numerical(volume_flux, &
+                     call flux_conv_numerical(volume_flux_kk, &
                                               rhol(igaus), ul(igaus, :), prl(igaus), El(igaus), kl(igaus), & ! "Left" state
                                               rhol(iigaus), ul(iigaus, :), prl(iigaus), El(iigaus), kl(iigaus), & ! "Right" state
-                                              He(:, 3, igaus, ielem), He(:, 3, iigaus, ielem)) ! Metric terms left and right
+                                              He(:, 3, igaus, ielem), He(:, 3, iigaus, ielem),metrics) ! Metric terms left and right
 
                      ! Add contribution to igaus
                      !$acc atomic update
-                     Re_mass(igaus) = Re_mass(igaus) + 2.0_rp * dlzeta_ip(ii) * volume_flux(1)
+                     Re_mass(igaus) = Re_mass(igaus) + 2.0_rp * dlzeta_ip(ii) * volume_flux_kk(1)
                      !$acc end atomic
                      !$acc atomic update
-                     Re_ener(igaus) = Re_ener(igaus) + 2.0_rp * dlzeta_ip(ii) * volume_flux(5)
+                     Re_ener(igaus) = Re_ener(igaus) + 2.0_rp * dlzeta_ip(ii) * volume_flux_kk(5)
                      !$acc end atomic
                      !$acc loop seq
                      do idime=1, ndime
                         !$acc atomic update
-                        Re_mom(igaus,idime) = Re_mom(igaus,idime) + 2.0_rp * dlzeta_ip(ii) * volume_flux(idime + 1)
+                        Re_mom(igaus,idime) = Re_mom(igaus,idime) + 2.0_rp * dlzeta_ip(ii) * volume_flux_kk(idime + 1)
                         !$acc end atomic
                      end do
 
                      ! Add contribution to iigaus
                      ! TODO: Maybe it's better to simply use the derivative matrix
                      !$acc atomic update
-                     Re_mass(iigaus) = Re_mass(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 3, isoK) * volume_flux(1)
+                     Re_mass(iigaus) = Re_mass(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 3, ii) * volume_flux_kk(1)
                      !$acc end atomic
                      !$acc atomic update
-                     Re_ener(iigaus) = Re_ener(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 3, isoK) * volume_flux(5)
+                     Re_ener(iigaus) = Re_ener(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 3, ii) * volume_flux_kk(5)
                      !$acc end atomic
                      !$acc loop seq
                      do idime=1, ndime
                         !$acc atomic update
-                        Re_mom(iigaus,idime) = Re_mom(iigaus,idime) + 2.0_rp * dlxigp_ip(iigaus, 3, isoK) * volume_flux(idime + 1)
+                        Re_mom(iigaus,idime) = Re_mom(iigaus,idime) + 2.0_rp * dlxigp_ip(iigaus, 3, ii) * volume_flux_kk(idime + 1)
                         !$acc end atomic
                      end do
                   end do ! ii= isoK + 1, porder + 1
@@ -444,6 +445,8 @@ module elem_convec
                   ! Compute the local CG operator using two-point fluxes 
 
                   ! xi/eta/zeta Contribution
+                  detJR = gpvol(1,igaus,ielem)/wgp(igaus)
+                  
                   !$acc loop seq
                   do ii= 1, porder + 1
                      iigaus = invAtoIJK(ii, isoJ, isoK)
@@ -451,20 +454,29 @@ module elem_convec
                      kkgaus = invAtoIJK(isoI, isoJ, ii)
                      ! Call two-point flux function
                      ! (flux_conv_numerical is defined at compilation -Set in CMAKE as definition)
+                     detJL = gpvol(1,iigaus,ielem)/wgp(iigaus)
+                     HeJR(:) = He(:, 1, igaus, ielem)*detJR
+                     HeJL(:) = He(:, 1, iigaus, ielem)*detJL
                      call flux_conv_numerical(volume_flux_ii, &
                                               rhol(igaus), ul(igaus, :), prl(igaus), El(igaus), kl(igaus), & ! "Left" state
                                               rhol(iigaus), ul(iigaus, :), prl(iigaus), El(iigaus), kl(iigaus), & ! "Right" state
-                                              He(:, 1, igaus, ielem), He(:, 1, iigaus, ielem)) ! Metric terms left and right
-                     
+                                              HeJR, HeJL ,metrics) ! Metric terms left and right
+                                              
+                     detJL = gpvol(1,jjgaus,ielem)/wgp(jjgaus)
+                     HeJR(:) = He(:, 2, igaus, ielem)*detJR
+                     HeJL(:) = He(:, 2, jjgaus, ielem)*detJL
                      call flux_conv_numerical(volume_flux_jj, &
                                               rhol(igaus), ul(igaus, :), prl(igaus), El(igaus), kl(igaus), & ! "Left" state
                                               rhol(jjgaus), ul(jjgaus, :), prl(jjgaus), El(jjgaus), kl(jjgaus), & ! "Right" state
-                                              He(:, 2, igaus, ielem), He(:, 2, jjgaus, ielem)) ! Metric terms left and right
+                                              HeJR, HeJL ,metrics) ! Metric terms left and right
                      
+                     detJL = gpvol(1,kkgaus,ielem)/wgp(kkgaus)
+                     HeJR(:) = He(:, 3, igaus, ielem)*detJR
+                     HeJL(:) = He(:, 3, kkgaus, ielem)*detJL
                      call flux_conv_numerical(volume_flux_kk, &
                                               rhol(igaus), ul(igaus, :), prl(igaus), El(igaus), kl(igaus), & ! "Left" state
                                               rhol(kkgaus), ul(kkgaus, :), prl(kkgaus), El(kkgaus), kl(kkgaus), & ! "Right" state
-                                              He(:, 3, igaus, ielem), He(:, 3, kkgaus, ielem)) ! Metric terms left and right
+                                              HeJR, HeJL ,metrics) ! Metric terms left and right
 
                      ! Add contribution to igaus
                      Re_mass(igaus) = Re_mass(igaus) + 2.0_rp*(dlxi_ip(ii)*volume_flux_ii(1)+dleta_ip(ii)*volume_flux_jj(1)+dlzeta_ip(ii)*volume_flux_kk(1))
@@ -475,19 +487,6 @@ module elem_convec
                      end do
                   end do ! ii= isoI + 1, porder + 1
 #endif
-
-
-               end do ! igaus = 1,ngaus
-               !
-               ! Scale RHS with quadrature weight and Jacobian
-               !
-               !$acc loop vector
-               do igaus = 1,ngaus
-                  do idime = 1,ndime
-                     Re_mom(igaus,idime) = gpvol(1,igaus,ielem)*Re_mom(igaus,idime)
-                  end do
-                  Re_mass(igaus) = gpvol(1,igaus,ielem)*Re_mass(igaus)
-                  Re_ener(igaus) = gpvol(1,igaus,ielem)*Re_ener(igaus)
                end do ! igaus = 1,ngaus
 
                !
@@ -496,15 +495,15 @@ module elem_convec
                !$acc loop vector
                do inode = 1,nnode
                   !$acc atomic update
-                  Rmass(ipoin(inode)) = Rmass(ipoin(inode))+aux_fact*Re_mass(inode)
+                  Rmass(ipoin(inode)) = Rmass(ipoin(inode))+aux_fact*wgp(inode)*Re_mass(inode)
                   !$acc end atomic
                   !$acc atomic update
-                  Rener(ipoin(inode)) = Rener(ipoin(inode))+aux_fact*Re_ener(inode)
+                  Rener(ipoin(inode)) = Rener(ipoin(inode))+aux_fact*wgp(inode)*Re_ener(inode)
                   !$acc end atomic
                   !$acc loop seq
                   do idime = 1,ndime
                      !$acc atomic update
-                     Rmom(ipoin(inode),idime) = Rmom(ipoin(inode),idime)+aux_fact*Re_mom(inode,idime)
+                     Rmom(ipoin(inode),idime) = Rmom(ipoin(inode),idime)+aux_fact*wgp(inode)*Re_mom(inode,idime)
                      !$acc end atomic
                   end do
                end do
@@ -523,7 +522,7 @@ module elem_convec
          !   property for the compressible Euler equations. Journal of Computational Physics, 327, 39-66. https://doi.org/10.1016/j.jcp.2016.09.013
          ! TODO: This can be made more efficient if the total energy is at hand!
          !
-         pure subroutine flux_kennedy_gruber(f, rho_ll, u_ll, p_ll, e_ll, k_ll, rho_rr, u_rr, p_rr, e_rr, k_rr, metrics_ll, metrics_rr)
+         pure subroutine flux_kennedy_gruber(f, rho_ll, u_ll, p_ll, e_ll, k_ll, rho_rr, u_rr, p_rr, e_rr, k_rr, metrics_ll, metrics_rr,metrics)
          !$acc routine seq
             implicit none
             !-arguments-------------
@@ -539,9 +538,9 @@ module elem_convec
             real(rp), intent(in)  :: e_rr ! Specific internal energy on the "right"
             real(rp), intent(in)  :: k_rr ! Specific kinetic energy on the "right"
             real(rp), intent(in)  :: metrics_ll(3), metrics_rr(3) ! Metric terms left and right
+            real(rp), intent(inout)  :: metrics(3) ! Metric terms
             !--- local variables ---
             real(rp) :: rho_avg, v1_avg, v2_avg, v3_avg, v_dot_n_avg, p_avg, e_avg
-            real(rp) :: metrics(3)
             !-----------------------
             
             ! Compute "normal direction" with "metrics dealiasing"
@@ -576,7 +575,7 @@ module elem_convec
          !   property for the compressible Euler equations. Journal of Computational Physics, 327, 39-66. https://doi.org/10.1016/j.jcp.2016.09.013
          ! TODO: This can be made more efficient if the total energy is at hand!
          !
-         pure subroutine flux_kennedy_gruber_std(f, rho_ll, u_ll, p_ll, e_ll, k_ll, rho_rr, u_rr, p_rr, e_rr, k_rr, metrics_ll, metrics_rr)
+         pure subroutine flux_kennedy_gruber_std(f, rho_ll, u_ll, p_ll, e_ll, k_ll, rho_rr, u_rr, p_rr, e_rr, k_rr, metrics_ll, metrics_rr,metrics)
          !$acc routine seq
             implicit none
             !-arguments-------------
@@ -592,6 +591,7 @@ module elem_convec
             real(rp), intent(in)  :: e_rr ! Specific internal energy on the "right"
             real(rp), intent(in)  :: k_rr ! Specific kinetic energy on the "right"
             real(rp), intent(in)  :: metrics_ll(3), metrics_rr(3) ! Metric terms left and right
+            real(rp), intent(inout)  :: metrics(3) ! Metric terms
             !--- local variables ---
             real(rp) :: rho_avg, v1_avg, v2_avg, v3_avg, v_dot_n_ll, v_dot_n_rr, v_dot_n_avg, p_avg, e_avg
             !-----------------------
@@ -623,7 +623,7 @@ module elem_convec
          !   for compressible flows. Journal of Computational Physics, 427, 110060. https://doi.org/10.1016/j.jcp.2020.110060.
          ! TODO: gamma = 1.4 is hard-coded!!
          !
-         pure subroutine flux_shima_etal(f, rho_ll, u_ll, p_ll, e_ll, k_ll, rho_rr, u_rr, p_rr, e_rr, k_rr, metrics_ll, metrics_rr)
+         pure subroutine flux_shima_etal(f, rho_ll, u_ll, p_ll, e_ll, k_ll, rho_rr, u_rr, p_rr, e_rr, k_rr, metrics_ll, metrics_rr,metrics)
          !$acc routine seq
             implicit none
             !-arguments-------------
@@ -639,9 +639,9 @@ module elem_convec
             real(rp), intent(in)  :: e_rr ! Specific internal energy on the "right"
             real(rp), intent(in)  :: k_rr ! Specific kinetic energy on the "right"
             real(rp), intent(in)  :: metrics_ll(3), metrics_rr(3) ! Metric terms left and right
+            real(rp), intent(inout)  :: metrics(3) ! Metric terms
             !--- local variables ---
             real(rp) :: rho_avg, v1_avg, v2_avg, v3_avg, v_dot_n_avg, p_avg, v_dot_n_ll, v_dot_n_rr, velocity_square_avg
-            real(rp) :: metrics(3)
             !-----------------------
             
             ! Compute "normal direction" with "metrics dealiasing"
@@ -681,7 +681,7 @@ module elem_convec
          !   the Euler Equations Using Summation-by-Parts Operators [Proceedings of ICOSAHOM 2018](https://doi.org/10.1007/978-3-030-39647-3_42)
          !
          ! TODO: WARNING: Hardcoded gamma=1.4
-         pure subroutine flux_ranocha(f, rho_ll, u_ll, p_ll, e_ll, k_ll, rho_rr, u_rr, p_rr, e_rr, k_rr, metrics_ll, metrics_rr)
+         pure subroutine flux_ranocha(f, rho_ll, u_ll, p_ll, e_ll, k_ll, rho_rr, u_rr, p_rr, e_rr, k_rr, metrics_ll, metrics_rr,metrics)
          !$acc routine seq
             implicit none
             !-arguments-------------
@@ -697,9 +697,9 @@ module elem_convec
             real(rp), intent(in)  :: e_rr ! Specific internal energy on the "right"
             real(rp), intent(in)  :: k_rr ! Specific kinetic energy on the "right"
             real(rp), intent(in)  :: metrics_ll(3), metrics_rr(3) ! Metric terms left and right
+            real(rp), intent(inout)  :: metrics(3) ! Metric terms
             !--- local variables ---
             real(rp) :: rho_mean, v1_avg, v2_avg, v3_avg, p_avg, v_dot_n_ll, v_dot_n_rr, velocity_square_avg, inv_rho_p_mean
-            real(rp) :: metrics(3)
             !-----------------------
             
             ! Compute "normal direction" with "metrics dealiasing"
@@ -739,7 +739,7 @@ module elem_convec
          !   [DOI: 10.4208/cicp.170712.010313a](https://doi.org/10.4208/cicp.170712.010313a)
          ! TODO: WARNING: Hardcoded gamma=1.4
          !
-         pure subroutine flux_chandrashekar(f, rho_ll, u_ll, p_ll, e_ll, k_ll, rho_rr, u_rr, p_rr, e_rr, k_rr, metrics_ll, metrics_rr)
+         pure subroutine flux_chandrashekar(f, rho_ll, u_ll, p_ll, e_ll, k_ll, rho_rr, u_rr, p_rr, e_rr, k_rr, metrics_ll, metrics_rr,metrics)
          !$acc routine seq
             implicit none
             !-arguments-------------
@@ -755,10 +755,10 @@ module elem_convec
             real(rp), intent(in)  :: e_rr ! Specific internal energy on the "right"
             real(rp), intent(in)  :: k_rr ! Specific kinetic energy on the "right"
             real(rp), intent(in)  :: metrics_ll(3), metrics_rr(3) ! Metric terms left and right
+            real(rp), intent(inout)  :: metrics(3) ! Metric terms
             !--- local variables ---
             real(rp) :: rho_avg, rho_mean, v1_avg, v2_avg, v3_avg, p_mean, v_dot_n_ll, v_dot_n_rr, velocity_square_avg, inv_rho_p_mean
             real(rp) :: beta_ll, beta_rr, beta_avg, beta_mean, specific_kin_ll, specific_kin_rr
-            real(rp) :: metrics(3)
             !-----------------------
             
             ! Compute "normal direction" with "metrics dealiasing"
