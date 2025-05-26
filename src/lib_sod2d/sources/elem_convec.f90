@@ -795,6 +795,56 @@ module elem_convec
 
          end subroutine flux_chandrashekar
 
+         pure subroutine flux_pirozzoli(f, rho_ll, u_ll, p_ll, e_ll, k_ll, rho_rr, u_rr, p_rr, e_rr, k_rr, metrics_ll, metrics_rr)
+         !$acc routine seq
+            implicit none
+            !-arguments-------------
+            real(rp), intent(out) :: f(5)
+            real(rp), intent(in)  :: rho_ll ! Density on the "left"
+            real(rp), intent(in)  :: u_ll(3) ! Velocities on the "left"
+            real(rp), intent(in)  :: p_ll ! Pressure on the "left"
+            real(rp), intent(in)  :: e_ll ! Specific internal energy on the "left"
+            real(rp), intent(in)  :: k_ll ! Specific kinetic energy on the "left"
+            real(rp), intent(in)  :: rho_rr ! Density on the "right"
+            real(rp), intent(in)  :: u_rr(3) ! Velocities on the "right"
+            real(rp), intent(in)  :: p_rr ! Pressure on the "right"
+            real(rp), intent(in)  :: e_rr ! Specific internal energy on the "right"
+            real(rp), intent(in)  :: k_rr ! Specific kinetic energy on the "right"
+            real(rp), intent(in)  :: metrics_ll(3), metrics_rr(3) ! Metric terms left and right
+            !--- local variables ---
+            real(rp) :: rho_avg, v1_avg, v2_avg, v3_avg, p_avg, v_dot_n_ll, v_dot_n_rr, h_ll, h_rr, h_avg
+            real(rp) :: metrics(3)
+            !-----------------------
+            
+            ! Compute "normal direction" with "metrics dealiasing"
+            ! Note that metrics dealiasing is standard in DG and it improves robustness. It is equivalent to the split form
+            ! in Cartesian meshes (He(:, j, igaus, ielem) === He(:, j, iigaus, ielem) aling lines in j direction!) but might differ in curvilinear meshes
+            metrics = 0.5_rp * (metrics_ll + metrics_rr)
+
+            ! Compute enthalpy
+            h_ll = e_ll + k_ll + p_ll / rho_ll
+            h_rr = e_rr + k_rr + p_rr / rho_rr
+
+            v_dot_n_ll = u_ll(1) * metrics(1) + u_ll(2) * metrics(2) + u_ll(3) * metrics(3)
+            v_dot_n_rr = u_rr(1) * metrics(1) + u_rr(2) * metrics(2) + u_rr(3) * metrics(3)
+
+            ! Compute the necessary mean values
+            rho_avg = 0.5_rp * (rho_ll + rho_rr)
+            v1_avg = 0.5_rp * (u_ll(1) + u_rr(1))
+            v2_avg = 0.5_rp * (u_ll(2) + u_rr(2))
+            v3_avg = 0.5_rp * (u_ll(3) + u_rr(3))
+            p_avg = 0.5_rp * (p_ll + p_rr)
+            h_avg = 0.5_rp * (h_ll + h_rr)
+
+            ! Calculate fluxes depending on metrics
+            f(1) = rho_avg * 0.5_rp * (v_dot_n_ll + v_dot_n_rr)
+            f(2) = f(1) * v1_avg + p_avg * metrics(1)
+            f(3) = f(1) * v2_avg + p_avg * metrics(2)
+            f(4) = f(1) * v3_avg + p_avg * metrics(3)
+            f(5) = f(1) * h_avg
+
+         end subroutine flux_pirozzoli
+
          !==================================================================================================================================
          !> Computes the logarithmic mean: (aR-aL)/(LOG(aR)-LOG(aL)) = (aR-aL)/LOG(aR/aL)
          !> Problem: if aL~= aR, then 0/0, but should tend to --> 0.5*(aR+aL)
