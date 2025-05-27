@@ -460,7 +460,7 @@ module elem_convec
                      call flux_conv_numerical(volume_flux_ii, &
                                               rhol(igaus), ul(igaus, :), prl(igaus), El(igaus), kl(igaus), & ! "Left" state
                                               rhol(iigaus), ul(iigaus, :), prl(iigaus), El(iigaus), kl(iigaus), & ! "Right" state
-                                              HeJR, HeJL ,metrics) ! Metric terms left and right
+                                              HeJR, HeJL ,metrics, nscbc_gamma_inf) ! Metric terms left and right
                                               
                      detJL = gpvol(1,jjgaus,ielem)/wgp(jjgaus)
                      HeJR(:) = He(:, 2, igaus, ielem)*detJR
@@ -468,7 +468,7 @@ module elem_convec
                      call flux_conv_numerical(volume_flux_jj, &
                                               rhol(igaus), ul(igaus, :), prl(igaus), El(igaus), kl(igaus), & ! "Left" state
                                               rhol(jjgaus), ul(jjgaus, :), prl(jjgaus), El(jjgaus), kl(jjgaus), & ! "Right" state
-                                              HeJR, HeJL ,metrics) ! Metric terms left and right
+                                              HeJR, HeJL ,metrics, nscbc_gamma_inf) ! Metric terms left and right
                      
                      detJL = gpvol(1,kkgaus,ielem)/wgp(kkgaus)
                      HeJR(:) = He(:, 3, igaus, ielem)*detJR
@@ -476,7 +476,7 @@ module elem_convec
                      call flux_conv_numerical(volume_flux_kk, &
                                               rhol(igaus), ul(igaus, :), prl(igaus), El(igaus), kl(igaus), & ! "Left" state
                                               rhol(kkgaus), ul(kkgaus, :), prl(kkgaus), El(kkgaus), kl(kkgaus), & ! "Right" state
-                                              HeJR, HeJL ,metrics) ! Metric terms left and right
+                                              HeJR, HeJL ,metrics, nscbc_gamma_inf) ! Metric terms left and right
 
                      ! Add contribution to igaus
                      Re_mass(igaus) = Re_mass(igaus) + 2.0_rp*(dlxi_ip(ii)*volume_flux_ii(1)+dleta_ip(ii)*volume_flux_jj(1)+dlzeta_ip(ii)*volume_flux_kk(1))
@@ -522,7 +522,7 @@ module elem_convec
          !   property for the compressible Euler equations. Journal of Computational Physics, 327, 39-66. https://doi.org/10.1016/j.jcp.2016.09.013
          ! TODO: This can be made more efficient if the total energy is at hand!
          !
-         pure subroutine flux_kennedy_gruber(f, rho_ll, u_ll, p_ll, e_ll, k_ll, rho_rr, u_rr, p_rr, e_rr, k_rr, metrics_ll, metrics_rr,metrics)
+         pure subroutine flux_kennedy_gruber(f, rho_ll, u_ll, p_ll, e_ll, k_ll, rho_rr, u_rr, p_rr, e_rr, k_rr, metrics_ll, metrics_rr,metrics,gamma_inf)
          !$acc routine seq
             implicit none
             !-arguments-------------
@@ -539,6 +539,7 @@ module elem_convec
             real(rp), intent(in)  :: k_rr ! Specific kinetic energy on the "right"
             real(rp), intent(in)  :: metrics_ll(3), metrics_rr(3) ! Metric terms left and right
             real(rp), intent(inout)  :: metrics(3) ! Metric terms
+            real(rp), intent(in)  :: gamma_inf
             !--- local variables ---
             real(rp) :: rho_avg, v1_avg, v2_avg, v3_avg, v_dot_n_avg, p_avg, e_avg
             !-----------------------
@@ -575,7 +576,7 @@ module elem_convec
          !   property for the compressible Euler equations. Journal of Computational Physics, 327, 39-66. https://doi.org/10.1016/j.jcp.2016.09.013
          ! TODO: This can be made more efficient if the total energy is at hand!
          !
-         pure subroutine flux_kennedy_gruber_std(f, rho_ll, u_ll, p_ll, e_ll, k_ll, rho_rr, u_rr, p_rr, e_rr, k_rr, metrics_ll, metrics_rr,metrics)
+         pure subroutine flux_kennedy_gruber_std(f, rho_ll, u_ll, p_ll, e_ll, k_ll, rho_rr, u_rr, p_rr, e_rr, k_rr, metrics_ll, metrics_rr,metrics,gamma_inf)
          !$acc routine seq
             implicit none
             !-arguments-------------
@@ -592,6 +593,7 @@ module elem_convec
             real(rp), intent(in)  :: k_rr ! Specific kinetic energy on the "right"
             real(rp), intent(in)  :: metrics_ll(3), metrics_rr(3) ! Metric terms left and right
             real(rp), intent(inout)  :: metrics(3) ! Metric terms
+            real(rp), intent(in)  :: gamma_inf
             !--- local variables ---
             real(rp) :: rho_avg, v1_avg, v2_avg, v3_avg, v_dot_n_ll, v_dot_n_rr, v_dot_n_avg, p_avg, e_avg
             !-----------------------
@@ -623,7 +625,7 @@ module elem_convec
          !   for compressible flows. Journal of Computational Physics, 427, 110060. https://doi.org/10.1016/j.jcp.2020.110060.
          ! TODO: gamma = 1.4 is hard-coded!!
          !
-         pure subroutine flux_shima_etal(f, rho_ll, u_ll, p_ll, e_ll, k_ll, rho_rr, u_rr, p_rr, e_rr, k_rr, metrics_ll, metrics_rr,metrics)
+         pure subroutine flux_shima_etal(f, rho_ll, u_ll, p_ll, e_ll, k_ll, rho_rr, u_rr, p_rr, e_rr, k_rr, metrics_ll, metrics_rr,metrics,gamma_inf)
          !$acc routine seq
             implicit none
             !-arguments-------------
@@ -640,6 +642,7 @@ module elem_convec
             real(rp), intent(in)  :: k_rr ! Specific kinetic energy on the "right"
             real(rp), intent(in)  :: metrics_ll(3), metrics_rr(3) ! Metric terms left and right
             real(rp), intent(inout)  :: metrics(3) ! Metric terms
+            real(rp), intent(in)  :: gamma_inf
             !--- local variables ---
             real(rp) :: rho_avg, v1_avg, v2_avg, v3_avg, v_dot_n_avg, p_avg, v_dot_n_ll, v_dot_n_rr, velocity_square_avg
             !-----------------------
@@ -667,7 +670,7 @@ module elem_convec
             f(2) = f(1) * v1_avg + p_avg * metrics(1)
             f(3) = f(1) * v2_avg + p_avg * metrics(2)
             f(4) = f(1) * v3_avg + p_avg * metrics(3)
-            f(5) = f(1) * velocity_square_avg + p_avg * v_dot_n_avg / (nscbc_gamma_inf - 1.0_rp) & ! TODO: WARNIING: Hardcoded gamma=1.4
+            f(5) = f(1) * velocity_square_avg + p_avg * v_dot_n_avg / (gamma_inf - 1.0_rp) & ! TODO: WARNIING: Hardcoded gamma=1.4
                   + 0.5_rp * (p_ll * v_dot_n_rr + p_rr * v_dot_n_ll)
 
          end subroutine flux_shima_etal
@@ -681,7 +684,7 @@ module elem_convec
          !   the Euler Equations Using Summation-by-Parts Operators [Proceedings of ICOSAHOM 2018](https://doi.org/10.1007/978-3-030-39647-3_42)
          !
          ! TODO: WARNING: Hardcoded gamma=1.4
-         pure subroutine flux_ranocha(f, rho_ll, u_ll, p_ll, e_ll, k_ll, rho_rr, u_rr, p_rr, e_rr, k_rr, metrics_ll, metrics_rr,metrics)
+         pure subroutine flux_ranocha(f, rho_ll, u_ll, p_ll, e_ll, k_ll, rho_rr, u_rr, p_rr, e_rr, k_rr, metrics_ll, metrics_rr,metrics,gamma_inf)
          !$acc routine seq
             implicit none
             !-arguments-------------
@@ -698,6 +701,7 @@ module elem_convec
             real(rp), intent(in)  :: k_rr ! Specific kinetic energy on the "right"
             real(rp), intent(in)  :: metrics_ll(3), metrics_rr(3) ! Metric terms left and right
             real(rp), intent(inout)  :: metrics(3) ! Metric terms
+            real(rp), intent(in)  :: gamma_inf
             !--- local variables ---
             real(rp) :: rho_mean, v1_avg, v2_avg, v3_avg, p_avg, v_dot_n_ll, v_dot_n_rr, velocity_square_avg, inv_rho_p_mean
             !-----------------------
@@ -726,7 +730,7 @@ module elem_convec
             f(2) = f(1) * v1_avg + p_avg * metrics(1)
             f(3) = f(1) * v2_avg + p_avg * metrics(2)
             f(4) = f(1) * v3_avg + p_avg * metrics(3)
-            f(5) = f(1) * (velocity_square_avg + inv_rho_p_mean * (nscbc_gamma_inf - 1.0_rp)) & ! TODO: WARNIING: Hardcoded gamma=1.4
+            f(5) = f(1) * (velocity_square_avg + inv_rho_p_mean * (gamma_inf - 1.0_rp)) & ! TODO: WARNIING: Hardcoded gamma=1.4
                   + 0.5_rp * (p_ll * v_dot_n_rr + p_rr * v_dot_n_ll)
 
          end subroutine flux_ranocha
@@ -739,7 +743,7 @@ module elem_convec
          !   [DOI: 10.4208/cicp.170712.010313a](https://doi.org/10.4208/cicp.170712.010313a)
          ! TODO: WARNING: Hardcoded gamma=1.4
          !
-         pure subroutine flux_chandrashekar(f, rho_ll, u_ll, p_ll, e_ll, k_ll, rho_rr, u_rr, p_rr, e_rr, k_rr, metrics_ll, metrics_rr,metrics)
+         pure subroutine flux_chandrashekar(f, rho_ll, u_ll, p_ll, e_ll, k_ll, rho_rr, u_rr, p_rr, e_rr, k_rr, metrics_ll, metrics_rr,metrics,gamma_inf)
          !$acc routine seq
             implicit none
             !-arguments-------------
@@ -756,6 +760,7 @@ module elem_convec
             real(rp), intent(in)  :: k_rr ! Specific kinetic energy on the "right"
             real(rp), intent(in)  :: metrics_ll(3), metrics_rr(3) ! Metric terms left and right
             real(rp), intent(inout)  :: metrics(3) ! Metric terms
+            real(rp), intent(in)  :: gamma_inf
             !--- local variables ---
             real(rp) :: rho_avg, rho_mean, v1_avg, v2_avg, v3_avg, p_mean, v_dot_n_ll, v_dot_n_rr, velocity_square_avg, inv_rho_p_mean
             real(rp) :: beta_ll, beta_rr, beta_avg, beta_mean, specific_kin_ll, specific_kin_rr
@@ -790,12 +795,12 @@ module elem_convec
             f(2) = f(1) * v1_avg + p_mean * metrics(1)
             f(3) = f(1) * v2_avg + p_mean * metrics(2)
             f(4) = f(1) * v3_avg + p_mean * metrics(3)
-            f(5) = f(1) * 0.5_rp * (1._rp / (nscbc_gamma_inf - 1.0_rp) / beta_mean - velocity_square_avg) + & ! TODO: WARNIING: Hardcoded gamma=1.4
+            f(5) = f(1) * 0.5_rp * (1._rp / (gamma_inf - 1.0_rp) / beta_mean - velocity_square_avg) + & ! TODO: WARNIING: Hardcoded gamma=1.4
                    f(2) * v1_avg + f(3) * v2_avg + f(4) * v3_avg
 
          end subroutine flux_chandrashekar
 
-         pure subroutine flux_pirozzoli(f, rho_ll, u_ll, p_ll, e_ll, k_ll, rho_rr, u_rr, p_rr, e_rr, k_rr, metrics_ll, metrics_rr,metrics)
+         pure subroutine flux_pirozzoli(f, rho_ll, u_ll, p_ll, e_ll, k_ll, rho_rr, u_rr, p_rr, e_rr, k_rr, metrics_ll, metrics_rr,metrics,gamma_inf)
          !$acc routine seq
             implicit none
             !-arguments-------------
@@ -812,6 +817,7 @@ module elem_convec
             real(rp), intent(in)  :: k_rr ! Specific kinetic energy on the "right"
             real(rp), intent(in)  :: metrics_ll(3), metrics_rr(3) ! Metric terms left and right
             real(rp), intent(inout)  :: metrics(3) ! Metric terms
+            real(rp), intent(in)  :: gamma_inf
             !--- local variables ---
             real(rp) :: rho_avg, v1_avg, v2_avg, v3_avg, p_avg, v_dot_n_ll, v_dot_n_rr, h_ll, h_rr, h_avg
             !-----------------------
