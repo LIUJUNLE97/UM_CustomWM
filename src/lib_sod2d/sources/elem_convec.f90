@@ -667,7 +667,7 @@ module elem_convec
             f(2) = f(1) * v1_avg + p_avg * metrics(1)
             f(3) = f(1) * v2_avg + p_avg * metrics(2)
             f(4) = f(1) * v3_avg + p_avg * metrics(3)
-            f(5) = f(1) * velocity_square_avg + p_avg * v_dot_n_avg / (1.4_rp - 1.0_rp) & ! TODO: WARNIING: Hardcoded gamma=1.4
+            f(5) = f(1) * velocity_square_avg + p_avg * v_dot_n_avg / (nscbc_gamma_inf - 1.0_rp) & ! TODO: WARNIING: Hardcoded gamma=1.4
                   + 0.5_rp * (p_ll * v_dot_n_rr + p_rr * v_dot_n_ll)
 
          end subroutine flux_shima_etal
@@ -726,7 +726,7 @@ module elem_convec
             f(2) = f(1) * v1_avg + p_avg * metrics(1)
             f(3) = f(1) * v2_avg + p_avg * metrics(2)
             f(4) = f(1) * v3_avg + p_avg * metrics(3)
-            f(5) = f(1) * (velocity_square_avg + inv_rho_p_mean * (1.4_rp - 1.0_rp)) & ! TODO: WARNIING: Hardcoded gamma=1.4
+            f(5) = f(1) * (velocity_square_avg + inv_rho_p_mean * (nscbc_gamma_inf - 1.0_rp)) & ! TODO: WARNIING: Hardcoded gamma=1.4
                   + 0.5_rp * (p_ll * v_dot_n_rr + p_rr * v_dot_n_ll)
 
          end subroutine flux_ranocha
@@ -790,7 +790,7 @@ module elem_convec
             f(2) = f(1) * v1_avg + p_mean * metrics(1)
             f(3) = f(1) * v2_avg + p_mean * metrics(2)
             f(4) = f(1) * v3_avg + p_mean * metrics(3)
-            f(5) = f(1) * 0.5_rp * (1._rp / (1.4_rp - 1.0_rp) / beta_mean - velocity_square_avg) + & ! TODO: WARNIING: Hardcoded gamma=1.4
+            f(5) = f(1) * 0.5_rp * (1._rp / (nscbc_gamma_inf - 1.0_rp) / beta_mean - velocity_square_avg) + & ! TODO: WARNIING: Hardcoded gamma=1.4
                    f(2) * v1_avg + f(3) * v2_avg + f(4) * v3_avg
 
          end subroutine flux_chandrashekar
