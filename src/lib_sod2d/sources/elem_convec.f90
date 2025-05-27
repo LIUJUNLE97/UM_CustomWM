@@ -795,7 +795,7 @@ module elem_convec
 
          end subroutine flux_chandrashekar
 
-         pure subroutine flux_pirozzoli(f, rho_ll, u_ll, p_ll, e_ll, k_ll, rho_rr, u_rr, p_rr, e_rr, k_rr, metrics_ll, metrics_rr)
+         pure subroutine flux_pirozzoli(f, rho_ll, u_ll, p_ll, e_ll, k_ll, rho_rr, u_rr, p_rr, e_rr, k_rr, metrics_ll, metrics_rr,metrics)
          !$acc routine seq
             implicit none
             !-arguments-------------
@@ -811,9 +811,9 @@ module elem_convec
             real(rp), intent(in)  :: e_rr ! Specific internal energy on the "right"
             real(rp), intent(in)  :: k_rr ! Specific kinetic energy on the "right"
             real(rp), intent(in)  :: metrics_ll(3), metrics_rr(3) ! Metric terms left and right
+            real(rp), intent(inout)  :: metrics(3) ! Metric terms
             !--- local variables ---
             real(rp) :: rho_avg, v1_avg, v2_avg, v3_avg, p_avg, v_dot_n_ll, v_dot_n_rr, h_ll, h_rr, h_avg
-            real(rp) :: metrics(3)
             !-----------------------
             
             ! Compute "normal direction" with "metrics dealiasing"

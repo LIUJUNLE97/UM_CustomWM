@@ -122,7 +122,7 @@ module time_integ_imex2
                end do
                !$acc end parallel loop
                call full_convec_ijk(nelem,npoin,connec,Ngp,dNgp,He,gpvol,dlxigp_ip,wgp,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u(:,:,1),q(:,:,1),rho(:,1),pr(:,1),&
-               aux_h(:),Rmass(:,1),Rmom(:,:,1),Rener(:,1))
+               e_int(:,1),Rmass(:,1),Rmom(:,:,1),Rener(:,1))
                
                if(mpi_size.ge.2) then
                   call nvtxStartRange("AB2 halo update")
@@ -240,7 +240,7 @@ module time_integ_imex2
             end do
             !$acc end parallel loop
             call full_convec_ijk(nelem,npoin,connec,Ngp,dNgp,He,gpvol,dlxigp_ip,wgp,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u(:,:,2),q(:,:,2),rho(:,2),pr(:,2),&
-            aux_h(:),Rmass(:,2),Rmom(:,:,2),Rener(:,2))            
+            e_int(:,2),Rmass(:,2),Rmom(:,:,2),Rener(:,2))            
             call nvtxEndRange
 
             if(mpi_size.ge.2) then
