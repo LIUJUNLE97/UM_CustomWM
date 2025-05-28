@@ -39,7 +39,13 @@ module mod_mpi
       app_color = color_ptr ! necessary to get integer from pointer
 
       ! Split world_comm and create a communicator for this app only (color must be unique for each application)
-      if (mpi_app_num_flag) then
+      if (mpi_app_num_flag .and. app_color >= 0) then
+         call MPI_Comm_split(world_comm, app_color, mpi_world_rank, app_comm, mpi_err)
+         call MPI_Comm_rank(app_comm, mpi_rank, mpi_err)
+         call MPI_Comm_size(app_comm, mpi_size, mpi_err)
+      elseif (mpi_app_num_flag .and. app_color < 0) then
+         ! Redefine app_color:
+         app_color = 1
          call MPI_Comm_split(world_comm, app_color, mpi_world_rank, app_comm, mpi_err)
          call MPI_Comm_rank(app_comm, mpi_rank, mpi_err)
          call MPI_Comm_size(app_comm, mpi_size, mpi_err)
