@@ -421,10 +421,8 @@ module mod_entropy_viscosity
          !$acc parallel loop
          do ipoin = 1,npoin_w
             eta(lpoin_w(ipoin),1) = eta(lpoin_w(ipoin),2)
-            !eta(lpoin_w(ipoin),2) = (rho(lpoin_w(ipoin))/(gamma_gas-1.0_rp))* &
-            !   log(max(pr(lpoin_w(ipoin))/nscbc_p_inf,epsilon(nscbc_p_inf))/((rho(lpoin_w(ipoin))/nscbc_rho_inf)**gamma_gas))
             eta(lpoin_w(ipoin),2) = (rho(lpoin_w(ipoin))/(gamma_gas-1.0_rp))* &
-               log(pr(lpoin_w(ipoin))/nscbc_p_inf)/((rho(lpoin_w(ipoin))/nscbc_rho_inf)**gamma_gas)
+               log(max(pr(lpoin_w(ipoin))/nscbc_p_inf,epsilon(nscbc_p_inf))/((rho(lpoin_w(ipoin))/nscbc_rho_inf)**gamma_gas))
             !$acc loop seq
             do idime = 1,ndime
                feta(lpoin_w(ipoin),idime)  = u(lpoin_w(ipoin),idime)*eta(lpoin_w(ipoin),1)
