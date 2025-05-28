@@ -325,7 +325,7 @@ module elem_convec
                      call flux_conv_numerical(volume_flux_ii, &
                                               rhol(igaus), ul(igaus, :), prl(igaus), El(igaus), kl(igaus), & ! "Left" state
                                               rhol(iigaus), ul(iigaus, :), prl(iigaus), El(iigaus), kl(iigaus), & ! "Right" state
-                                              He(:, 1, igaus, ielem), He(:, 1, iigaus, ielem),metrics) ! Metric terms left and right
+                                              HeJ(:, 1, igaus, ielem), HeJ(:, 1, iigaus, ielem), metrics, nscbc_gamma_inf) ! Metric terms left and right
 
                      ! Add contribution to igaus
                      !$acc atomic update
@@ -344,15 +344,15 @@ module elem_convec
                      ! Add contribution to iigaus
                      ! TODO: Maybe it's better to simply use the derivative matrix
                      !$acc atomic update
-                     Re_mass(iigaus) = Re_mass(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 1, ii) * volume_flux_ii(1)
+                     Re_mass(iigaus) = Re_mass(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 1, IsoI) * volume_flux_ii(1)
                      !$acc end atomic
                      !$acc atomic update
-                     Re_ener(iigaus) = Re_ener(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 1, ii) * volume_flux_ii(5)
+                     Re_ener(iigaus) = Re_ener(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 1, IsoI) * volume_flux_ii(5)
                      !$acc end atomic
                      !$acc loop seq
                      do idime=1, ndime
                         !$acc atomic update
-                        Re_mom(iigaus,idime) = Re_mom(iigaus,idime) + 2.0_rp * dlxigp_ip(iigaus, 1, ii) * volume_flux_ii(idime + 1)
+                        Re_mom(iigaus,idime) = Re_mom(iigaus,idime) + 2.0_rp * dlxigp_ip(iigaus, 1, IsoI) * volume_flux_ii(idime + 1)
                         !$acc end atomic
                      end do
                   end do ! ii= isoI + 1, porder + 1
@@ -367,7 +367,7 @@ module elem_convec
                      call flux_conv_numerical(volume_flux_jj, &
                                               rhol(igaus), ul(igaus, :), prl(igaus), El(igaus), kl(igaus), & ! "Left" state
                                               rhol(iigaus), ul(iigaus, :), prl(iigaus), El(iigaus), kl(iigaus), & ! "Right" state
-                                              He(:, 2, igaus, ielem), He(:, 2, iigaus, ielem),metrics) ! Metric terms left and right
+                                              HeJ(:, 2, igaus, ielem), HeJ(:, 2, iigaus, ielem), metrics, nscbc_gamma_inf) ! Metric terms left and right
 
                      ! Add contribution to igaus
                      !$acc atomic update
@@ -386,15 +386,15 @@ module elem_convec
                      ! Add contribution to iigaus
                      ! TODO: Maybe it's better to simply use the derivative matrix
                      !$acc atomic update
-                     Re_mass(iigaus) = Re_mass(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 2, ii) * volume_flux_jj(1)
+                     Re_mass(iigaus) = Re_mass(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 2, IsoJ) * volume_flux_jj(1)
                      !$acc end atomic
                      !$acc atomic update
-                     Re_ener(iigaus) = Re_ener(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 2, ii) * volume_flux_jj(5)
+                     Re_ener(iigaus) = Re_ener(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 2, IsoJ) * volume_flux_jj(5)
                      !$acc end atomic
                      !$acc loop seq
                      do idime=1, ndime
                         !$acc atomic update
-                        Re_mom(iigaus,idime) = Re_mom(iigaus,idime) + 2.0_rp * dlxigp_ip(iigaus, 2, ii) * volume_flux_jj(idime + 1)
+                        Re_mom(iigaus,idime) = Re_mom(iigaus,idime) + 2.0_rp * dlxigp_ip(iigaus, 2, IsoJ) * volume_flux_jj(idime + 1)
                         !$acc end atomic
                      end do ! ii= isoJ + 1, porder + 1
                   end do
@@ -409,7 +409,7 @@ module elem_convec
                      call flux_conv_numerical(volume_flux_kk, &
                                               rhol(igaus), ul(igaus, :), prl(igaus), El(igaus), kl(igaus), & ! "Left" state
                                               rhol(iigaus), ul(iigaus, :), prl(iigaus), El(iigaus), kl(iigaus), & ! "Right" state
-                                              He(:, 3, igaus, ielem), He(:, 3, iigaus, ielem),metrics) ! Metric terms left and right
+                                              HeJ(:, 3, igaus, ielem), HeJ(:, 3, iigaus, ielem), metrics, nscbc_gamma_inf) ! Metric terms left and right
 
                      ! Add contribution to igaus
                      !$acc atomic update
@@ -428,15 +428,15 @@ module elem_convec
                      ! Add contribution to iigaus
                      ! TODO: Maybe it's better to simply use the derivative matrix
                      !$acc atomic update
-                     Re_mass(iigaus) = Re_mass(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 3, ii) * volume_flux_kk(1)
+                     Re_mass(iigaus) = Re_mass(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 3, IsoK) * volume_flux_kk(1)
                      !$acc end atomic
                      !$acc atomic update
-                     Re_ener(iigaus) = Re_ener(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 3, ii) * volume_flux_kk(5)
+                     Re_ener(iigaus) = Re_ener(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 3, IsoK) * volume_flux_kk(5)
                      !$acc end atomic
                      !$acc loop seq
                      do idime=1, ndime
                         !$acc atomic update
-                        Re_mom(iigaus,idime) = Re_mom(iigaus,idime) + 2.0_rp * dlxigp_ip(iigaus, 3, ii) * volume_flux_kk(idime + 1)
+                        Re_mom(iigaus,idime) = Re_mom(iigaus,idime) + 2.0_rp * dlxigp_ip(iigaus, 3, IsoK) * volume_flux_kk(idime + 1)
                         !$acc end atomic
                      end do
                   end do ! ii= isoK + 1, porder + 1
