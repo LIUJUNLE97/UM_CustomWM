@@ -17,7 +17,7 @@ module mod_arrays
       real(rp), allocatable :: Ngp(:,:), dNgp(:,:,:), Ngp_b(:,:), dNgp_b(:,:,:)
       real(rp), allocatable :: Ngp_l(:,:), dNgp_l(:,:,:),dlxigp_ip(:,:,:)
       real(rp), allocatable :: Ngp_equi(:,:)
-      real(rp), allocatable :: gpvol(:,:,:),Je(:,:), He(:,:,:,:), bou_norm(:,:),Ml(:),mu_factor(:),source_term(:,:), invMl(:)
+      real(rp), allocatable :: gpvol(:,:,:),Je(:,:), He(:,:,:,:),HeJ(:,:,:,:), bou_norm(:,:),Ml(:),mu_factor(:),source_term(:,:), invMl(:)
 
       real(rp), target,allocatable :: gradRho(:,:), curlU(:,:), divU(:), Qcrit(:)
       real(rp), target,allocatable :: u(:,:,:),q(:,:,:),rho(:,:),pr(:,:),E(:,:),Tem(:,:),e_int(:,:),csound(:),eta(:,:),machno(:),tauw(:,:)
@@ -1639,11 +1639,13 @@ end subroutine CFDSolverBase_findFixPressure
 
       call nvtxStartRange("Jacobian info")
       allocate(He(ndime,ndime,ngaus,numElemsRankPar))
+      allocate(HeJ(ndime,ndime,ngaus,numElemsRankPar))
       allocate(gpvol(1,ngaus,numElemsRankPar))
       !$acc enter data create(He(:,:,:,:))
+      !$acc enter data create(HeJ(:,:,:,:))
       !$acc enter data create(gpvol(:,:,:))
 
-      call elem_jacobian(numElemsRankPar,numNodesRankPar,connecParOrig,coordPar,dNgp,wgp,gpvol,He)
+      call elem_jacobian(numElemsRankPar,numNodesRankPar,connecParOrig,coordPar,dNgp,wgp,gpvol,He,HeJ)
       call  nvtxEndRange
       vol_rank  = 0.0d8
       vol_tot_d = 0.0d8

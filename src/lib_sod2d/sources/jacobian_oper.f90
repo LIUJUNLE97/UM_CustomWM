@@ -4,7 +4,7 @@ module jacobian_oper
 
 	contains
 
-		subroutine elem_jacobian(nelem,npoin,connec,coord,dNgp,wgp,gpvol,He)
+		subroutine elem_jacobian(nelem,npoin,connec,coord,dNgp,wgp,gpvol,He,HeJ)
 
 			! Computes the Jacobian transformation of an element, its determinant and
 			! inverse, for all Gauss points. Valid for 2D and 3D elements.
@@ -15,7 +15,7 @@ module jacobian_oper
 			integer(4),intent(in) :: nelem, npoin
 			integer(4),intent(in) :: connec(nelem,nnode)
 			real(rp),intent(in)   :: coord(npoin,ndime), dNgp(ndime,nnode,ngaus), wgp(ngaus)
-			real(rp),intent(out)  :: gpvol(1,ngaus,nelem), He(ndime,ndime,ngaus,nelem)
+			real(rp),intent(out)  :: gpvol(1,ngaus,nelem), He(ndime,ndime,ngaus,nelem), HeJ(ndime,ndime,ngaus,nelem)
 			integer(4)            :: idime, jdime, inode, ielem, igaus, iElemG
 			real(8)               :: Je(ndime,ndime),a(9),b(9),dot_prod
 
@@ -24,6 +24,7 @@ module jacobian_oper
 			!
 			!$acc kernels
 			He(:,:,:,:) = 0.0_rp
+			HeJ(:,:,:,:) = 0.0_rp
 			gpvol(:,:,:) = 0.0_rp
 			!$acc end kernels
 
@@ -131,6 +132,17 @@ module jacobian_oper
 						He(3,1,igaus,ielem) = b(7)
 						He(3,2,igaus,ielem) = b(8)
 						He(3,3,igaus,ielem) = b(9)
+
+						HeJ(1,1,igaus,ielem) = He(1,1,igaus,ielem)*gpvol(1,igaus,ielem)
+						HeJ(1,2,igaus,ielem) = He(1,2,igaus,ielem)*gpvol(1,igaus,ielem)
+						HeJ(1,3,igaus,ielem) = He(1,3,igaus,ielem)*gpvol(1,igaus,ielem)
+						HeJ(2,1,igaus,ielem) = He(2,1,igaus,ielem)*gpvol(1,igaus,ielem)
+						HeJ(2,2,igaus,ielem) = He(2,2,igaus,ielem)*gpvol(1,igaus,ielem)
+						HeJ(2,3,igaus,ielem) = He(2,3,igaus,ielem)*gpvol(1,igaus,ielem)
+						HeJ(3,1,igaus,ielem) = He(3,1,igaus,ielem)*gpvol(1,igaus,ielem)
+						HeJ(3,2,igaus,ielem) = He(3,2,igaus,ielem)*gpvol(1,igaus,ielem)
+						HeJ(3,3,igaus,ielem) = He(3,3,igaus,ielem)*gpvol(1,igaus,ielem)
+
 						gpvol(1,igaus,ielem) = wgp(igaus)*gpvol(1,igaus,ielem)
 					end if
 				end do

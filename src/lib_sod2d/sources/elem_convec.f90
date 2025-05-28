@@ -226,7 +226,7 @@ module elem_convec
          !
          !  Compute the split-form convective term using two-point fluxes
          !
-         subroutine full_convec_ijk(nelem,npoin,connec,Ngp,dNgp,He,gpvol,dlxigp_ip,wgp,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u,q,rho,pr,E,Rmass,Rmom,Rener,initialze,fact)
+         subroutine full_convec_ijk(nelem,npoin,connec,Ngp,dNgp,He,HeJ,gpvol,dlxigp_ip,wgp,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u,q,rho,pr,E,Rmass,Rmom,Rener,initialze,fact)
           !_two_point
             implicit none
 
@@ -234,7 +234,7 @@ module elem_convec
             integer(4), intent(in)  :: npoin ! Number of points in the domain
             integer(4), intent(in)  :: connec(nelem,nnode) ! Connectivity matrix that returns the global index of a point in an element
             real(rp),    intent(in)  :: Ngp(ngaus,nnode), dNgp(ndime,nnode,ngaus) ! Not used here...
-            real(rp),    intent(in)  :: He(ndime,ndime,ngaus,nelem) ! Inverse of the mapping Jacobian He = J^{-1} (contains the contravariant basis vectors)
+            real(rp),    intent(in)  :: He(ndime,ndime,ngaus,nelem),HeJ(ndime,ndime,ngaus,nelem) ! Inverse of the mapping Jacobian He = J^{-1} (contains the contravariant basis vectors)
             real(rp),    intent(in)  :: wgp(ngaus)! Not used here...
             real(rp),    intent(in)  :: dlxigp_ip(ngaus,ndime,porder+1) ! Derivative of Lagrange interpolating polynomials
             real(rp),    intent(in)  :: gpvol(1,ngaus,nelem) ! Mass matrix entry (quadrature weight multiplied by determinant of mapping Jacobian)
@@ -445,8 +445,7 @@ module elem_convec
                   ! Compute the local CG operator using two-point fluxes 
 
                   ! xi/eta/zeta Contribution
-                  detJR = gpvol(1,igaus,ielem)/wgp(igaus)
-                  
+                   !detJR = gpvol(1,igaus,ielem)/wgp(igaus)
                   !$acc loop seq
                   do ii= 1, porder + 1
                      iigaus = invAtoIJK(ii, isoJ, isoK)
@@ -454,25 +453,24 @@ module elem_convec
                      kkgaus = invAtoIJK(isoI, isoJ, ii)
                      ! Call two-point flux function
                      ! (flux_conv_numerical is defined at compilation -Set in CMAKE as definition)
-                     detJL = gpvol(1,iigaus,ielem)/wgp(iigaus)
-                     HeJR(:) = He(:, 1, igaus, ielem)*detJR
-                     HeJL(:) = He(:, 1, iigaus, ielem)*detJL
+                     !detJL = gpvol(1,iigaus,ielem)/wgp(iigaus)
+                     HeJR(:) = HeJ(:, 1, igaus, ielem)!*detJR
+                     HeJL(:) = HeJ(:, 1, iigaus, ielem)!*detJL
                      call flux_conv_numerical(volume_flux_ii, &
                                               rhol(igaus), ul(igaus, :), prl(igaus), El(igaus), kl(igaus), & ! "Left" state
                                               rhol(iigaus), ul(iigaus, :), prl(iigaus), El(iigaus), kl(iigaus), & ! "Right" state
                                               HeJR, HeJL ,metrics, nscbc_gamma_inf) ! Metric terms left and right
-                                              
-                     detJL = gpvol(1,jjgaus,ielem)/wgp(jjgaus)
-                     HeJR(:) = He(:, 2, igaus, ielem)*detJR
-                     HeJL(:) = He(:, 2, jjgaus, ielem)*detJL
+                      
+                     !detJL = gpvol(1,jjgaus,ielem)/wgp(jjgaus)
+                     HeJR(:) = HeJ(:, 2, igaus, ielem)!*detJR
+                     HeJL(:) = HeJ(:, 2, jjgaus, ielem)!*detJL
                      call flux_conv_numerical(volume_flux_jj, &
                                               rhol(igaus), ul(igaus, :), prl(igaus), El(igaus), kl(igaus), & ! "Left" state
                                               rhol(jjgaus), ul(jjgaus, :), prl(jjgaus), El(jjgaus), kl(jjgaus), & ! "Right" state
                                               HeJR, HeJL ,metrics, nscbc_gamma_inf) ! Metric terms left and right
-                     
-                     detJL = gpvol(1,kkgaus,ielem)/wgp(kkgaus)
-                     HeJR(:) = He(:, 3, igaus, ielem)*detJR
-                     HeJL(:) = He(:, 3, kkgaus, ielem)*detJL
+                     !detJL = gpvol(1,kkgaus,ielem)/wgp(kkgaus)
+                     HeJR(:) = HeJ(:, 3, igaus, ielem)!*detJR
+                     HeJL(:) = HeJ(:, 3, kkgaus, ielem)!*detJL
                      call flux_conv_numerical(volume_flux_kk, &
                                               rhol(igaus), ul(igaus, :), prl(igaus), El(igaus), kl(igaus), & ! "Left" state
                                               rhol(kkgaus), ul(kkgaus, :), prl(kkgaus), El(kkgaus), kl(kkgaus), & ! "Right" state
