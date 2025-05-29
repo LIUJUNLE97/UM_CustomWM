@@ -554,8 +554,14 @@ module elem_convec
 #if 1          
                ! New GPU kernel
                ! Add the contribution of the two-point fluxes to iigaus
-               !$acc loop vector
+               !$acc loop vector private(dlxi_ip, dleta_ip, dlzeta_ip)
                do iigaus = 1,ngaus
+                  do ii=1,porder+1
+                     dlxi_ip(ii) = 2.0_rp * dlxigp_ip(iigaus,1,ii)
+                     dleta_ip(ii) = 2.0_rp * dlxigp_ip(iigaus,2,ii)
+                     dlzeta_ip(ii) = 2.0_rp * dlxigp_ip(iigaus,3,ii)
+                  end do
+
                   isoII = gmshAtoI(iigaus)
                   isoJJ = gmshAtoJ(iigaus)
                   isoKK = gmshAtoK(iigaus)
@@ -566,11 +572,11 @@ module elem_convec
                      igaus = invAtoIJK(i, isoJJ, isoKK)
 
                      ! TODO: Maybe it's better to simply use the derivative matrix
-                     Re_mass(iigaus) = Re_mass(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 1, i) * volume_flux_xi(1, isoII, igaus)
-                     Re_ener(iigaus) = Re_ener(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 1, i) * volume_flux_xi(5, isoII, igaus)
+                     Re_mass(iigaus) = Re_mass(iigaus) + dlxi_ip(i) * volume_flux_xi(1, isoII, igaus)
+                     Re_ener(iigaus) = Re_ener(iigaus) + dlxi_ip(i) * volume_flux_xi(5, isoII, igaus)
                      !$acc loop seq
                      do idime=1, ndime
-                        Re_mom(iigaus,idime) = Re_mom(iigaus,idime) + 2.0_rp * dlxigp_ip(iigaus, 1, i) * volume_flux_xi(idime + 1, isoII, igaus)
+                        Re_mom(iigaus,idime) = Re_mom(iigaus,idime) + dlxi_ip(i) * volume_flux_xi(idime + 1, isoII, igaus)
                      end do
                   end do ! i = 1, isoII - 1
 
@@ -580,11 +586,11 @@ module elem_convec
                      igaus = invAtoIJK(isoII, j, isoKK)
 
                      ! TODO: Maybe it's better to simply use the derivative matrix
-                     Re_mass(iigaus) = Re_mass(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 2, j) * volume_flux_eta(1, isoJJ, igaus)
-                     Re_ener(iigaus) = Re_ener(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 2, j) * volume_flux_eta(5, isoJJ, igaus)
+                     Re_mass(iigaus) = Re_mass(iigaus) + dleta_ip(j) * volume_flux_eta(1, isoJJ, igaus)
+                     Re_ener(iigaus) = Re_ener(iigaus) + dleta_ip(j) * volume_flux_eta(5, isoJJ, igaus)
                      !$acc loop seq
                      do idime=1, ndime
-                        Re_mom(iigaus,idime) = Re_mom(iigaus,idime) + 2.0_rp * dlxigp_ip(iigaus, 2, j) * volume_flux_eta(idime + 1, isoJJ, igaus)
+                        Re_mom(iigaus,idime) = Re_mom(iigaus,idime) + dleta_ip(j) * volume_flux_eta(idime + 1, isoJJ, igaus)
                      end do
                   end do ! j = 1, isoJJ - 1
 
@@ -594,11 +600,11 @@ module elem_convec
                      igaus = invAtoIJK(isoII, isoJJ, k)
 
                      ! TODO: Maybe it's better to simply use the derivative matrix
-                     Re_mass(iigaus) = Re_mass(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 3, k) * volume_flux_zeta(1, isoKK, igaus)
-                     Re_ener(iigaus) = Re_ener(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 3, k) * volume_flux_zeta(5, isoKK, igaus)
+                     Re_mass(iigaus) = Re_mass(iigaus) + dlzeta_ip(k) * volume_flux_zeta(1, isoKK, igaus)
+                     Re_ener(iigaus) = Re_ener(iigaus) + dlzeta_ip(k) * volume_flux_zeta(5, isoKK, igaus)
                      !$acc loop seq
                      do idime=1, ndime
-                        Re_mom(iigaus,idime) = Re_mom(iigaus,idime) + 2.0_rp * dlxigp_ip(iigaus, 3, k) * volume_flux_zeta(idime + 1, isoKK, igaus)
+                        Re_mom(iigaus,idime) = Re_mom(iigaus,idime) + dlzeta_ip(k) * volume_flux_zeta(idime + 1, isoKK, igaus)
                      end do
                   end do ! k = 1, isoKK - 1
                end do ! iigaus = 1,ngaus
