@@ -236,7 +236,7 @@ module elem_convec
             integer(4), intent(in)  :: connec(nelem,nnode) ! Connectivity matrix that returns the global index of a point in an element
             real(rp),    intent(in)  :: Ngp(ngaus,nnode), dNgp(ndime,nnode,ngaus) ! Not used here...
             real(rp),    intent(in)  :: He(ndime,ndime,ngaus,nelem),HeJ(ndime,ndime,ngaus,nelem) ! Inverse of the mapping Jacobian He = J^{-1} (contains the contravariant basis vectors)
-            real(rp),    intent(in)  :: wgp(ngaus)! Not used here...
+            real(rp),    intent(in)  :: wgp(ngaus)! Quadrature weight
             real(rp),    intent(in)  :: dlxigp_ip(ngaus,ndime,porder+1) ! Derivative of Lagrange interpolating polynomials
             real(rp),    intent(in)  :: gpvol(1,ngaus,nelem) ! Mass matrix entry (quadrature weight multiplied by determinant of mapping Jacobian)
             integer(4), intent(in)  :: invAtoIJK(porder+1,porder+1,porder+1),gmshAtoI(nnode), gmshAtoJ(nnode), gmshAtoK(nnode) ! Connectivity functions
