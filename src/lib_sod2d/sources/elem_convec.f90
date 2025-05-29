@@ -312,8 +312,52 @@ module elem_convec
                   isoI = gmshAtoI(igaus) 
                   isoJ = gmshAtoJ(igaus) 
                   isoK = gmshAtoK(igaus) 
-#if 0
-                  ! Compute the local CG operator using two-point fluxes and taking advantage of their symmetry
+#ifdef __USE_GPU__
+                  ! more slow on CPU but GPU friendly
+                  ! Compute the local CG operator using two-point fluxes 
+
+                  ! xi/eta/zeta Contribution
+                   !detJR = gpvol(1,igaus,ielem)/wgp(igaus)
+                  !$acc loop seq
+                  do ii= 1, porder + 1
+                     iigaus = invAtoIJK(ii, isoJ, isoK)
+                     jjgaus = invAtoIJK(isoI, ii, isoK)
+                     kkgaus = invAtoIJK(isoI, isoJ, ii)
+                     ! Call two-point flux function
+                     ! (flux_conv_numerical is defined at compilation -Set in CMAKE as definition)
+                     !detJL = gpvol(1,iigaus,ielem)/wgp(iigaus)
+                     HeJR(:) = HeJ(:, 1, igaus, ielem)!*detJR
+                     HeJL(:) = HeJ(:, 1, iigaus, ielem)!*detJL
+                     call flux_conv_numerical(volume_flux_ii, &
+                                              rhol(igaus), ul(igaus, :), prl(igaus), El(igaus), kl(igaus), & ! "Left" state
+                                              rhol(iigaus), ul(iigaus, :), prl(iigaus), El(iigaus), kl(iigaus), & ! "Right" state
+                                              HeJR, HeJL ,metrics, nscbc_gamma_inf) ! Metric terms left and right
+                      
+                     !detJL = gpvol(1,jjgaus,ielem)/wgp(jjgaus)
+                     HeJR(:) = HeJ(:, 2, igaus, ielem)!*detJR
+                     HeJL(:) = HeJ(:, 2, jjgaus, ielem)!*detJL
+                     call flux_conv_numerical(volume_flux_jj, &
+                                              rhol(igaus), ul(igaus, :), prl(igaus), El(igaus), kl(igaus), & ! "Left" state
+                                              rhol(jjgaus), ul(jjgaus, :), prl(jjgaus), El(jjgaus), kl(jjgaus), & ! "Right" state
+                                              HeJR, HeJL ,metrics, nscbc_gamma_inf) ! Metric terms left and right
+                     !detJL = gpvol(1,kkgaus,ielem)/wgp(kkgaus)
+                     HeJR(:) = HeJ(:, 3, igaus, ielem)!*detJR
+                     HeJL(:) = HeJ(:, 3, kkgaus, ielem)!*detJL
+                     call flux_conv_numerical(volume_flux_kk, &
+                                              rhol(igaus), ul(igaus, :), prl(igaus), El(igaus), kl(igaus), & ! "Left" state
+                                              rhol(kkgaus), ul(kkgaus, :), prl(kkgaus), El(kkgaus), kl(kkgaus), & ! "Right" state
+                                              HeJR, HeJL ,metrics, nscbc_gamma_inf) ! Metric terms left and right
+
+                     ! Add contribution to igaus
+                     Re_mass(igaus) = Re_mass(igaus) + 2.0_rp*(dlxi_ip(ii)*volume_flux_ii(1)+dleta_ip(ii)*volume_flux_jj(1)+dlzeta_ip(ii)*volume_flux_kk(1))
+                     Re_ener(igaus) = Re_ener(igaus) + 2.0_rp*(dlxi_ip(ii)*volume_flux_ii(5)+dleta_ip(ii)*volume_flux_jj(5)+dlzeta_ip(ii)*volume_flux_kk(5))
+                     !$acc loop seq
+                     do idime=1, ndime
+                        Re_mom(igaus,idime) = Re_mom(igaus,idime) + 2.0_rp*(dlxi_ip(ii)*volume_flux_ii(idime+1)+dleta_ip(ii)*volume_flux_jj(idime+1)+dlzeta_ip(ii)*volume_flux_kk(idime+1))
+                     end do
+                  end do ! ii= isoI + 1, porder + 1
+#else 
+                     ! Compute the local CG operator using two-point fluxes and taking advantage of their symmetry
 
                   ! xi Contribution (the loop starts from isoI + 1 because the volume fluxes are symmetric!)
                   !$acc loop seq
@@ -440,50 +484,6 @@ module elem_convec
                         !$acc end atomic
                      end do
                   end do ! ii= isoK + 1, porder + 1
-#else 
-                  ! more slow on CPU but GPU friendly
-                  ! Compute the local CG operator using two-point fluxes 
-
-                  ! xi/eta/zeta Contribution
-                   !detJR = gpvol(1,igaus,ielem)/wgp(igaus)
-                  !$acc loop seq
-                  do ii= 1, porder + 1
-                     iigaus = invAtoIJK(ii, isoJ, isoK)
-                     jjgaus = invAtoIJK(isoI, ii, isoK)
-                     kkgaus = invAtoIJK(isoI, isoJ, ii)
-                     ! Call two-point flux function
-                     ! (flux_conv_numerical is defined at compilation -Set in CMAKE as definition)
-                     !detJL = gpvol(1,iigaus,ielem)/wgp(iigaus)
-                     HeJR(:) = HeJ(:, 1, igaus, ielem)!*detJR
-                     HeJL(:) = HeJ(:, 1, iigaus, ielem)!*detJL
-                     call flux_conv_numerical(volume_flux_ii, &
-                                              rhol(igaus), ul(igaus, :), prl(igaus), El(igaus), kl(igaus), & ! "Left" state
-                                              rhol(iigaus), ul(iigaus, :), prl(iigaus), El(iigaus), kl(iigaus), & ! "Right" state
-                                              HeJR, HeJL ,metrics, nscbc_gamma_inf) ! Metric terms left and right
-                      
-                     !detJL = gpvol(1,jjgaus,ielem)/wgp(jjgaus)
-                     HeJR(:) = HeJ(:, 2, igaus, ielem)!*detJR
-                     HeJL(:) = HeJ(:, 2, jjgaus, ielem)!*detJL
-                     call flux_conv_numerical(volume_flux_jj, &
-                                              rhol(igaus), ul(igaus, :), prl(igaus), El(igaus), kl(igaus), & ! "Left" state
-                                              rhol(jjgaus), ul(jjgaus, :), prl(jjgaus), El(jjgaus), kl(jjgaus), & ! "Right" state
-                                              HeJR, HeJL ,metrics, nscbc_gamma_inf) ! Metric terms left and right
-                     !detJL = gpvol(1,kkgaus,ielem)/wgp(kkgaus)
-                     HeJR(:) = HeJ(:, 3, igaus, ielem)!*detJR
-                     HeJL(:) = HeJ(:, 3, kkgaus, ielem)!*detJL
-                     call flux_conv_numerical(volume_flux_kk, &
-                                              rhol(igaus), ul(igaus, :), prl(igaus), El(igaus), kl(igaus), & ! "Left" state
-                                              rhol(kkgaus), ul(kkgaus, :), prl(kkgaus), El(kkgaus), kl(kkgaus), & ! "Right" state
-                                              HeJR, HeJL ,metrics, nscbc_gamma_inf) ! Metric terms left and right
-
-                     ! Add contribution to igaus
-                     Re_mass(igaus) = Re_mass(igaus) + 2.0_rp*(dlxi_ip(ii)*volume_flux_ii(1)+dleta_ip(ii)*volume_flux_jj(1)+dlzeta_ip(ii)*volume_flux_kk(1))
-                     Re_ener(igaus) = Re_ener(igaus) + 2.0_rp*(dlxi_ip(ii)*volume_flux_ii(5)+dleta_ip(ii)*volume_flux_jj(5)+dlzeta_ip(ii)*volume_flux_kk(5))
-                     !$acc loop seq
-                     do idime=1, ndime
-                        Re_mom(igaus,idime) = Re_mom(igaus,idime) + 2.0_rp*(dlxi_ip(ii)*volume_flux_ii(idime+1)+dleta_ip(ii)*volume_flux_jj(idime+1)+dlzeta_ip(ii)*volume_flux_kk(idime+1))
-                     end do
-                  end do ! ii= isoI + 1, porder + 1
 #endif
                end do ! igaus = 1,ngaus
 
