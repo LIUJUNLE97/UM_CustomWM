@@ -245,7 +245,7 @@ module elem_convec
             real(rp),    intent(inout) :: Rener(npoin)
             logical, optional, intent(in)    :: initialze
             real(rp), optional, intent(in)  :: fact
-            integer(4)              :: ielem, igaus, idime, jdime, inode, isoI, isoJ, isoK,kdime,ii
+            integer(4)              :: ielem, igaus, idime, jdime, inode, isoI, isoJ, isoK,kdime,ii, i, j, k, IsoII, IsoJJ, IsoKK
             integer(4)              :: ipoin(nnode)
             real(rp)                 :: Re_mom(nnode,ndime)
             real(rp)                 :: Re_mass(nnode), Re_ener(nnode),aux
@@ -254,7 +254,8 @@ module elem_convec
             real(rp)  :: aux_fact = 1.0_rp
             real(rp) :: volume_flux_ii(5),volume_flux_jj(5),volume_flux_kk(5)
             integer(4) :: iigaus,jjgaus,kkgaus
-            real(rp) :: metrics(3),detJR,detJL, HeJR(ndime), HeJL(ndime)
+            real(rp) :: metrics(3)
+            real(rp) :: volume_flux_xi(5, porder+1, ngaus), volume_flux_eta(5, porder+1, ngaus), volume_flux_zeta(5, porder+1, ngaus)
 
             call nvtxStartRange("Full convection")
             ! Initialize the RHS vectors to zero
@@ -301,7 +302,7 @@ module elem_convec
 
                ! Compute local RHS operato
 
-               !$acc loop vector private(dlxi_ip,dleta_ip,dlzeta_ip,volume_flux_ii,volume_flux_jj,volume_flux_kk,metrics,HeJR,HeJL)
+               !$acc loop vector private(dlxi_ip,dleta_ip,dlzeta_ip,volume_flux_ii,volume_flux_jj,volume_flux_kk,metrics)
                do igaus = 1,ngaus
                   !$acc loop seq
                   do ii=1,porder+1
@@ -440,7 +441,7 @@ module elem_convec
                         !$acc end atomic
                      end do
                   end do ! ii= isoK + 1, porder + 1
-#else
+#elseif 0
                   ! more slow on CPU but GPU friendly
                   ! Compute the local CG operator using two-point fluxes 
 
@@ -475,9 +476,144 @@ module elem_convec
                         Re_mom(igaus,idime) = Re_mom(igaus,idime) + 2.0_rp*(dlxi_ip(ii)*volume_flux_ii(idime+1)+dleta_ip(ii)*volume_flux_jj(idime+1)+dlzeta_ip(ii)*volume_flux_kk(idime+1))
                      end do
                   end do ! ii= isoI + 1, porder + 1
+#else
+                  ! New GPU kernel
+                  ! We compute the symmetric volume fluxes in volume_flux_xi, and then apply to the other node avoiding atomics
+
+                  ! xi Contribution (the loop starts from isoI + 1 because the volume fluxes are symmetric!)
+                  !$acc loop seq
+                  do ii= isoI + 1, porder + 1
+                     iigaus = invAtoIJK(ii, isoJ, isoK)
+
+                     ! Call two-point flux function
+                     ! (flux_conv_numerical is defined at compilation -Set in CMAKE as definition)
+                     call flux_conv_numerical(volume_flux_xi(:, ii, igaus), &
+                                              rhol(igaus), ul(igaus, :), prl(igaus), El(igaus), kl(igaus), & ! "Left" state
+                                              rhol(iigaus), ul(iigaus, :), prl(iigaus), El(iigaus), kl(iigaus), & ! "Right" state
+                                              HeJ(:, 1, igaus, ielem), HeJ(:, 1, iigaus, ielem), metrics, nscbc_gamma_inf) ! Metric terms left and right
+
+                     ! Add contribution of volume_flux_xi to igaus
+                     Re_mass(igaus) = Re_mass(igaus) + 2.0_rp * dlxi_ip(ii) * volume_flux_xi(1, ii, igaus)
+                     Re_ener(igaus) = Re_ener(igaus) + 2.0_rp * dlxi_ip(ii) * volume_flux_xi(5, ii, igaus)
+                     !$acc loop seq
+                     do idime=1, ndime
+                        Re_mom(igaus,idime) = Re_mom(igaus,idime) + 2.0_rp * dlxi_ip(ii) * volume_flux_xi(idime + 1, ii, igaus)
+                     end do
+                     ! The contribution of volume_flux_xi to iigaus is added in a separate loop
+                  end do ! ii= isoI + 1, porder + 1
+
+                  ! eta Contribution (the loop starts from isoJ + 1 because the volume fluxes are symmetric!)
+                  !$acc loop seq
+                  do ii= isoJ + 1, porder + 1
+                     iigaus = invAtoIJK(isoI, ii, isoK)
+                     
+                     ! Call two-point flux function
+                     ! (flux_conv_numerical is defined at compilation -Set in CMAKE as definition)
+                     call flux_conv_numerical(volume_flux_eta(:, ii, igaus), &
+                                              rhol(igaus), ul(igaus, :), prl(igaus), El(igaus), kl(igaus), & ! "Left" state
+                                              rhol(iigaus), ul(iigaus, :), prl(iigaus), El(iigaus), kl(iigaus), & ! "Right" state
+                                              HeJ(:, 2, igaus, ielem), HeJ(:, 2, iigaus, ielem), metrics, nscbc_gamma_inf) ! Metric terms left and right
+
+                     ! Add contribution to igaus
+                     Re_mass(igaus) = Re_mass(igaus) + 2.0_rp * dleta_ip(ii) * volume_flux_eta(1, ii, igaus)
+                     Re_ener(igaus) = Re_ener(igaus) + 2.0_rp * dleta_ip(ii) * volume_flux_eta(5, ii, igaus)
+                     !$acc loop seq
+                     do idime=1, ndime
+                        Re_mom(igaus,idime) = Re_mom(igaus,idime) + 2.0_rp * dleta_ip(ii) * volume_flux_eta(idime + 1, ii, igaus)
+                     end do
+                     ! The contribution of volume_flux_eta to iigaus is added in a separate loop
+                  end do
+
+                  ! zeta Contribution (the loop starts from isoK + 1 because the volume fluxes are symmetric!)
+                  !$acc loop seq
+                  do ii= isoK + 1, porder + 1
+                     iigaus = invAtoIJK(isoI, isoJ, ii)
+                     
+                     ! Call two-point flux function
+                     ! (flux_conv_numerical is defined at compilation -Set in CMAKE as definition)
+                     call flux_conv_numerical(volume_flux_zeta(:, ii, igaus), &
+                                              rhol(igaus), ul(igaus, :), prl(igaus), El(igaus), kl(igaus), & ! "Left" state
+                                              rhol(iigaus), ul(iigaus, :), prl(iigaus), El(iigaus), kl(iigaus), & ! "Right" state
+                                              HeJ(:, 3, igaus, ielem), HeJ(:, 3, iigaus, ielem), metrics, nscbc_gamma_inf) ! Metric terms left and right
+
+                     ! Add contribution to igaus
+                     Re_mass(igaus) = Re_mass(igaus) + 2.0_rp * dlzeta_ip(ii) * volume_flux_zeta(1, ii, igaus)
+                     Re_ener(igaus) = Re_ener(igaus) + 2.0_rp * dlzeta_ip(ii) * volume_flux_zeta(5, ii, igaus)
+                     !$acc loop seq
+                     do idime=1, ndime
+                        Re_mom(igaus,idime) = Re_mom(igaus,idime) + 2.0_rp * dlzeta_ip(ii) * volume_flux_zeta(idime + 1, ii, igaus)
+                     end do
+                     ! The contribution of volume_flux_zeta to iigaus is added in a separate loop
+
+                     ! ! Add contribution to iigaus
+                     ! ! TODO: Maybe it's better to simply use the derivative matrix
+                     ! !$acc atomic update
+                     ! Re_mass(iigaus) = Re_mass(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 3, IsoK) * volume_flux_kk(1)
+                     ! !$acc end atomic
+                     ! !$acc atomic update
+                     ! Re_ener(iigaus) = Re_ener(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 3, IsoK) * volume_flux_kk(5)
+                     ! !$acc end atomic
+                     ! !$acc loop seq
+                     ! do idime=1, ndime
+                     !    !$acc atomic update
+                     !    Re_mom(iigaus,idime) = Re_mom(iigaus,idime) + 2.0_rp * dlxigp_ip(iigaus, 3, IsoK) * volume_flux_kk(idime + 1)
+                     !    !$acc end atomic
+                     ! end do
+                  end do ! ii= isoK + 1, porder + 1
 #endif
                end do ! igaus = 1,ngaus
 
+#if 1          
+               ! Add the contribution of the two-point fluxes to iigaus
+               !$acc loop vector
+               do iigaus = 1,ngaus
+                  isoII = gmshAtoI(iigaus)
+                  isoJJ = gmshAtoJ(iigaus)
+                  isoKK = gmshAtoK(iigaus)
+
+                  ! Add contribution of volume_flux_xi to iigaus
+                  !$acc loop seq
+                  do i = 1, isoII - 1
+                     igaus = invAtoIJK(i, isoJJ, isoKK)
+
+                     ! TODO: Maybe it's better to simply use the derivative matrix
+                     Re_mass(iigaus) = Re_mass(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 1, i) * volume_flux_xi(1, isoII, igaus)
+                     Re_ener(iigaus) = Re_ener(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 1, i) * volume_flux_xi(5, isoII, igaus)
+                     !$acc loop seq
+                     do idime=1, ndime
+                        Re_mom(iigaus,idime) = Re_mom(iigaus,idime) + 2.0_rp * dlxigp_ip(iigaus, 1, i) * volume_flux_xi(idime + 1, isoII, igaus)
+                     end do
+                  end do ! i = 1, isoII - 1
+
+                  ! Add contribution of volume_flux_eta to iigaus
+                  !$acc loop seq
+                  do j = 1, isoJJ - 1
+                     igaus = invAtoIJK(isoII, j, isoKK)
+
+                     ! TODO: Maybe it's better to simply use the derivative matrix
+                     Re_mass(iigaus) = Re_mass(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 2, j) * volume_flux_eta(1, isoJJ, igaus)
+                     Re_ener(iigaus) = Re_ener(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 2, j) * volume_flux_eta(5, isoJJ, igaus)
+                     !$acc loop seq
+                     do idime=1, ndime
+                        Re_mom(iigaus,idime) = Re_mom(iigaus,idime) + 2.0_rp * dlxigp_ip(iigaus, 2, j) * volume_flux_eta(idime + 1, isoJJ, igaus)
+                     end do
+                  end do ! j = 1, isoJJ - 1
+
+                  ! Add contribution of volume_flux_zeta to iigaus
+                  !$acc loop seq
+                  do k = 1, isoKK - 1
+                     igaus = invAtoIJK(isoII, isoJJ, k)
+
+                     ! TODO: Maybe it's better to simply use the derivative matrix
+                     Re_mass(iigaus) = Re_mass(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 3, k) * volume_flux_zeta(1, isoKK, igaus)
+                     Re_ener(iigaus) = Re_ener(iigaus) + 2.0_rp * dlxigp_ip(iigaus, 3, k) * volume_flux_zeta(5, isoKK, igaus)
+                     !$acc loop seq
+                     do idime=1, ndime
+                        Re_mom(iigaus,idime) = Re_mom(iigaus,idime) + 2.0_rp * dlxigp_ip(iigaus, 3, k) * volume_flux_zeta(idime + 1, isoKK, igaus)
+                     end do
+                  end do ! k = 1, isoKK - 1
+               end do ! iigaus = 1,ngaus
+#endif
                !
                ! Final assembly
                !
