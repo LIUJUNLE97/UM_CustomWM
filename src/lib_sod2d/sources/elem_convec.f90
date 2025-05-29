@@ -246,7 +246,7 @@ module elem_convec
             real(rp),    intent(inout) :: Rener(npoin)
             logical, optional, intent(in)    :: initialze
             real(rp), optional, intent(in)  :: fact
-            integer(4)              :: ielem, igaus, idime, jdime, inode, isoI, isoJ, isoK,kdime,ii, i, j, k, IsoII, IsoJJ, IsoKK
+            integer(4)              :: ielem, igaus, idime, jdime, inode, isoI, isoJ, isoK,kdime,ii
             integer(4)              :: ipoin(nnode),vecLen
             real(rp)                 :: Re_mom(nnode,ndime)
             real(rp)                 :: Re_mass(nnode), Re_ener(nnode),aux
@@ -567,62 +567,10 @@ module elem_convec
          end subroutine flux_kennedy_gruber
 
          !
-         ! Kinetic enery preserving two-point flux corresponding to Kennedy-Gruber's split form without(!) metrics dealiasing
-         ! See:
-         ! * Kennedy, C. A., & Gruber, A. (2008). Reduced aliasing formulations of the convective terms within the Navier–Stokes equations 
-         !   for a compressible fluid. Journal of Computational Physics, 227(3), 1676-1700. https://doi.org/10.1016/j.jcp.2007.09.020.
-         ! * Gassner, G. J., Winters, A. R., & Kopriva, D. A. (2016). Split form nodal discontinuous Galerkin schemes with summation-by-parts 
-         !   property for the compressible Euler equations. Journal of Computational Physics, 327, 39-66. https://doi.org/10.1016/j.jcp.2016.09.013
-         ! TODO: This can be made more efficient if the total energy is at hand!
-         !
-         pure subroutine flux_kennedy_gruber_std(f, rho_ll, u_ll, p_ll, e_ll, k_ll, rho_rr, u_rr, p_rr, e_rr, k_rr, metrics_ll, metrics_rr,metrics,gamma_inf)
-         !$acc routine seq
-            implicit none
-            !-arguments-------------
-            real(rp), intent(out) :: f(5)
-            real(rp), intent(in)  :: rho_ll ! Density on the "left"
-            real(rp), intent(in)  :: u_ll(3) ! Velocities on the "left"
-            real(rp), intent(in)  :: p_ll ! Pressure on the "left"
-            real(rp), intent(in)  :: e_ll ! Specific internal energy on the "left"
-            real(rp), intent(in)  :: k_ll ! Specific kinetic energy on the "left"
-            real(rp), intent(in)  :: rho_rr ! Density on the "right"
-            real(rp), intent(in)  :: u_rr(3) ! Velocities on the "right"
-            real(rp), intent(in)  :: p_rr ! Pressure on the "right"
-            real(rp), intent(in)  :: e_rr ! Specific internal energy on the "right"
-            real(rp), intent(in)  :: k_rr ! Specific kinetic energy on the "right"
-            real(rp), intent(in)  :: metrics_ll(3), metrics_rr(3) ! Metric terms left and right
-            real(rp), intent(inout)  :: metrics(3) ! Metric terms
-            real(rp), intent(in)  :: gamma_inf
-            !--- local variables ---
-            real(rp) :: rho_avg, v1_avg, v2_avg, v3_avg, v_dot_n_ll, v_dot_n_rr, v_dot_n_avg, p_avg, e_avg
-            !-----------------------
-
-            ! Average each factor of products in flux
-            rho_avg = 0.5_rp * (rho_ll + rho_rr)
-            v1_avg = 0.5_rp * (u_ll(1) + u_rr(1))
-            v2_avg = 0.5_rp * (u_ll(2) + u_rr(2))
-            v3_avg = 0.5_rp * (u_ll(3) + u_rr(3))
-            v_dot_n_ll = u_ll(1) * metrics_ll(1) + u_ll(2) * metrics_ll(2) + u_ll(3) * metrics_ll(3)
-            v_dot_n_rr = u_rr(1) * metrics_rr(1) + u_rr(2) * metrics_rr(2) + u_rr(3) * metrics_rr(3)
-            v_dot_n_avg = 0.5_rp * (v_dot_n_ll + v_dot_n_rr)
-
-            p_avg = 0.5_rp * (p_ll + p_rr)
-            e_avg = 0.5_rp * ((e_ll + k_ll) + (e_rr + k_rr))
-
-            ! Calculate fluxes depending on metrics
-            f(1) = rho_avg * v_dot_n_avg
-            f(2) = f(1) * v1_avg + 0.5_rp * (p_ll * metrics_ll(1) + p_rr * metrics_rr(1))
-            f(3) = f(1) * v2_avg + 0.5_rp * (p_ll * metrics_ll(2) + p_rr * metrics_rr(2))
-            f(4) = f(1) * v3_avg + 0.5_rp * (p_ll * metrics_ll(3) + p_rr * metrics_rr(3))
-            f(5) = f(1) * e_avg + p_avg * v_dot_n_avg
-         end subroutine flux_kennedy_gruber_std
-
-         !
          ! Kinetic enery preserving and pressure equilibrium preserving two-point flux corresponding to Shima's split form with metrics dealiasing
          ! See:
          ! * Shima, N., Kuya, Y., Tamaki, Y., & Kawai, S. (2021). Preventing spurious pressure oscillations in split convective form discretization 
          !   for compressible flows. Journal of Computational Physics, 427, 110060. https://doi.org/10.1016/j.jcp.2020.110060.
-         ! TODO: gamma = 1.4 is hard-coded!!
          !
          pure subroutine flux_shima_etal(f, rho_ll, u_ll, p_ll, e_ll, k_ll, rho_rr, u_rr, p_rr, e_rr, k_rr, metrics_ll, metrics_rr,metrics,gamma_inf)
          !$acc routine seq
@@ -669,7 +617,7 @@ module elem_convec
             f(2) = f(1) * v1_avg + p_avg * metrics(1)
             f(3) = f(1) * v2_avg + p_avg * metrics(2)
             f(4) = f(1) * v3_avg + p_avg * metrics(3)
-            f(5) = f(1) * velocity_square_avg + p_avg * v_dot_n_avg / (gamma_inf - 1.0_rp) & ! TODO: WARNIING: Hardcoded gamma=1.4
+            f(5) = f(1) * velocity_square_avg + p_avg * v_dot_n_avg / (gamma_inf - 1.0_rp) &
                   + 0.5_rp * (p_ll * v_dot_n_rr + p_rr * v_dot_n_ll)
 
          end subroutine flux_shima_etal
@@ -682,7 +630,6 @@ module elem_convec
          ! * Hendrik Ranocha (2020). Entropy Conserving and Kinetic Energy Preserving Numerical Methods for
          !   the Euler Equations Using Summation-by-Parts Operators [Proceedings of ICOSAHOM 2018](https://doi.org/10.1007/978-3-030-39647-3_42)
          !
-         ! TODO: WARNING: Hardcoded gamma=1.4
          pure subroutine flux_ranocha(f, rho_ll, u_ll, p_ll, e_ll, k_ll, rho_rr, u_rr, p_rr, e_rr, k_rr, metrics_ll, metrics_rr,metrics,gamma_inf)
          !$acc routine seq
             implicit none
@@ -729,7 +676,7 @@ module elem_convec
             f(2) = f(1) * v1_avg + p_avg * metrics(1)
             f(3) = f(1) * v2_avg + p_avg * metrics(2)
             f(4) = f(1) * v3_avg + p_avg * metrics(3)
-            f(5) = f(1) * (velocity_square_avg + inv_rho_p_mean * (gamma_inf - 1.0_rp)) & ! TODO: WARNIING: Hardcoded gamma=1.4
+            f(5) = f(1) * (velocity_square_avg + inv_rho_p_mean * (gamma_inf - 1.0_rp)) &
                   + 0.5_rp * (p_ll * v_dot_n_rr + p_rr * v_dot_n_ll)
 
          end subroutine flux_ranocha
@@ -740,7 +687,6 @@ module elem_convec
          ! * Chandrashekar (2013). Kinetic Energy Preserving and Entropy Stable Finite Volume Schemes
          !   for Compressible Euler and Navier-Stokes Equations
          !   [DOI: 10.4208/cicp.170712.010313a](https://doi.org/10.4208/cicp.170712.010313a)
-         ! TODO: WARNING: Hardcoded gamma=1.4
          !
          pure subroutine flux_chandrashekar(f, rho_ll, u_ll, p_ll, e_ll, k_ll, rho_rr, u_rr, p_rr, e_rr, k_rr, metrics_ll, metrics_rr,metrics,gamma_inf)
          !$acc routine seq
@@ -794,7 +740,7 @@ module elem_convec
             f(2) = f(1) * v1_avg + p_mean * metrics(1)
             f(3) = f(1) * v2_avg + p_mean * metrics(2)
             f(4) = f(1) * v3_avg + p_mean * metrics(3)
-            f(5) = f(1) * 0.5_rp * (1._rp / (gamma_inf - 1.0_rp) / beta_mean - velocity_square_avg) + & ! TODO: WARNIING: Hardcoded gamma=1.4
+            f(5) = f(1) * 0.5_rp * (1._rp / (gamma_inf - 1.0_rp) / beta_mean - velocity_square_avg) + &
                    f(2) * v1_avg + f(3) * v2_avg + f(4) * v3_avg
 
          end subroutine flux_chandrashekar
