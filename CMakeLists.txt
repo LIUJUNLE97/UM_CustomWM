@@ -59,6 +59,13 @@ project(sod2d LANGUAGES C CXX Fortran)
 
 # Obtain git hash and user
 include(git)
+# Provide information on who compiled and which git hash
+set_git_version()
+add_library(git_version_module STATIC ${GIT_VERSION_FILE})
+target_include_directories(git_version_module PUBLIC ${CMAKE_BINARY_DIR}/generated)
+set_target_properties(git_version_module PROPERTIES
+    Fortran_MODULE_DIRECTORY ${CMAKE_BINARY_DIR}/modules
+)
 
 # Configure MPI module
 include(mpi)
@@ -136,5 +143,3 @@ if(UNIT_TESTING)
     add_subdirectory(tests)
 endif()
 
-# Provide information on who compiled and which git hash
-set_git_version()
