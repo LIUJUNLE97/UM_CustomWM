@@ -157,7 +157,7 @@ contains
       real(4) :: x,y,z
       integer(4) :: iNodeL
 
-      if(mpi_rank.eq.0) write(*,*) "--| TGV - Setting Initial Conditions..."
+      if(mpi_rank.eq.0) write(*,*) "--| FSP - Setting Initial Conditions..."
 
       call nvtxStartRange("FreeStreamPreservation Init")
       !$acc parallel loop
@@ -218,7 +218,6 @@ contains
        class(FreeStreamPreservationSolver), intent(inout) :: this
        integer(4)::ielem, igaus, ipoin
        real(rp)  ::xi,eta,zeta
-       real(rp), parameter::pi = 3.14159265
 
        ! First construct the mesh normally
        call this%CFDSolverPeriodic%openMesh()
@@ -232,24 +231,24 @@ contains
                 ! Transform the TGV mesh [0, 2pi]^3 into a heavily warped mesh in [0,3]^3
                 ! See https://arxiv.org/abs/2012.12040
                !  ipoin = ipoin+1
-                xi = coordPar(ipoin,1) * 1.5 / pi
-                eta = coordPar(ipoin,2) * 1.5 / pi
-                zeta = coordPar(ipoin,3) * 1.5 / pi
+                xi = coordPar(ipoin,1) * 1.5_rp / v_pi
+                eta = coordPar(ipoin,2) * 1.5_rp / v_pi
+                zeta = coordPar(ipoin,3) * 1.5_rp / v_pi
 
                 coordPar(ipoin,2) = eta + &
-                                    3 / 8 * (cos(1.5 * pi * (2 * xi - 3) / 3) * &
-                                    cos(0.5 * pi * (2 * eta - 3) / 3) * &
-                                    cos(0.5 * pi * (2 * zeta - 3) / 3))
+                                    (3.0_rp / 8.0_rp) * (cos(1.5_rp * v_pi * (2.0_rp * xi - 3.0_rp) / 3.0_rp) * &
+                                    cos(0.5_rp * v_pi * (2.0_rp * eta - 3.0_rp) / 3.0_rp) * &
+                                    cos(0.5_rp * v_pi * (2.0_rp * zeta - 3.0_rp) / 3.0_rp))
 
                 coordPar(ipoin,1) = xi + &
-                                    3 / 8 * (cos(0.5 * pi * (2 * xi - 3) / 3) * &
-                                    cos(2 * pi * (2 * coordPar(ipoin,2) - 3) / 3) * &
-                                    cos(0.5 * pi * (2 * zeta - 3) / 3))
+                                    (3.0_rp / 8.0_rp) * (cos(0.5_rp * v_pi * (2.0_rp * xi - 3.0_rp) / 3.0_rp) * &
+                                    cos(2.0_rp * v_pi * (2.0_rp * coordPar(ipoin,2) - 3.0_rp) / 3.0_rp) * &
+                                    cos(0.5_rp * v_pi * (2.0_rp * zeta - 3.0_rp) / 3.0_rp))
 
                 coordPar(ipoin,3) = zeta + &
-                                    3 / 8 * (cos(0.5 * pi * (2 * coordPar(ipoin,1) - 3) / 3) * &
-                                    cos(pi * (2 * coordPar(ipoin,2) - 3) / 3) * &
-                                    cos(0.5 * pi * (2 * zeta - 3) / 3))
+                                    (3.0_rp / 8.0_rp) * (cos(0.5_rp * v_pi * (2.0_rp * coordPar(ipoin,1) - 3.0_rp) / 3.0_rp) * &
+                                    cos(v_pi * (2.0_rp * coordPar(ipoin,2) - 3.0_rp) / 3.0_rp) * &
+                                    cos(0.5_rp * v_pi * (2.0_rp * zeta - 3.0_rp) / 3.0_rp))
             ! end do
        end do
    end subroutine FreeStreamPreservation_openMesh
