@@ -27,7 +27,7 @@ module FreeStreamPreservationSolver_mod
 
    type, public, extends(CFDSolverPeriodic) :: FreeStreamPreservationSolver
 
-      real(rp) , public  ::  Ma, V0,L,T0,P0,Re,rho0
+      real(rp) , public  ::  Ma, V0,L,T0,P0,mu,rho0
 
    contains
       procedure, public :: initializeParameters  => FreeStreamPreservationSolver_initializeParameters
@@ -98,7 +98,7 @@ contains
       call json%get("v0",this%V0, found,1.0_rp); call this%checkFound(found,found_aux)
       call json%get("Prt",this%Prt, found,0.71_rp); call this%checkFound(found,found_aux)
       call json%get("T0",this%T0, found,1.0_rp); call this%checkFound(found,found_aux)
-      call json%get("Re",this%Re, found,1600.0_rp); call this%checkFound(found,found_aux)
+      call json%get("mu",this%mu, found,0.0_rp); call this%checkFound(found,found_aux)
       call json%get("gamma_gas",this%gamma_gas, found,1.4_rp); call this%checkFound(found,found_aux)
 
       call json%get("flag_rk_ls",flag_rk_ls, found,.true.); 
@@ -133,7 +133,7 @@ contains
       this%Cp = this%gamma_gas*this%Rgas/(this%gamma_gas-1.0_rp)
       this%rho0 = (1.0_rp/(this%gamma_gas*this%Ma*this%Ma))/(this%Rgas*this%T0)
 
-      mul    = (this%rho0*this%V0*this%L)/this%Re
+      mul    = this%mu !(this%rho0*this%V0*this%L)/this%Re
       this%P0 = 1.0_rp/(this%Ma*this%Ma*this%gamma_gas)
       mur = 0.000001458_rp*(this%T0**1.50_rp)/(this%T0+110.40_rp)
       flag_mu_factor = mul/mur
@@ -225,12 +225,13 @@ contains
 
        ! Now deform the mesh to make it curvilinear!
        ! (apply coordinate transformation to the node coordinates coordPar)
-       ipoin = 0
-       do ielem=1,numElemsRankPar
-            do igaus=1, ngaus
+      !  ipoin = 0
+      !  do ielem=1,numElemsRankPar
+      !       do igaus=1, ngaus
+       do ipoin=1, numNodesRankPar
                 ! Transform the TGV mesh [0, 2pi]^3 into a heavily warped mesh in [0,3]^3
                 ! See https://arxiv.org/abs/2012.12040
-                ipoin = ipoin+1
+               !  ipoin = ipoin+1
                 xi = coordPar(ipoin,1) * 1.5 / pi
                 eta = coordPar(ipoin,2) * 1.5 / pi
                 zeta = coordPar(ipoin,3) * 1.5 / pi
@@ -249,7 +250,7 @@ contains
                                     3 / 8 * (cos(0.5 * pi * (2 * coordPar(ipoin,1) - 3) / 3) * &
                                     cos(pi * (2 * coordPar(ipoin,2) - 3) / 3) * &
                                     cos(0.5 * pi * (2 * zeta - 3) / 3))
-            end do
+            ! end do
        end do
    end subroutine FreeStreamPreservation_openMesh
 
