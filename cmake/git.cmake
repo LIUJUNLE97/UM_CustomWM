@@ -16,6 +16,9 @@ function(set_git_version)
         OUTPUT_VARIABLE GIT_DATE
         OUTPUT_STRIP_TRAILING_WHITESPACE)
 
+    string(TIMESTAMP COMPILE_DATE "%Y-%m-%d %H:%M:%S")
+
+
     execute_process(COMMAND git rev-parse --abbrev-ref HEAD
         OUTPUT_VARIABLE GIT_BRANCH
         OUTPUT_STRIP_TRAILING_WHITESPACE)
@@ -33,10 +36,10 @@ function(set_git_version)
     # Write the file
     file(WRITE ${GIT_VERSION_FILE} "module mod_git\n")
      file(APPEND ${GIT_VERSION_FILE} "  implicit none\n")
-    file(APPEND ${GIT_VERSION_FILE} "  character(len=*), parameter :: git_hash    = \"${GITHASH}\"\n")
     file(APPEND ${GIT_VERSION_FILE} "  character(len=*), parameter :: git_commit  = \"${GIT_COMMIT}\"\n")
-    file(APPEND ${GIT_VERSION_FILE} "  character(len=*), parameter :: git_date    = \"${GIT_DATE}\"\n")
     file(APPEND ${GIT_VERSION_FILE} "  character(len=*), parameter :: git_branch  = \"${GIT_BRANCH}\"\n")
+    file(APPEND ${GIT_VERSION_FILE} "  character(len=*), parameter :: git_date = \"${GIT_DATE}\"\n")
+    file(APPEND ${GIT_VERSION_FILE} "  character(len=*), parameter :: compile_date = \"${COMPILE_DATE}\"\n")
     file(APPEND ${GIT_VERSION_FILE} "end module mod_git\n")
 
 
