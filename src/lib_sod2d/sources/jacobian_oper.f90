@@ -149,6 +149,7 @@ module jacobian_oper
 				end do !igaus = 1, ngaus
 
 				if (ndime == 3) then
+					!$acc loop seq
 					do igaus = 1, ngaus
 						! Compute He*J (the matrix of contravariant vectors scaled with the Jacobian) using
 						! the invariant curl form. See:
@@ -160,6 +161,7 @@ module jacobian_oper
 						isoI = gmshAtoI(igaus) 
 						isoJ = gmshAtoJ(igaus) 
 						isoK = gmshAtoK(igaus) 
+						!$acc loop seq
 						do idime=1, ndime
 							m = modulo(idime, 3)+1
     						l = modulo(idime + 1, 3) + 1
@@ -169,6 +171,7 @@ module jacobian_oper
 
 							! First summand 0.5 * (Xₘ Xₗ_ζ - Xₗ Xₘ_ζ)_η
 							dot_prod = 0.0_rp
+							!$acc loop seq
 							do ii=1, porder+1
 								iigaus = invAtoIJK(IsoI, ii, isoK)
 
@@ -183,6 +186,7 @@ module jacobian_oper
 
 							! Second summand -0.5 * (Xₘ Xₗ_η - Xₗ Xₘ_η)_ζ
 							dot_prod = 0.0_rp
+							!$acc loop seq
 							do ii=1, porder+1
 								iigaus = invAtoIJK(IsoI, IsoJ, ii)
 
@@ -200,6 +204,7 @@ module jacobian_oper
 
 							! First summand 0.5 * (Xₘ Xₗ_ξ - Xₗ Xₘ_ξ)_ζ
 							dot_prod = 0.0_rp
+							!$acc loop seq
 							do ii=1, porder+1
 								iigaus = invAtoIJK(IsoI, IsoJ, ii)
 
@@ -214,6 +219,7 @@ module jacobian_oper
 
 							! Second summand -0.5 * (Xₘ Xₗ_ζ - Xₗ Xₘ_ζ)_ξ
 							dot_prod = 0.0_rp
+							!$acc loop seq
 							do ii=1, porder+1
 								iigaus = invAtoIJK(ii, IsoJ, IsoK)
 								
@@ -231,6 +237,7 @@ module jacobian_oper
 
 							! First summand 0.5 * (Xₘ Xₗ_η - Xₗ Xₘ_η)_ξ
 							dot_prod = 0.0_rp
+							!$acc loop seq
 							do ii=1, porder+1
 								iigaus = invAtoIJK(ii, IsoJ, IsoK)
 
@@ -245,6 +252,7 @@ module jacobian_oper
 
 							! Second summand -0.5 * (Xₘ Xₗ_ξ - Xₗ Xₘ_ξ)_η
 							dot_prod = 0.0_rp
+							!$acc loop seq
 							do ii=1, porder+1
 								iigaus = invAtoIJK(IsoI, ii, IsoK)
 

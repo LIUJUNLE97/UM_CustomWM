@@ -116,7 +116,7 @@ contains
 
       this%saveInitialField = .true.
 
-      !ce = 100.0_rp
+      !ce_comp = 0.0_rp
       this%maxPhysTime = 5
       flag_real_diff = 0
       flag_force_2D = .true.

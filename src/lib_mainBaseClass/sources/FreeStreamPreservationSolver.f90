@@ -28,6 +28,7 @@ module FreeStreamPreservationSolver_mod
    type, public, extends(CFDSolverPeriodic) :: FreeStreamPreservationSolver
 
       real(rp) , public  ::  Ma, V0,L,T0,P0,mu,rho0
+      logical , public :: transform_mesh
 
    contains
       procedure, public :: initializeParameters  => FreeStreamPreservationSolver_initializeParameters
@@ -109,6 +110,7 @@ contains
       call json%get("flag_use_ducros",flag_use_ducros, found,.false.); call this%checkFound(found,found_aux)
       call json%get("ducros_min_val",ducros_min_val, found,0.1_rp); call this%checkFound(found,found_aux)
 
+      call json%get("transform_mesh",this%transform_mesh, found,.false.); 
 
       !Witness points parameters
       call json%get("have_witness",this%have_witness, found,.false.)
@@ -127,6 +129,8 @@ contains
       end if  
 
       flag_high_mach = .true.
+      flag_real_diff = 0
+      ce_comp = 0.0_rp
 
       ! fixed by the type of base class parameters
       this%Rgas = this%V0*this%V0/(this%gamma_gas*this%T0*this%Ma*this%Ma)
@@ -136,7 +140,7 @@ contains
       mul    = this%mu !(this%rho0*this%V0*this%L)/this%Re
       this%P0 = 1.0_rp/(this%Ma*this%Ma*this%gamma_gas)
       mur = 0.000001458_rp*(this%T0**1.50_rp)/(this%T0+110.40_rp)
-      flag_mu_factor = mul/mur
+      flag_mu_factor = 0.0_rp*mul/mur
 
       nscbc_p_inf = this%P0
       nscbc_rho_inf = this%rho0
@@ -215,42 +219,51 @@ contains
    end subroutine FreeStreamPreservationSolver_evalInitialConditions
 
    subroutine FreeStreamPreservation_openMesh(this)
-       class(FreeStreamPreservationSolver), intent(inout) :: this
-       integer(4)::ielem, igaus, ipoin
-       real(rp)  ::xi,eta,zeta
+      class(FreeStreamPreservationSolver), intent(inout) :: this
+      integer(4)::ipoin
+      real(rp)  ::xi,eta,zeta
 
-       ! First construct the mesh normally
-       call this%CFDSolverPeriodic%openMesh()
+      if(mpi_rank.eq.0) write(*,*) "--| FSP - Opening Mesh normally..."
+      ! First construct the mesh normally
+      call this%CFDSolverPeriodic%openMesh()
 
-       ! Now deform the mesh to make it curvilinear!
-       ! (apply coordinate transformation to the node coordinates coordPar)
-      !  ipoin = 0
-      !  do ielem=1,numElemsRankPar
-      !       do igaus=1, ngaus
-       do ipoin=1, numNodesRankPar
-                ! Transform the TGV mesh [0, 2pi]^3 into a heavily warped mesh in [0,3]^3
-                ! See https://arxiv.org/abs/2012.12040
-               !  ipoin = ipoin+1
-                xi = coordPar(ipoin,1) * 1.5_rp / v_pi
-                eta = coordPar(ipoin,2) * 1.5_rp / v_pi
-                zeta = coordPar(ipoin,3) * 1.5_rp / v_pi
+      if(this%transform_mesh .eqv. .true.) then
 
-                coordPar(ipoin,2) = eta + &
-                                    (3.0_rp / 8.0_rp) * (cos(1.5_rp * v_pi * (2.0_rp * xi - 3.0_rp) / 3.0_rp) * &
-                                    cos(0.5_rp * v_pi * (2.0_rp * eta - 3.0_rp) / 3.0_rp) * &
-                                    cos(0.5_rp * v_pi * (2.0_rp * zeta - 3.0_rp) / 3.0_rp))
+         ! Now deform the mesh to make it curvilinear!
+         ! (apply coordinate transformation to the node coordinates coordPar)
+         
+         if(mpi_rank.eq.0) write(*,*) "--| FSP - Evaluating new mesh..."
+         
+         !$acc parallel loop
+         do ipoin=1, numNodesRankPar
+                  ! Transform the TGV mesh [0, 2pi]^3 into a heavily warped mesh in [0,3]^3
+                  ! See https://arxiv.org/abs/2012.12040
+                  !  ipoin = ipoin+1
+                  xi = coordPar(ipoin,1) * 1.5_rp / v_pi
+                  eta = coordPar(ipoin,2) * 1.5_rp / v_pi
+                  zeta = coordPar(ipoin,3) * 1.5_rp / v_pi
 
-                coordPar(ipoin,1) = xi + &
-                                    (3.0_rp / 8.0_rp) * (cos(0.5_rp * v_pi * (2.0_rp * xi - 3.0_rp) / 3.0_rp) * &
-                                    cos(2.0_rp * v_pi * (2.0_rp * coordPar(ipoin,2) - 3.0_rp) / 3.0_rp) * &
-                                    cos(0.5_rp * v_pi * (2.0_rp * zeta - 3.0_rp) / 3.0_rp))
+                  coordPar(ipoin,2) = eta + &
+                                       (3.0_rp / 8.0_rp) * (cos(1.5_rp * v_pi * (2.0_rp * xi - 3.0_rp) / 3.0_rp) * &
+                                       cos(0.5_rp * v_pi * (2.0_rp * eta - 3.0_rp) / 3.0_rp) * &
+                                       cos(0.5_rp * v_pi * (2.0_rp * zeta - 3.0_rp) / 3.0_rp))
 
-                coordPar(ipoin,3) = zeta + &
-                                    (3.0_rp / 8.0_rp) * (cos(0.5_rp * v_pi * (2.0_rp * coordPar(ipoin,1) - 3.0_rp) / 3.0_rp) * &
-                                    cos(v_pi * (2.0_rp * coordPar(ipoin,2) - 3.0_rp) / 3.0_rp) * &
-                                    cos(0.5_rp * v_pi * (2.0_rp * zeta - 3.0_rp) / 3.0_rp))
-            ! end do
-       end do
+                  coordPar(ipoin,1) = xi + &
+                                       (3.0_rp / 8.0_rp) * (cos(0.5_rp * v_pi * (2.0_rp * xi - 3.0_rp) / 3.0_rp) * &
+                                       cos(2.0_rp * v_pi * (2.0_rp * coordPar(ipoin,2) - 3.0_rp) / 3.0_rp) * &
+                                       cos(0.5_rp * v_pi * (2.0_rp * zeta - 3.0_rp) / 3.0_rp))
+
+                  coordPar(ipoin,3) = zeta + &
+                                       (3.0_rp / 8.0_rp) * (cos(0.5_rp * v_pi * (2.0_rp * coordPar(ipoin,1) - 3.0_rp) / 3.0_rp) * &
+                                       cos(v_pi * (2.0_rp * coordPar(ipoin,2) - 3.0_rp) / 3.0_rp) * &
+                                       cos(0.5_rp * v_pi * (2.0_rp * zeta - 3.0_rp) / 3.0_rp))
+         end do
+         !$acc end parallel loop
+
+         if(mpi_rank.eq.0) write(*,*) "--| FSP - Saving Mesh ..."
+         call save_coordinates_hdf5(this%meshFile_h5_full_name)
+
+      end if
    end subroutine FreeStreamPreservation_openMesh
 
 end module FreeStreamPreservationSolver_mod
