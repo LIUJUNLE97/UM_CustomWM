@@ -175,9 +175,9 @@ module jacobian_oper
 								dot_prod = dot_prod + &
 										   0.5_rp * dlxigp_ip(igaus, 2, ii) * &
 										   (coord(connec(ielem,iigaus), m) * &
-											Je(l, 3, iigaus) - &
+											Je(3, l, iigaus) - &
 											coord(connec(ielem,iigaus), l) * &
-											Je(m, 3, iigaus))
+											Je(3, m, iigaus))
 							end do
 							HeJ(idime, 1, igaus, ielem) = HeJ(idime, 1, igaus, ielem) + dot_prod
 
@@ -189,9 +189,9 @@ module jacobian_oper
 								dot_prod = dot_prod + &
 										   0.5_rp * dlxigp_ip(igaus, 3, ii) * &
 										   (coord(connec(ielem,iigaus), m) * &
-											Je(l, 2, iigaus) - &
+											Je(2, l, iigaus) - &
 											coord(connec(ielem,iigaus), l) * &
-											Je(m, 2, iigaus))
+											Je(2, m, iigaus))
 							end do
 							HeJ(idime, 1, igaus, ielem) = HeJ(idime, 1, igaus, ielem) - dot_prod
 
@@ -206,9 +206,9 @@ module jacobian_oper
 								dot_prod = dot_prod + &
 										   0.5_rp * dlxigp_ip(igaus, 3, ii) * &
 										   (coord(connec(ielem,iigaus), m) * &
-											Je(l, 1, iigaus) - &
+											Je(1, l, iigaus) - &
 											coord(connec(ielem,iigaus), l) * &
-											Je(m, 1, iigaus))
+											Je(1, m, iigaus))
 							end do
 							HeJ(idime, 2, igaus, ielem) = HeJ(idime, 2, igaus, ielem) + dot_prod
 
@@ -220,9 +220,9 @@ module jacobian_oper
 								dot_prod = dot_prod + &
 										   0.5_rp * dlxigp_ip(igaus, 1, ii) * &
 										   (coord(connec(ielem,iigaus), m) * &
-											Je(l, 3, iigaus) - &
+											Je(3, l, iigaus) - &
 											coord(connec(ielem,iigaus), l) * &
-											Je(m, 3, iigaus))
+											Je(3, m, iigaus))
 							end do
 							HeJ(idime, 2, igaus, ielem) = HeJ(idime, 2, igaus, ielem) - dot_prod
 
@@ -237,9 +237,9 @@ module jacobian_oper
 								dot_prod = dot_prod + &
 									       0.5_rp * dlxigp_ip(igaus, 1, ii) * &
 										   (coord(connec(ielem,iigaus), m) * &
-											Je(l, 2, iigaus) - &
+											Je(2, l, iigaus) - &
 											coord(connec(ielem,iigaus), l) * &
-											Je(m, 2, iigaus))
+											Je(2, m, iigaus))
 							end do
 							HeJ(idime, 3, igaus, ielem) = HeJ(idime, 3, igaus, ielem) + dot_prod
 
@@ -251,9 +251,9 @@ module jacobian_oper
 								dot_prod = dot_prod + &
 										   0.5_rp * dlxigp_ip(igaus, 2, ii) * &
 										   (coord(connec(ielem,iigaus), m) * &
-											Je(l, 1, iigaus) - &
+											Je(1, l, iigaus) - &
 											coord(connec(ielem,iigaus), l) * &
-											Je(m, 1, iigaus))
+											Je(1, m, iigaus))
 							end do
 							HeJ(idime, 3, igaus, ielem) = HeJ(idime, 3, igaus, ielem) - dot_prod
 						end do ! idime=1, ndime
