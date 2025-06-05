@@ -219,8 +219,27 @@ module mod_entropy_viscosity
                 do inode = 1,nnode
                    R1 = rho(connec(ielem,inode))*abs(Reta(connec(ielem,inode)))/norm
                    Ve = ced*R1*(helem_k(ielem)/real(porder,rp))**2
-                   mu_e(ielem,inode) = cglob*min(Ve,betae)                   
+                   mue_l(ielem,inode) = cglob*min(Ve,betae)                   
                 end do
+                !$acc loop vector collapse(3)
+                do ii=1,porder+1
+                   do jj=1,porder+1
+                      do kk=1,porder+1
+                         aux1 = 0.00_rp
+                         !$acc loop seq
+                         do ll=-1,1
+                            !$acc loop seq
+                            do mm=-1,1
+                               !$acc loop seq
+                               do nn=-1,1
+                                  aux1 =   aux1 +  al_weights(ll)*am_weights(mm)*an_weights(nn)*mue_l(ielem,invAtoIJK(convertIJK(ii+ll),convertIJK(jj+mm),convertIJK(kk+nn)))
+                               end do
+                            end do
+                         end do
+                         mu_e(ielem,invAtoIJK(convertIJK(ii),convertIJK(jj),convertIJK(kk))) = aux1
+                      end do
+                   end do
+                  end do
               end do
               !$acc end parallel loop
               call nvtxEndRange

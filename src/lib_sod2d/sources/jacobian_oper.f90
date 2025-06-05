@@ -78,73 +78,6 @@ module jacobian_oper
 						gpvol(1,igaus,ielem) = (Je(1,1,igaus)*Je(2,2,igaus)*Je(3,3,igaus)+ &
 							Je(1,2,igaus)*Je(2,3,igaus)*Je(3,1,igaus)+Je(1,3,igaus)*Je(2,1,igaus)*Je(3,2,igaus)-Je(3,1,igaus)*Je(2,2,igaus)*Je(1,3,igaus)- &
 							Je(3,2,igaus)*Je(2,3,igaus)*Je(1,1,igaus)-Je(3,3,igaus)*Je(2,1,igaus)*Je(1,2,igaus))
-						!
-						! Minors for inverse
-						!
-						a(1) = Je(2,2,igaus)*Je(3,3,igaus)-Je(3,2,igaus)*Je(2,3,igaus)
-						a(2) = Je(2,1,igaus)*Je(3,3,igaus)-Je(3,1,igaus)*Je(2,3,igaus)
-						a(3) = Je(2,1,igaus)*Je(3,2,igaus)-Je(3,1,igaus)*Je(2,2,igaus)
-						a(4) = Je(1,2,igaus)*Je(3,3,igaus)-Je(3,2,igaus)*Je(1,3,igaus)
-						a(5) = Je(1,1,igaus)*Je(3,3,igaus)-Je(3,1,igaus)*Je(1,3,igaus)
-						a(6) = Je(1,1,igaus)*Je(3,2,igaus)-Je(3,1,igaus)*Je(1,2,igaus)
-						a(7) = Je(1,2,igaus)*Je(2,3,igaus)-Je(2,2,igaus)*Je(1,3,igaus)
-						a(8) = Je(1,1,igaus)*Je(2,3,igaus)-Je(2,1,igaus)*Je(1,3,igaus)
-						a(9) = Je(1,1,igaus)*Je(2,2,igaus)-Je(2,1,igaus)*Je(1,2,igaus)
-
-						!
-						! Sign changes
-						!
-						a(2) = -a(2)
-						a(4) = -a(4)
-						a(6) = -a(6)
-						a(8) = -a(8)
-
-						!
-						! Transpose a into b
-						!
-						!$acc loop seq
-						do idime = 1,9
-						b(idime) = a(idime)
-						end do
-						b(2) = a(4)
-						b(3) = a(7)
-						b(4) = a(2)
-						b(6) = a(8)
-						b(7) = a(3)
-						b(8) = a(6)
-
-						!
-						! Divide by detJe
-						!
-						!$acc loop seq
-						do idime = 1,9
-						b(idime) = (1.0_rp/gpvol(1,igaus,ielem))*b(idime)
-						end do
-
-						!
-						! Organize into inverse
-						!
-						He(1,1,igaus,ielem) = b(1)
-						He(1,2,igaus,ielem) = b(2)
-						He(1,3,igaus,ielem) = b(3)
-						He(2,1,igaus,ielem) = b(4)
-						He(2,2,igaus,ielem) = b(5)
-						He(2,3,igaus,ielem) = b(6)
-						He(3,1,igaus,ielem) = b(7)
-						He(3,2,igaus,ielem) = b(8)
-						He(3,3,igaus,ielem) = b(9)
-
-						! HeJ(1,1,igaus,ielem) = He(1,1,igaus,ielem)*gpvol(1,igaus,ielem)
-						! HeJ(1,2,igaus,ielem) = He(1,2,igaus,ielem)*gpvol(1,igaus,ielem)
-						! HeJ(1,3,igaus,ielem) = He(1,3,igaus,ielem)*gpvol(1,igaus,ielem)
-						! HeJ(2,1,igaus,ielem) = He(2,1,igaus,ielem)*gpvol(1,igaus,ielem)
-						! HeJ(2,2,igaus,ielem) = He(2,2,igaus,ielem)*gpvol(1,igaus,ielem)
-						! HeJ(2,3,igaus,ielem) = He(2,3,igaus,ielem)*gpvol(1,igaus,ielem)
-						! HeJ(3,1,igaus,ielem) = He(3,1,igaus,ielem)*gpvol(1,igaus,ielem)
-						! HeJ(3,2,igaus,ielem) = He(3,2,igaus,ielem)*gpvol(1,igaus,ielem)
-						! HeJ(3,3,igaus,ielem) = He(3,3,igaus,ielem)*gpvol(1,igaus,ielem)
-						! Compute mass matrix entry
-						gpvol(1,igaus,ielem) = wgp(igaus)*gpvol(1,igaus,ielem)
 					end if ! (ndime == 3) 
 				end do !igaus = 1, ngaus
 
@@ -266,6 +199,20 @@ module jacobian_oper
 							HeJ(idime, 3, igaus, ielem) = HeJ(idime, 3, igaus, ielem) - dot_prod
 						end do ! idime=1, ndime
 					end do !igaus = 1, ngaus
+
+					!$acc loop seq
+					do igaus = 1, ngaus
+						He(1,1,igaus,ielem) = HeJ(1,1,igaus,ielem)/gpvol(1,igaus,ielem)
+						He(1,2,igaus,ielem) = HeJ(1,2,igaus,ielem)/gpvol(1,igaus,ielem)
+						He(1,3,igaus,ielem) = HeJ(1,3,igaus,ielem)/gpvol(1,igaus,ielem)
+						He(2,1,igaus,ielem) = HeJ(2,1,igaus,ielem)/gpvol(1,igaus,ielem)
+						He(2,2,igaus,ielem) = HeJ(2,2,igaus,ielem)/gpvol(1,igaus,ielem)
+						He(2,3,igaus,ielem) = HeJ(2,3,igaus,ielem)/gpvol(1,igaus,ielem)
+						He(3,1,igaus,ielem) = HeJ(3,1,igaus,ielem)/gpvol(1,igaus,ielem)
+						He(3,2,igaus,ielem) = HeJ(3,2,igaus,ielem)/gpvol(1,igaus,ielem)
+						He(3,3,igaus,ielem) = HeJ(3,3,igaus,ielem)/gpvol(1,igaus,ielem)
+						gpvol(1,igaus,ielem) = wgp(igaus)*gpvol(1,igaus,ielem)		
+					end do
 				end if ! (ndime == 3) 
 				
 			end do
