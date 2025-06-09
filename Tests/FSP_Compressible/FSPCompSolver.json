@@ -32,6 +32,8 @@
    "final_istep":1000001,
    "maxPhysTime":1.0,
 
+   "transform_mesh":true,
+
    "cfl_conv":0.5,
    "cfl_diff":0.5,
 

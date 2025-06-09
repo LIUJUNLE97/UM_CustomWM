@@ -316,3 +316,26 @@ test-TGVIncompSpec-GPU-AB:
     # Add the dependencies
     dependencies:
         - build-NVHPC-GPU-Release
+
+# CPU-LSRK configuration using GCC-Release build
+test-FreeStreamComp-CPU-LSRK:
+    stage: test
+    script:
+        # Load necessary modules
+        - module load hdf5
+        - ml list
+        # Check that the build folder exists
+        - ls build_gnu_release
+        - ldd build_gnu_release/src/app_sod2d/sod2d
+        # Enter the testing folder
+        - cd Tests/FSP_Compressible/
+        - ls -lt -h
+        - ls -lt -h ../../
+        # Run the test using the generated executable in build-GNU-Release
+        - cp ../../build_gnu_release/src/app_sod2d/sod2d .
+        - mpirun -np 4 --allow-run-as-root ./sod2d FSPCompSolver.json
+        # install numpy and run the python test
+        - python testcheck.py
+    # Add the dependencies
+    dependencies:
+        - build-GNU-Release
