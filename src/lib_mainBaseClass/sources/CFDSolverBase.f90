@@ -79,6 +79,7 @@ module CFDSolverBase_mod
       use mod_witness_points
       use mod_filters
       use mod_InSitu
+      use mod_git
    implicit none
    private
 
@@ -2410,6 +2411,10 @@ end subroutine CFDSolverBase_findFixPressure
       end if
 
       if(mpi_rank.eq.0) then
+         write(111,*) "--| Full commit ID:   ", git_commit
+         write(111,*) "--| Branch:           ", git_branch
+         write(111,*) "--| Commit date:             ", git_date
+         write(111,*) "--| Cmake conf date:             ", compile_date
          write(111,*) "--| Current case settings:"
          write(111,*) "--------------------------------------------"
          write(111,*) "  # Constants:"
