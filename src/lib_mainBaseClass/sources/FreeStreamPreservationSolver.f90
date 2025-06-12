@@ -30,6 +30,9 @@ module FreeStreamPreservationSolver_mod
       real(rp) , public  ::  Ma, V0,L,T0,P0,mu,rho0
       logical , public :: transform_mesh
 
+      ! main char variables
+      character(512) :: mesh_h5_file_newpath,mesh_h5_file_newname, meshFile_h5_full_newname
+
    contains
       procedure, public :: initializeParameters  => FreeStreamPreservationSolver_initializeParameters
       procedure, public :: evalInitialConditions => FreeStreamPreservationSolver_evalInitialConditions
@@ -111,6 +114,13 @@ contains
       call json%get("ducros_min_val",ducros_min_val, found,0.1_rp); call this%checkFound(found,found_aux)
 
       call json%get("transform_mesh",this%transform_mesh, found,.false.); 
+      
+      ! If the mesh is going to be transformed, we save it with a new name (default is overwriting):
+      call json%get("mesh_h5_file_newpath",value, found,trim(this%mesh_h5_file_path)); call this%checkFound(found,found_aux)
+      write(this%mesh_h5_file_newpath,*) value
+      call json%get("mesh_h5_file_newname",value, found,trim(this%mesh_h5_file_name)); call this%checkFound(found,found_aux)
+      write(this%mesh_h5_file_newname,*) value
+
 
       !Witness points parameters
       call json%get("have_witness",this%have_witness, found,.false.)
@@ -222,6 +232,7 @@ contains
       class(FreeStreamPreservationSolver), intent(inout) :: this
       integer(4)::ipoin
       real(rp)  ::xi,eta,zeta
+      integer(hid_t) :: file_id
 
       if(mpi_rank.eq.0) write(*,*) "--| FSP - Opening Mesh normally..."
       ! First construct the mesh normally
@@ -259,9 +270,18 @@ contains
                                        cos(0.5_rp * v_pi * (2.0_rp * zeta - 3.0_rp) / 3.0_rp))
          end do
          !$acc end parallel loop
-
+         
+         ! After modifying the mesh, save it with the new name and update meshFile_h5_full_name
          if(mpi_rank.eq.0) write(*,*) "--| FSP - Saving Mesh ..."
-         call save_coordinates_hdf5(this%meshFile_h5_full_name)
+
+         ! Get new full file name
+         call set_hdf5_meshFile_name(this%mesh_h5_file_newpath,this%mesh_h5_file_newname,mpi_size,this%meshFile_h5_full_newname)
+         ! Copy existing mesh file to a file with new name
+         if (mpi_rank .eq. 0) then
+            call system("cp "//trim(this%meshFile_h5_full_name)//" "//trim(this%meshFile_h5_full_newname))
+         end if
+         call save_coordinates_hdf5(this%meshFile_h5_full_newname)
+         this%meshFile_h5_full_name = this%meshFile_h5_full_newname
 
       end if
    end subroutine FreeStreamPreservation_openMesh

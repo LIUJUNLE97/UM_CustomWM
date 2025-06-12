@@ -34,6 +34,9 @@
 
    "transform_mesh":true,
 
+   "mesh_h5_file_newpath":"../meshes/",
+   "mesh_h5_file_newname":"cube_warped",
+
    "cfl_conv":0.5,
    "cfl_diff":0.5,
 
