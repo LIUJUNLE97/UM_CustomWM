@@ -280,7 +280,8 @@ contains
          if (mpi_rank .eq. 0) then
             call system("cp "//trim(this%meshFile_h5_full_name)//" "//trim(this%meshFile_h5_full_newname))
          end if
-         call save_coordinates_hdf5(this%meshFile_h5_full_newname)
+
+         call save_coordinates_hdf5(this%meshFile_h5_full_newname,.false.)
          this%meshFile_h5_full_name = this%meshFile_h5_full_newname
 
       end if

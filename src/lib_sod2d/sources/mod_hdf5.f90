@@ -3405,15 +3405,23 @@ contains
 
    end subroutine load_coordinates_hdf5
 
-   subroutine save_coordinates_hdf5(meshFile_h5_full_name)
+   subroutine save_coordinates_hdf5(meshFile_h5_full_name,isCreateCoordDataspaceOpt)
       implicit none
       character(len=*),intent(in) :: meshFile_h5_full_name
+      logical,intent(in), optional :: isCreateCoordDataspaceOpt
       character(128) :: dsetname
       integer(hsize_t), dimension(1) :: ds_dims,ms_dims
       integer(hsize_t), dimension(2) :: ds_dims2d,ms_dims2d
       integer(hssize_t), dimension(1) :: ms_offset
       integer(hssize_t), dimension(2) :: ms_offset2d
       integer(hid_t)  :: file_id
+      logical :: isCreateCoordDataspace
+      !-----------------------------------------------------------
+      isCreateCoordDataspace = .true.
+      if (present(isCreateCoordDataspaceOpt)) then
+         isCreateCoordDataspace = isCreateCoordDataspaceOpt
+      end if
+      !-----------------------------------------------------------
 
       call open_hdf5_file(meshFile_h5_full_name,file_id)
 
@@ -3433,7 +3441,7 @@ contains
       else
          dsetname = '/Coords/Points'
       end if
-      call save_array2D_tr_rp_in_rp_vtk_dataset_hdf5_file(file_id,dsetname,ds_dims2d,ms_dims2d,ms_offset2d,coordPar)
+      call save_array2D_tr_rp_in_rp_vtk_dataset_hdf5_file(file_id,dsetname,ds_dims2d,ms_dims2d,ms_offset2d,coordPar,isCreateCoordDataspace)
 
       call close_hdf5_file(file_id)
 
