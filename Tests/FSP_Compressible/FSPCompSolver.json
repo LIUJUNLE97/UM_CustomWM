@@ -1,0 +1,55 @@
+{
+   "type":"FreeStreamPreservationSolver",
+
+   "mesh_h5_file_path":"../meshes/",
+   "mesh_h5_file_name":"cube",
+
+   "results_h5_file_path":"",
+   "results_h5_file_name":"results",
+
+   "doGlobalAnalysis":true,
+   "doTimerAnalysis":true,
+
+   "save_logFile_first":1,
+   "save_logFile_step":10,
+
+   "save_resultsFile_first":1,
+   "save_resultsFile_step":10000,
+
+   "save_restartFile_first":1,
+   "save_restartFile_step":10000,
+
+   "loadRestartFile":false,
+   "restartFile_to_load":1,
+   "continue_oldLogs":false,
+
+   "saveAvgFile":false,
+   "loadAvgFile":false,
+
+   "saveSurfaceResults":false,
+   "saveInitialField":true,
+
+   "final_istep":1000001,
+   "maxPhysTime":1.0,
+
+   "transform_mesh":true,
+
+   "mesh_h5_file_newpath":"../meshes/",
+   "mesh_h5_file_newname":"cube_warped",
+
+   "cfl_conv":0.1,
+   "cfl_diff":0.1,
+
+   "flag_implicit":0,
+   "maxIter":200,
+   "tol":1e-3,
+
+   "flag_lps_stab":false,
+   "M":1.25,
+   "L":1.0,
+   "v0":1.0,
+   "Prt":0.71,
+   "T0":1.0,
+   "mu":0.0001,
+   "gamma_gas":1.4
+}

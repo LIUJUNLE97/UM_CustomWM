@@ -1646,7 +1646,9 @@ end subroutine CFDSolverBase_findFixPressure
       !$acc enter data create(HeJ(:,:,:,:))
       !$acc enter data create(gpvol(:,:,:))
 
-      call elem_jacobian(numElemsRankPar,numNodesRankPar,connecParOrig,coordPar,dNgp,wgp,gpvol,He,HeJ)
+      call elem_jacobian(numElemsRankPar,numNodesRankPar,connecParOrig,coordPar,dNgp, &
+                         dlxigp_ip, invAtoIJK, gmshAtoI, gmshAtoJ, gmshAtoK, &
+                         wgp,gpvol,He,HeJ)
       call  nvtxEndRange
       vol_rank  = 0.0d8
       vol_tot_d = 0.0d8
@@ -2664,11 +2666,11 @@ end subroutine CFDSolverBase_findFixPressure
       ! Eval boundary element normal
       call this%evalBoundaryNormals()
 
-      ! Eval Jacobian information
-      call this%evalJacobians()
-
       ! Eval AtoIJK inverse
       call this%evalAtoIJKInverse()
+
+      ! Eval Jacobian information
+      call this%evalJacobians()
 
       ! Eval BoundaryFacesToNodes
       call  this%boundaryFacesToNodes()
