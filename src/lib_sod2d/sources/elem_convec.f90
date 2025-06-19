@@ -1036,7 +1036,7 @@ module elem_convec
             real(rp) :: f_ch(5),f_upw(5)
 
             ! Call flux functions
-            call flux_conv_numerical(f_ch, rho_ll, u_ll, p_ll, e_ll, k_ll, &
+            call flux_chandrashekar(f_ch, rho_ll, u_ll, p_ll, e_ll, k_ll, &
                                     rho_rr, u_rr, p_rr, e_rr, k_rr, &
                                     metrics_ll, metrics_rr, metrics, gamma)
 
