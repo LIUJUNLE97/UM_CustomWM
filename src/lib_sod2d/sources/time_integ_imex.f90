@@ -30,7 +30,7 @@ module time_integ_imex
    real(rp), allocatable, dimension(:,:,:) :: Rdiff_mom_imex
    real(rp), allocatable, dimension(:,:) :: f_eta_imex
    real(rp), allocatable, dimension(:,:)   :: Rdiff_mass_imex,Rdiff_ener_imex
-   real(rp), allocatable, dimension(:) :: auxReta_imex,aux_h,Rmass_stab,Rener_stab,divU_imex
+   real(rp), allocatable, dimension(:) :: auxReta_imex,aux_h,Rmass_stab,Rener_stab,divU_imex,blend_imex
    real(rp)  , allocatable, dimension(:) 	:: tau_stab_imex
    real(rp)  , allocatable, dimension(:,:) :: ProjMass_imex,ProjEner_imex,ProjMX_imex,ProjMY_imex,ProjMZ_imex
    real(rp), dimension(4,4) :: aij_e, aij_i
@@ -58,8 +58,8 @@ module time_integ_imex
       allocate(Rdiff_mom_imex(npoin,ndime,flag_imex_stages))
       !$acc enter data create(Rdiff_mom_imex(:,:,:))
 
-      allocate(auxReta_imex(npoin),f_eta_imex(npoin,ndime),aux_h(npoin),divU_imex(npoin))
-      !$acc enter data create(auxReta_imex(:),f_eta_imex(:,:),aux_h(:),divU_imex(:))
+      allocate(auxReta_imex(npoin),f_eta_imex(npoin,ndime),aux_h(npoin),divU_imex(npoin),blend_imex(nelem))
+      !$acc enter data create(auxReta_imex(:),f_eta_imex(:,:),aux_h(:),divU_imex(:),blend_imex(:))
 
       allocate(Rdiff_mass_imex(npoin,flag_imex_stages),Rdiff_ener_imex(npoin,flag_imex_stages))
       !$acc enter data create(Rdiff_mass_imex(:,:),Rdiff_ener_imex(:,:))
@@ -151,6 +151,7 @@ module time_integ_imex
       Rmass_stab(1:npoin) = 0.0_rp
       Rener_stab(1:npoin) = 0.0_rp
       Rmom_stab(1:npoin,1:ndime) = 0.0_rp
+      blend_imex(1:nelem) = 0.0_rp
       !$acc end kernels
 
       call nvtxEndRange
@@ -438,10 +439,20 @@ module time_integ_imex
                end do
                !$acc end parallel loop
                
+               if(flag_use_ducros .eqv. .true.) then            
+      
+                  call eval_divergence(nelem,npoin,connec,He,gpvol,dlxigp_ip,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u(:,:,2),divU_imex)
+                  call compute_vorticity(nelem,npoin,npoin_w,lpoin_w,connec,lelpn,He,dNgp,leviCivi,dlxigp_ip,atoIJK,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u(:,:,2),vorti_imex,.true.) 
 
-               if(flag_total_enthalpy .eqv. .true.) then
-                  call full_convec_ijk_H(nelem,npoin,connec,Ngp,dNgp,He,gpvol,dlxigp_ip,xgp,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u(:,:,2),q(:,:,2),rho(:,2),pr(:,2),&
-                                    E(:,2),Rmass_imex(:,istep),Rmom_imex(:,:,istep),Rener_imex(:,istep))
+                  call ducros_blend(nelem,npoin,npoin_w,connec,lpoin_w,Ngp,coord,dNgp,gpvol,wgp, &               
+                     rho(:,2),u(:,:,2),divU_imex,vorti_imex,csound,helem_l,helem,Ml,mu_e,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,blend_imex)
+
+                  !$acc kernels
+                  mu_e(:,:) = 0.0_rp
+                  !$acc end kernels
+
+                  call full_convec_reimann_ijk(nelem,npoin,connec,Ngp,dNgp,He,HeJ,gpvol,dlxigp_ip,wgp,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u(:,:,2),q(:,:,2),rho(:,2),&
+                                             pr(:,2),e_int(:,2),csound,Rmass_imex(:,istep),Rmom_imex(:,:,istep),Rener_imex(:,istep),blend_imex)
                else
                   call full_convec_ijk(nelem,npoin,connec,Ngp,dNgp,He,HeJ,gpvol,dlxigp_ip,wgp,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u(:,:,2),q(:,:,2),rho(:,2),pr(:,2),&
                                     e_int(:,2),Rmass_imex(:,istep),Rmom_imex(:,:,istep),Rener_imex(:,istep))
@@ -456,11 +467,12 @@ module time_integ_imex
                call mach_entropy(npoin,npoin_w,lpoin_w,rho(:,2),machno,csound,u(:,:,1),eta,f_eta_imex)
             end if
 
-            if(flag_use_ducros .eqv. .true.) then            
-               call eval_divergence(nelem,npoin,connec,He,gpvol,dlxigp_ip,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u(:,:,2),divU_imex)
-               call compute_vorticity(nelem,npoin,npoin_w,lpoin_w,connec,lelpn,He,dNgp,leviCivi,dlxigp_ip,atoIJK,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u(:,:,2),vorti_imex,.true.) 
-               call ducros_visc_spectral_imex(nelem,npoin,npoin_w,connec,lpoin_w,Ngp,coord,dNgp,gpvol,wgp, &               
-                  rho(:,2),u(:,:,2),divU_imex,vorti_imex,csound,helem_l,helem,Ml,mu_e,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,mue_l)
+            if(flag_use_ducros .eqv. .true.) then   
+               !! we need to update, now only in the Rk ls         
+               !call eval_divergence(nelem,npoin,connec,He,gpvol,dlxigp_ip,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u(:,:,2),divU_imex)
+               !call compute_vorticity(nelem,npoin,npoin_w,lpoin_w,connec,lelpn,He,dNgp,leviCivi,dlxigp_ip,atoIJK,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u(:,:,2),vorti_imex,.true.) 
+               !call ducros_visc_spectral_imex(nelem,npoin,npoin_w,connec,lpoin_w,Ngp,coord,dNgp,gpvol,wgp, &               
+               !   rho(:,2),u(:,:,2),divU_imex,vorti_imex,csound,helem_l,helem,Ml,mu_e,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,mue_l)
             else
                call generic_scalar_convec_ijk(nelem,npoin,connec,Ngp,dNgp,He, &
                   gpvol,dlxigp_ip,xgp,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,f_eta_imex,eta(:,1),u(:,:,1),Reta_imex(:,2))

@@ -20,7 +20,7 @@ module time_integ_ls
 
    implicit none
 
-   real(rp), allocatable, dimension(:)   :: aux_h,divU_ls
+   real(rp), allocatable, dimension(:)   :: aux_h,divU_ls,blend_ls
    real(rp), allocatable, dimension(:,:) :: f_eta,Rwmles,f_eta2,vorti, phiD
    real(rp), allocatable, dimension(:)   :: Rmass,Rener
    real(rp), allocatable, dimension(:,:) :: Rmom,Reta
@@ -39,8 +39,8 @@ module time_integ_ls
 
       call nvtxStartRange("Init RK_LS solver")
 
-      allocate(aux_h(npoin), divU_ls(npoin))
-      !$acc enter data create(aux_h(:),divU_ls(:))
+      allocate(aux_h(npoin), divU_ls(npoin),blend_ls(nelem))
+      !$acc enter data create(aux_h(:),divU_ls(:),blend_ls(:))
 
       allocate(auxReta(npoin),Rmass(npoin),Rener(npoin))
       !$acc enter data create(Rmass(:))
@@ -82,6 +82,7 @@ module time_integ_ls
       lambda_ij(:,:) = 0.0_rp
       gamma_ij(:,:)  = 0.0_rp
       phiD(:,:) = 0.0_rp
+      blend_ls(:) = 0.0_rp
       !$acc end kernels
 
       if (flag_rk_ls_stages == 3) then         
@@ -311,7 +312,7 @@ module time_integ_ls
                   end if  
                end if
                
-               call updateF(noBoundaries,isWallModelOn,nelem,nboun,npoin,npoin_w,numBoundsWM,point2elem,lnbn_nodes,dlxigp_ip,xgp,atoIJK,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,maskMapped,&
+               call updateF(noBoundaries,isWallModelOn,nelem,nboun,npoin,npoin_w,numBoundsWM,point2elem,lnbn_nodes,lelpn,dlxigp_ip,xgp,atoIJK,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,maskMapped,leviCivi,&
                         ppow,connec,Ngp,dNgp,coord,wgp,He,HeJ,Ml,invMl,gpvol,dt,helem,helem_l,Rgas,gamma_gas,Cp,Prt, &
                         rho,u,q,pr,E,Tem,csound,machno,e_int,eta,mu_e,mu_sgs,kres,etot,au,ax1,ax2,ax3,lpoin_w,mu_fluid,mu_factor,mue_l, &
                         ndof,nbnodes,ldof,lbnodes,bound,bou_codes,bou_codes_nodes,&            
@@ -338,7 +339,7 @@ module time_integ_ls
 
             do istep = 2,flag_rk_ls_stages
 
-               call updateF(noBoundaries,isWallModelOn,nelem,nboun,npoin,npoin_w,numBoundsWM,point2elem,lnbn_nodes,dlxigp_ip,xgp,atoIJK,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,maskMapped,&
+               call updateF(noBoundaries,isWallModelOn,nelem,nboun,npoin,npoin_w,numBoundsWM,point2elem,lnbn_nodes,lelpn,dlxigp_ip,xgp,atoIJK,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,maskMapped,leviCivi,&
                         ppow,connec,Ngp,dNgp,coord,wgp,He,HeJ,Ml,invMl,gpvol,dt,helem,helem_l,Rgas,gamma_gas,Cp,Prt, &
                         rho,u,q,pr,E,Tem,csound,machno,e_int,eta,mu_e,mu_sgs,kres,etot,au,ax1,ax2,ax3,lpoin_w,mu_fluid,mu_factor,mue_l, &
                         ndof,nbnodes,ldof,lbnodes,bound,bou_codes,bou_codes_nodes,&            
@@ -416,11 +417,11 @@ module time_integ_ls
 
             if(flag_use_ducros .eqv. .true.) then            
    
-               call eval_divergence(nelem,npoin,connec,He,gpvol,dlxigp_ip,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u(:,:,pos),divU_ls)
-               call compute_vorticity(nelem,npoin,npoin_w,lpoin_w,connec,lelpn,He,dNgp,leviCivi,dlxigp_ip,atoIJK,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u(:,:,pos),vorti,.true.) 
+               !call eval_divergence(nelem,npoin,connec,He,gpvol,dlxigp_ip,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u(:,:,pos),divU_ls)
+               !call compute_vorticity(nelem,npoin,npoin_w,lpoin_w,connec,lelpn,He,dNgp,leviCivi,dlxigp_ip,atoIJK,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u(:,:,pos),vorti,.true.) 
 
-               call ducros_visc_spectral_imex(nelem,npoin,npoin_w,connec,lpoin_w,Ngp,coord,dNgp,gpvol,wgp, &               
-                  rho(:,2),u(:,:,2),divU_ls,vorti,csound,helem_l,helem,Ml,mu_e,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,mue_l)
+               !call ducros_visc_spectral_imex(nelem,npoin,npoin_w,connec,lpoin_w,Ngp,coord,dNgp,gpvol,wgp, &               
+               !   rho(:,2),u(:,:,2),divU_ls,vorti,csound,helem_l,helem,Ml,mu_e,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,mue_l)
 
             else
 
@@ -486,7 +487,7 @@ module time_integ_ls
 
          end subroutine rk_4_ls_main        
 
-         subroutine updateF(noBoundaries,isWallModelOn,nelem,nboun,npoin,npoin_w,numBoundsWM,point2elem,lnbn_nodes,dlxigp_ip,xgp,atoIJK,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,maskMapped,&
+         subroutine updateF(noBoundaries,isWallModelOn,nelem,nboun,npoin,npoin_w,numBoundsWM,point2elem,lnbn_nodes,lelpn,dlxigp_ip,xgp,atoIJK,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,maskMapped,leviCivi,&
             ppow,connec,Ngp,dNgp,coord,wgp,He,HeJ,Ml,invMl,gpvol,dt,helem,helem_l,Rgas,gamma_gas,Cp,Prt, &
             rho,u,q,pr,E,Tem,csound,machno,e_int,eta,mu_e,mu_sgs,kres,etot,au,ax1,ax2,ax3,lpoin_w,mu_fluid,mu_factor,mue_l, &
             ndof,nbnodes,ldof,lbnodes,bound,bou_codes,bou_codes_nodes,&               ! Optional args
@@ -496,9 +497,10 @@ module time_integ_ls
 
             logical,              intent(in)   :: noBoundaries,isWallModelOn
             integer(4),           intent(in)    :: nelem, nboun, npoin
-            integer(4),           intent(in)    :: connec(nelem,nnode), npoin_w, lpoin_w(npoin_w),point2elem(npoin),lnbn_nodes(npoin)
+            integer(4),           intent(in)    :: connec(nelem,nnode), npoin_w, lpoin_w(npoin_w),point2elem(npoin),lnbn_nodes(npoin),lelpn(npoin)
             integer(4),           intent(in)    :: atoIJK(nnode),invAtoIJK(porder+1,porder+1,porder+1),gmshAtoI(nnode),gmshAtoJ(nnode),gmshAtoK(nnode)
             integer(4),           intent(in)    :: ppow,maskMapped(npoin)
+            real(rp),              intent(in)   :: leviCivi(ndime,ndime,ndime)
             real(rp),             intent(in)    :: Ngp(ngaus,nnode), dNgp(ndime,nnode,ngaus),dlxigp_ip(ngaus,ndime,porder+1)
             real(rp),             intent(in)    :: He(ndime,ndime,ngaus,nelem),HeJ(ndime,ndime,ngaus,nelem),xgp(ngaus,ndime)
             real(rp),             intent(in)    :: gpvol(1,ngaus,nelem)
@@ -583,6 +585,7 @@ module time_integ_ls
                pr(lpoin_w(ipoin),pos) = rho(lpoin_w(ipoin),pos)*(gamma_gas-1.0_rp)*e_int(lpoin_w(ipoin),pos)
                aux_h(lpoin_w(ipoin)) = (gamma_gas/(gamma_gas-1.0_rp))*pr(lpoin_w(ipoin),pos)/rho(lpoin_w(ipoin),pos)
                Tem(lpoin_w(ipoin),pos) = pr(lpoin_w(ipoin),pos)/(rho(lpoin_w(ipoin),pos)*Rgas)
+               csound(lpoin_w(ipoin)) = sqrt(gamma_gas*pr(lpoin_w(ipoin),pos)/rho(lpoin_w(ipoin),pos))
             end do
             !$acc end parallel loop
             call nvtxEndRange
@@ -602,8 +605,28 @@ module time_integ_ls
             ! Compute diffusion terms with values at current substep
             !
             call nvtxStartRange("CONVDIFFS")
-            call full_convec_ijk(nelem,npoin,connec,Ngp,dNgp,He,HeJ,gpvol,dlxigp_ip,wgp,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u(:,:,pos),q(:,:,pos),rho(:,pos),&
-                                    pr(:,pos),e_int(:,pos),Rmass,Rmom,Rener,.true.,-1.0_rp)    
+            
+            if(flag_use_ducros .eqv. .true.) then            
+   
+               !call thermo_entropy(npoin,npoin_w,lpoin_w,gamma_gas, rho(:,pos),pr(:,pos),u(:,:,pos),eta,f_eta)
+               !call entropy_blend(nelem,npoin,connec,eta,blend_ls)                  
+               
+               call eval_divergence(nelem,npoin,connec,He,gpvol,dlxigp_ip,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u(:,:,pos),divU_ls)
+               call compute_vorticity(nelem,npoin,npoin_w,lpoin_w,connec,lelpn,He,dNgp,leviCivi,dlxigp_ip,atoIJK,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u(:,:,pos),vorti,.true.) 
+
+               call ducros_blend(nelem,npoin,npoin_w,connec,lpoin_w,Ngp,coord,dNgp,gpvol,wgp, &               
+                  rho(:,pos),u(:,:,pos),divU_ls,vorti,csound,helem_l,helem,Ml,mu_e,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,blend_ls)               
+
+               !$acc kernels
+               mu_e(:,:) = 0.0_rp
+               !$acc end kernels
+
+               call full_convec_reimann_ijk(nelem,npoin,connec,Ngp,dNgp,He,HeJ,gpvol,dlxigp_ip,wgp,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u(:,:,pos),q(:,:,pos),rho(:,pos),&
+                                          pr(:,pos),e_int(:,pos),csound,Rmass,Rmom,Rener,blend_ls,.true.,-1.0_rp)
+            else 
+               call full_convec_ijk(nelem,npoin,connec,Ngp,dNgp,He,HeJ,gpvol,dlxigp_ip,wgp,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u(:,:,pos),q(:,:,pos),rho(:,pos),&
+                                    pr(:,pos),e_int(:,pos),Rmass,Rmom,Rener,.true.,-1.0_rp)
+            end if    
             if(flag_lps_stab) then
                call nvtxStartRange("Stab + Diffu")
                call full_proj_ijk(nelem,npoin,npoin_w,connec,lpoin_w,Ngp,He,gpvol,dlxigp_ip,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,Cp,Prt,rho(:,pos),u(:,:,pos),&

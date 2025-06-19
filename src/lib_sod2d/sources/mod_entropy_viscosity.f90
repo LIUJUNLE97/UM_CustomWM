@@ -332,6 +332,81 @@ module mod_entropy_viscosity
          
       end subroutine ducros_visc_limit    
 
+      subroutine ducros_blend(nelem,npoin,npoin_w,connec,lpoin_w,Ngp,coord,dNgp,gpvol,wgp, &
+                                          rho,u,divU,vorti,csound,helem,helem_k,Ml,mu_e,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,blend)
+
+         
+
+         implicit none
+
+         integer(4), intent(in)  :: nelem, npoin,npoin_w, connec(nelem,nnode),lpoin_w(npoin_w)
+         real(rp),   intent(in)  :: Ngp(ngaus,nnode),helem(nelem,nnode)
+         real(rp),   intent(in)  :: rho(npoin), u(npoin,ndime),csound(npoin),helem_k(nelem),Ml(npoin),divU(npoin),vorti(npoin,ndime)
+         real(rp),   intent(inout) :: mu_e(nelem,ngaus)
+         real(rp),   intent(in)  :: coord(npoin,ndime), dNgp(ndime,nnode,ngaus), wgp(ngaus)
+         real(rp),   intent(in)  :: gpvol(1,ngaus,nelem)
+         integer(4), intent(in)  :: invAtoIJK(porder+1,porder+1,porder+1),gmshAtoI(nnode),gmshAtoJ(nnode),gmshAtoK(nnode)
+         real(rp),intent(inout)  :: blend(nelem)
+         integer(4)              :: ielem, inode,igaus,ipoin,npoin_w_g,idime,jdime
+         real(rp)                :: divUl,phi,aux2,aux3,phi2,betae,aux1, fact, maxblend
+
+
+         call nvtxStartRange("Compute blend")
+         !$acc parallel loop gang
+         do ielem = 1,nelem 
+            maxblend = 0.0_rp
+           !$acc loop vector reduction(+:maxblend) 
+           do inode = 1,nnode            
+              divUl = divU(connec(ielem,inode))/Ml(connec(ielem,inode))
+              aux2 = sqrt(dot_product(u(connec(ielem,inode),:),u(connec(ielem,inode),:))) ! Velocity mag. at element node
+              aux3 = csound(connec(ielem,inode))
+              aux1 = aux2+aux3
+              betae = (rho(connec(ielem,inode))*helem_k(ielem))*(cmax/real(porder,rp))*aux1              
+              phi  = min( (4.0_rp/3.0_rp)*(divUl**2)/(divUl**2 + dot_product(vorti(connec(ielem,inode),:),vorti(connec(ielem,inode),:)) + epsilon(nscbc_u_inf)) , 1.0_rp)
+              phi2 = (divUl**2)/(divUl**2 + (1.0_rp*aux2/helem(ielem,inode))**2 + epsilon(nscbc_u_inf))
+              maxblend= maxblend + (max(phi-ducros_min_val, 0.0_rp)*phi2 + ducros_min_val)
+           end do
+           blend(ielem) = maxblend/real(nnode,rp)
+         end do
+         !$acc end parallel loop
+         call nvtxEndRange
+         
+      end subroutine ducros_blend
+
+      subroutine entropy_blend(nelem,npoin,connec,eta,blend)
+         implicit none
+
+         integer(4), intent(in)  :: nelem, npoin, connec(nelem,nnode)
+         real(rp),   intent(in)  :: eta(npoin)
+         real(rp),intent(inout)  :: blend(nelem)
+         integer(4)              :: ielem, i
+         real(rp)                :: eps,S_avg,s0,dev_sum
+
+         s0 = 0.4_rp
+         eps = epsilon(1.0_rp)
+
+         call nvtxStartRange("Compute blend")
+         !$acc parallel loop gang
+         do ielem = 1,nelem             
+            S_avg = 0.0_rp
+            !$acc loop vector reduction(+:S_avg) 
+            do i = 1, nnode
+               S_avg = S_avg + eta(connec(ielem,i))
+            end do
+            S_avg = S_avg / real(nnode, rp)
+            dev_sum = 0.0_rp
+            !$acc loop vector reduction(+:dev_sum) 
+            do i = 1, nnode
+               dev_sum = dev_sum + abs(eta(connec(ielem,i)) - S_avg)
+            end do
+            dev_sum = dev_sum / real(nnode, rp)
+
+            blend(ielem) = dev_sum / (abs(S_avg) + s0)
+         end do
+         !$acc end parallel loop
+         call nvtxEndRange
+         
+      end subroutine entropy_blend
 
       subroutine larsson_visc_limit(nelem,npoin,npoin_w,connec,lpoin_w,Ngp,coord,dNgp,gpvol,wgp, &
                                           rho,u,divU,vorti,csound,helem_k,Ml,mu_e,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,mue_l)

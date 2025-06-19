@@ -23,7 +23,7 @@ module time_integ_euler
    real(rp)  , allocatable, dimension(:,:,:) :: sigMom
    real(rp), allocatable,   dimension(:,:)   :: aijKjMass,aijKjEner,pt
    real(rp), allocatable,   dimension(:,:,:) :: aijKjMom
-   real(rp), allocatable, dimension(:)   :: tau_stab_ls
+   real(rp), allocatable, dimension(:)   :: tau_stab_ls,blend_ls
    real(rp), allocatable, dimension(:,:) :: ProjMass_ls,ProjEner_ls,ProjMX_ls,ProjMY_ls,ProjMZ_ls
    real(rp), allocatable, dimension(:)   :: b_i, b_i2
    real(rp), allocatable, dimension(:,:) ::a_ij
@@ -52,8 +52,8 @@ module time_integ_euler
       !$acc enter data create(aijKjMass(:,:),aijKjEner(:,:),pt(:,:))
       !$acc enter data create(aijKjMom(:,:,:))
 
-      allocate(ProjMass_ls(npoin,ndime),ProjEner_ls(npoin,ndime),ProjMX_ls(npoin,ndime),ProjMY_ls(npoin,ndime),ProjMZ_ls(npoin,ndime),tau_stab_ls(npoin))
-      !$acc enter data create(ProjMass_ls(:,:),ProjEner_ls(:,:),ProjMX_ls(:,:),ProjMY_ls(:,:),ProjMZ_ls(:,:),tau_stab_ls(:))
+      allocate(ProjMass_ls(npoin,ndime),ProjEner_ls(npoin,ndime),ProjMX_ls(npoin,ndime),ProjMY_ls(npoin,ndime),ProjMZ_ls(npoin,ndime),tau_stab_ls(npoin),blend_ls(npoin))
+      !$acc enter data create(ProjMass_ls(:,:),ProjEner_ls(:,:),ProjMX_ls(:,:),ProjMY_ls(:,:),ProjMZ_ls(:,:),tau_stab_ls(:),blend_ls(:))
 
       allocate(Reta(npoin), Rrho(npoin), aux_u(npoin,ndime), aux_q(npoin,ndime), aux_rho(npoin), aux_pr(npoin), aux_E(npoin), aux_Tem(npoin), aux_e_int(npoin),aux_eta(npoin),aux_h(npoin))
       !$acc enter data create(Reta(:), Rrho(:), aux_u(:,:), aux_q(:,:), aux_rho(:), aux_pr(:), aux_E(:), aux_Tem(:), aux_e_int(:),aux_eta(:),aux_h(:))      
@@ -72,6 +72,7 @@ module time_integ_euler
       ProjMY_ls(:,:) = 0.0_rp
       ProjMZ_ls(:,:) = 0.0_rp
       tau_stab_ls(:) = 0.0_rp      
+      blend_ls(:) = 0.0_rp      
       !$acc end kernels
 
       allocate(a_ij(11,11),b_i(11),b_i2(11))
