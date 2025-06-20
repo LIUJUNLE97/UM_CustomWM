@@ -502,7 +502,7 @@ module elem_convec
                   !$acc loop seq
                   do idime = 1,ndime
                      !$acc atomic update
-                     Rmom(ipoin(inode),idime) = Rmom(ipoin(inode),idime)+aux_fact*wgp(inode)
+                     Rmom(ipoin(inode),idime) = Rmom(ipoin(inode),idime)+aux_fact*wgp(inode)*Re_mom(inode,idime)
                      !$acc end atomic
                   end do
                end do
