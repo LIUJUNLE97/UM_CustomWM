@@ -310,7 +310,7 @@ contains
                u(iNodeL,2,2) = velo*(0.1_rp*(rti(2) -0.5_rp))
                u(iNodeL,3,2) = velo*(0.1_rp*(rti(3) -0.5_rp))
             else 
-               u(iNodeL,1,2) = 1.0_rp - velo
+               u(iNodeL,1,2) = 1.0_rp! - velo
                u(iNodeL,2,2) = 0.0_rp
                u(iNodeL,3,2) = 0.0_rp
             end if

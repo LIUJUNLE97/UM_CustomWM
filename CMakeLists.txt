@@ -31,6 +31,12 @@ set(USE_RP     4 CACHE STRING "Set the real precision")
 set(USE_RP_VTK 4 CACHE STRING "Set the real precision for VTK files")
 set(USE_RP_AVG 8 CACHE STRING "Set the real precision for averages")
 
+# Define what two-point flux / split form to use
+LIST(APPEND CONVECTIVE_FLUXES "flux_kennedy_gruber" "flux_kennedy_gruber_std" "flux_ranocha" "flux_chandrashekar" "flux_shima_etal" "flux_pirozzoli")
+LIST(GET CONVECTIVE_FLUXES 5 CONVECTIVE_FLUXESDEF )
+SET(FLUX_CONV_NUMERICAL ${CONVECTIVE_FLUXESDEF} CACHE STRING "Two-point flux used for convective discretization (split form).")
+SET_PROPERTY(CACHE FLUX_CONV_NUMERICAL PROPERTY STRINGS ${CONVECTIVE_FLUXES} )
+
 option(DEBUG_MODE "Set debug mode" OFF)
 
 # Folder with files configuring extra CMake options
@@ -53,6 +59,13 @@ project(sod2d LANGUAGES C CXX Fortran)
 
 # Obtain git hash and user
 include(git)
+# Provide information on who compiled and which git hash
+set_git_version()
+add_library(git_version_module STATIC ${GIT_VERSION_FILE})
+target_include_directories(git_version_module PUBLIC ${CMAKE_BINARY_DIR}/generated)
+set_target_properties(git_version_module PROPERTIES
+    Fortran_MODULE_DIRECTORY ${CMAKE_BINARY_DIR}/modules
+)
 
 # Configure MPI module
 include(mpi)
@@ -130,5 +143,3 @@ if(UNIT_TESTING)
     add_subdirectory(tests)
 endif()
 
-# Provide information on who compiled and which git hash
-set_git_version()

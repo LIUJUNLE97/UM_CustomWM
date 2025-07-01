@@ -17,7 +17,7 @@ module mod_arrays
       real(rp), allocatable :: Ngp(:,:), dNgp(:,:,:), Ngp_b(:,:), dNgp_b(:,:,:)
       real(rp), allocatable :: Ngp_l(:,:), dNgp_l(:,:,:),dlxigp_ip(:,:,:)
       real(rp), allocatable :: Ngp_equi(:,:)
-      real(rp), allocatable :: gpvol(:,:,:),Je(:,:), He(:,:,:,:), bou_norm(:,:),Ml(:),mu_factor(:),source_term(:,:), invMl(:)
+      real(rp), allocatable :: gpvol(:,:,:),Je(:,:), He(:,:,:,:),HeJ(:,:,:,:), bou_norm(:,:),Ml(:),mu_factor(:),source_term(:,:), invMl(:)
 
       real(rp), target,allocatable :: gradRho(:,:), curlU(:,:), divU(:), Qcrit(:)
       real(rp), target,allocatable :: u(:,:,:),q(:,:,:),rho(:,:),pr(:,:),E(:,:),Tem(:,:),e_int(:,:),csound(:),eta(:,:),machno(:),tauw(:,:)
@@ -79,6 +79,7 @@ module CFDSolverBase_mod
       use mod_witness_points
       use mod_filters
       use mod_InSitu
+      use mod_git
    implicit none
    private
 
@@ -1639,11 +1640,15 @@ end subroutine CFDSolverBase_findFixPressure
 
       call nvtxStartRange("Jacobian info")
       allocate(He(ndime,ndime,ngaus,numElemsRankPar))
+      allocate(HeJ(ndime,ndime,ngaus,numElemsRankPar))
       allocate(gpvol(1,ngaus,numElemsRankPar))
       !$acc enter data create(He(:,:,:,:))
+      !$acc enter data create(HeJ(:,:,:,:))
       !$acc enter data create(gpvol(:,:,:))
 
-      call elem_jacobian(numElemsRankPar,numNodesRankPar,connecParOrig,coordPar,dNgp,wgp,gpvol,He)
+      call elem_jacobian(numElemsRankPar,numNodesRankPar,connecParOrig,coordPar,dNgp, &
+                         dlxigp_ip, invAtoIJK, gmshAtoI, gmshAtoJ, gmshAtoK, &
+                         wgp,gpvol,He,HeJ)
       call  nvtxEndRange
       vol_rank  = 0.0d8
       vol_tot_d = 0.0d8
@@ -2408,6 +2413,10 @@ end subroutine CFDSolverBase_findFixPressure
       end if
 
       if(mpi_rank.eq.0) then
+         write(111,*) "--| Full commit ID:   ", git_commit
+         write(111,*) "--| Branch:           ", git_branch
+         write(111,*) "--| Commit date:             ", git_date
+         write(111,*) "--| Cmake conf date:             ", compile_date
          write(111,*) "--| Current case settings:"
          write(111,*) "--------------------------------------------"
          write(111,*) "  # Constants:"
@@ -2657,11 +2666,11 @@ end subroutine CFDSolverBase_findFixPressure
       ! Eval boundary element normal
       call this%evalBoundaryNormals()
 
-      ! Eval Jacobian information
-      call this%evalJacobians()
-
       ! Eval AtoIJK inverse
       call this%evalAtoIJKInverse()
+
+      ! Eval Jacobian information
+      call this%evalJacobians()
 
       ! Eval BoundaryFacesToNodes
       call  this%boundaryFacesToNodes()

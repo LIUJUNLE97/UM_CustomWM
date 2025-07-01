@@ -33,6 +33,7 @@ program main
    use HelicopterSolverIncomp_mod
    use MeshElasticitySolver_mod
    use BluffBody3DSolverEuler_mod
+   use FreeStreamPreservationSolver_mod
 
    implicit none
 
@@ -124,7 +125,9 @@ program main
    else if(value .eq. "MeshElasticitySolver") then
       allocate(MeshElasticitySolver::solver)            
    else if(value .eq. "BluffBody3DSolverEuler") then
-      allocate(BluffBody3DSolverEuler::solver)      
+      allocate(BluffBody3DSolverEuler::solver)   
+   else if(value .eq. "FreeStreamPreservationSolver") then
+      allocate(FreeStreamPreservationSolver::solver)      
    else
       write(*,*) " Solver not implemented in SOD2D : ",value
       stop 1
