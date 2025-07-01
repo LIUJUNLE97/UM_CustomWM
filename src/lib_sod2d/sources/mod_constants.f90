@@ -43,20 +43,20 @@ module mod_constants
 	integer(4), parameter :: bc_type_far_field_supersonic = 2
 	integer(4), parameter :: bc_type_internal_intake      = 3
 	integer(4), parameter :: bc_type_recirculation_inlet  = 4
-	integer(4), parameter :: bc_type_outlet_incomp        = 5
-	integer(4), parameter :: bc_type_outlet_supersonic    = 6
-	integer(4), parameter :: bc_type_non_slip_adiabatic   = 7
-	integer(4), parameter :: bc_type_non_slip_unsteady    = 8
-	integer(4), parameter :: bc_type_non_slip_hot         = 9
-	integer(4), parameter :: bc_type_non_slip_cold        = 10
-	integer(4), parameter :: bc_type_non_slip_isothermal  = 11
-	integer(4), parameter :: bc_type_symmetry			  = 12
-	integer(4), parameter :: bc_type_slip_adiabatic       = 13
-	integer(4), parameter :: bc_type_slip_isothermal      = 14
-	integer(4), parameter :: bc_type_slip_wall_model      = 15
-	integer(4), parameter :: bc_type_slip_wall_model_iso  = 16
-	integer(4), parameter :: bc_type_slip_atmosphere      = 17
-	integer(4), parameter :: bc_type_unsteady_inlet       = 18
+	integer(4), parameter :: bc_type_unsteady_inlet       = 5
+	integer(4), parameter :: bc_type_outlet_incomp        = 6
+	integer(4), parameter :: bc_type_outlet_supersonic    = 7
+	integer(4), parameter :: bc_type_non_slip_adiabatic   = 8
+	integer(4), parameter :: bc_type_non_slip_unsteady    = 9
+	integer(4), parameter :: bc_type_non_slip_hot         = 10
+	integer(4), parameter :: bc_type_non_slip_cold        = 11
+	integer(4), parameter :: bc_type_non_slip_isothermal  = 12
+	integer(4), parameter :: bc_type_symmetry			  = 13
+	integer(4), parameter :: bc_type_slip_adiabatic       = 14
+	integer(4), parameter :: bc_type_slip_isothermal      = 15
+	integer(4), parameter :: bc_type_slip_wall_model      = 16
+	integer(4), parameter :: bc_type_slip_wall_model_iso  = 17
+	integer(4), parameter :: bc_type_slip_atmosphere      = 18
 	integer(4), parameter :: bc_type_far_field_SB         = 19
 
 	!
