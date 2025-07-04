@@ -117,7 +117,7 @@ contains
       this%saveInitialField = .true.
 
       !ce_comp = 0.0_rp
-      this%maxPhysTime = 5
+      this%maxPhysTime = 20
       flag_real_diff = 0
       flag_force_2D = .true.
       flag_normalise_entropy = 1

@@ -464,12 +464,8 @@ module mod_entropy_viscosity
             do inode = 1,nnode    
               R1 = rho(connec(ielem,inode))*abs(Reta(connec(ielem,inode)))/norm
               Ve = ced*R1*(helem_k(ielem)/real(porder,rp))**2
-
               divUl = divU(connec(ielem,inode))*invMl(connec(ielem,inode))
               aux2 = sqrt(dot_product(u(connec(ielem,inode),:),u(connec(ielem,inode),:))) ! Velocity mag. at element node
-              aux3 = csound(connec(ielem,inode))
-              aux1 = aux2+aux3
-              betae = (rho(connec(ielem,inode))*helem_k(ielem))*(cmax/real(porder,rp))*aux1              
               phi  = min( (4.0_rp/3.0_rp)*(divUl**2)/(divUl**2 + dot_product(vorti(connec(ielem,inode),:),vorti(connec(ielem,inode),:)) + epsilon(nscbc_u_inf)) , 1.0_rp)
               phi2 = (divUl**2)/(divUl**2 + (1.0_rp*aux2/helem(ielem,inode))**2 + epsilon(nscbc_u_inf))
               mu_e(ielem,inode) = cglob*min(Ve,betae)*(1.0_rp-(max(phi, 0.0_rp)*phi2))*ducros_min_val
