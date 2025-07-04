@@ -14,13 +14,13 @@ module time_integ_ls
    use mod_bc_routines
    use mod_wall_model
    use mod_operators
-   use time_integ, only : updateBuffer, limit_rho
+   use time_integ, only : updateBuffer, limit_rho, limit_states
    use mod_operators , only:eval_divergence,compute_vorticity
    use mod_rough_elem
 
    implicit none
 
-   real(rp), allocatable, dimension(:)   :: aux_h,divU_ls,blend_ls
+   real(rp), allocatable, dimension(:)   :: aux_h,divU_ls,blend_ls,mu_en
    real(rp), allocatable, dimension(:,:) :: f_eta,Rwmles,f_eta2,vorti, phiD
    real(rp), allocatable, dimension(:)   :: Rmass,Rener
    real(rp), allocatable, dimension(:,:) :: Rmom,Reta
@@ -39,8 +39,8 @@ module time_integ_ls
 
       call nvtxStartRange("Init RK_LS solver")
 
-      allocate(aux_h(npoin), divU_ls(npoin),blend_ls(nelem))
-      !$acc enter data create(aux_h(:),divU_ls(:),blend_ls(:))
+      allocate(aux_h(npoin), divU_ls(npoin),blend_ls(nelem),mu_en(npoin))
+      !$acc enter data create(aux_h(:),divU_ls(:),blend_ls(:),mu_en(:))
 
       allocate(auxReta(npoin),Rmass(npoin),Rener(npoin))
       !$acc enter data create(Rmass(:))
@@ -271,27 +271,32 @@ module time_integ_ls
             if(firstTimeStep .eqv. .true.) then
                firstTimeStep = .false.
 
-               !$acc parallel loop
-               do ipoin = 1,npoin_w
-                  ipoin_w = lpoin_w(ipoin)
-                  !$acc loop seq
-                  do idime = 1,ndime
-                     f_eta(ipoin_w,idime) = u(ipoin_w,idime,1)*eta(ipoin_w,1)
+                  !$acc parallel loop
+                  do ipoin = 1,npoin_w
+                     ipoin_w = lpoin_w(ipoin)
+                     !$acc loop seq
+                     do idime = 1,ndime
+                        f_eta(ipoin_w,idime) = u(ipoin_w,idime,1)*eta(ipoin_w,1)
+                     end do
                   end do
-               end do
-               !$acc end parallel loop
-         
-               call generic_scalar_convec_ijk(nelem,npoin,connec,Ngp,dNgp,He, &
-                  gpvol,dlxigp_ip,xgp,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,f_eta,eta(:,1),u(:,:,1),Reta(:,1))
-         
-               if(mpi_size.ge.2) then
-                  call mpi_halo_atomic_update_real(Reta(:,1))
-               end if
-         
-               call lumped_solver_scal_opt(npoin,npoin_w,lpoin_w,invMl,Reta(:,1))      
+                  !$acc end parallel loop
+            
+                  call generic_scalar_convec_ijk(nelem,npoin,connec,Ngp,dNgp,He, &
+                     gpvol,dlxigp_ip,xgp,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,f_eta,eta(:,1),u(:,:,1),Reta(:,1))
+            
+                  if(mpi_size.ge.2) then
+                     call mpi_halo_atomic_update_real(Reta(:,1))
+                  end if
+            
+                  call lumped_solver_scal_opt(npoin,npoin_w,lpoin_w,invMl,Reta(:,1))      
                   
-               call smart_visc_spectral_imex(nelem,npoin,npoin_w,connec,lpoin_w,Reta(:,1),Ngp,coord,dNgp,gpvol,wgp, &
-               gamma_gas,rho(:,1),u(:,:,1),csound,Tem(:,1),eta(:,1),helem_l,helem,Ml,mu_e,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,mue_l)                  
+                  call eval_divergence(nelem,npoin,connec,He,gpvol,dlxigp_ip,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u(:,:,1),divU_ls)
+                  call compute_vorticity(nelem,npoin,npoin_w,lpoin_w,connec,lelpn,He,dNgp,leviCivi,dlxigp_ip,atoIJK,&
+                                          invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u(:,:,1),vorti,.true.) 
+                  
+                  call entropy_visc_and_blend(nelem,npoin,npoin_w,connec,lpoin_w,Ngp,coord,dNgp,gpvol,wgp, &
+                                          Reta(:,1),rho(:,1),u(:,:,1),divU_ls,vorti,csound,helem_l,helem,invMl,mu_e,mu_en,invAtoIJK,&
+                                          gmshAtoI,gmshAtoJ,gmshAtoK,blend_ls)
 
                if((isWallModelOn) ) then
                   if(flag_type_wmles == wmles_type_reichardt) then
@@ -358,7 +363,10 @@ module time_integ_ls
                   end do
                end do
                !$acc end parallel loop
-               call nvtxEndRange                              
+               !if(flag_use_ducros .eqv. .true.) then
+               !   call limit_states(nelem,npoin,connec,point2elem,lelpn,rho(:,pos),E(:,pos),q(:,:,pos),epsilon(1.0_rp))
+               !end if
+               call nvtxEndRange      
             end do
             call nvtxEndRange
 
@@ -407,23 +415,16 @@ module time_integ_ls
             end do
             !$acc end parallel loop
 
-            if(entropy_type .eq. entropy_type_thermo) then
-               call thermo_entropy(npoin,npoin_w,lpoin_w,gamma_gas, rho(:,2),pr(:,2),u(:,:,1),eta,f_eta)
-            else if (entropy_type .eq. entropy_type_mach) then
-               call mach_entropy(npoin,npoin_w,lpoin_w,rho(:,2),machno,csound,u(:,:,1),eta,f_eta)
-            end if
+            
 
-            call nvtxEndRange
+               if(entropy_type .eq. entropy_type_thermo) then
+                  call thermo_entropy(npoin,npoin_w,lpoin_w,gamma_gas, rho(:,2),pr(:,2),u(:,:,1),eta,f_eta)
+               else if (entropy_type .eq. entropy_type_mach) then
+                  call mach_entropy(npoin,npoin_w,lpoin_w,rho(:,2),machno,csound,u(:,:,1),eta,f_eta)
+               end if
 
-            if(flag_use_ducros .eqv. .true.) then            
-   
-               !call eval_divergence(nelem,npoin,connec,He,gpvol,dlxigp_ip,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u(:,:,pos),divU_ls)
-               !call compute_vorticity(nelem,npoin,npoin_w,lpoin_w,connec,lelpn,He,dNgp,leviCivi,dlxigp_ip,atoIJK,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u(:,:,pos),vorti,.true.) 
+               call nvtxEndRange
 
-               !call ducros_visc_spectral_imex(nelem,npoin,npoin_w,connec,lpoin_w,Ngp,coord,dNgp,gpvol,wgp, &               
-               !   rho(:,2),u(:,:,2),divU_ls,vorti,csound,helem_l,helem,Ml,mu_e,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,mue_l)
-
-            else
 
                call generic_scalar_convec_ijk(nelem,npoin,connec,Ngp,dNgp,He, &
                gpvol,dlxigp_ip,xgp,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,f_eta,eta(:,1),u(:,:,1),Reta(:,2))
@@ -449,21 +450,23 @@ module time_integ_ls
                   call bc_fix_dirichlet_residual_entropy(npoin,nboun,bou_codes,bou_codes_nodes,bound,nbnodes,lbnodes,lnbn_nodes,normalsAtNodes,auxReta)
                   call nvtxEndRange
                end if
+
+            
                !
                ! Compute entropy viscosity
                !
                call nvtxStartRange("Entropy viscosity evaluation")
-               call smart_visc_spectral_imex(nelem,npoin,npoin_w,connec,lpoin_w,auxReta,Ngp,coord,dNgp,gpvol,wgp, &
-                  gamma_gas,rho(:,2),u(:,:,2),csound,Tem(:,2),eta(:,2),helem_l,helem,Ml,mu_e,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,mue_l)
-               call nvtxEndRange   
 
                call eval_divergence(nelem,npoin,connec,He,gpvol,dlxigp_ip,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u(:,:,pos),divU_ls)
-               call compute_vorticity(nelem,npoin,npoin_w,lpoin_w,connec,lelpn,He,dNgp,leviCivi,dlxigp_ip,atoIJK,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u(:,:,pos),vorti,.true.) 
+               call compute_vorticity(nelem,npoin,npoin_w,lpoin_w,connec,lelpn,He,dNgp,leviCivi,dlxigp_ip,atoIJK,&
+                                       invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u(:,:,pos),vorti,.true.) 
+               
+               call entropy_visc_and_blend(nelem,npoin,npoin_w,connec,lpoin_w,Ngp,coord,dNgp,gpvol,wgp, &
+                                          auxReta,rho(:,2),u(:,:,2),divU_ls,vorti,csound,helem_l,helem,invMl,mu_e,mu_en,invAtoIJK,&
+                                          gmshAtoI,gmshAtoJ,gmshAtoK,blend_ls)
 
-               call ducros_visc_limit(nelem,npoin,npoin_w,connec,lpoin_w,Ngp,coord,dNgp,gpvol,wgp, &               
-                  rho(:,2),u(:,:,2),divU_ls,vorti,csound,helem_l,helem,Ml,mu_e,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,mue_l)
+               call nvtxEndRange   
 
-         end if
             !
             ! If using Sutherland viscosity model:
             !
@@ -589,7 +592,6 @@ module time_integ_ls
             end do
             !$acc end parallel loop
             call nvtxEndRange
-
                
             ! Compute viscosities and diffusion
             !
@@ -606,37 +608,24 @@ module time_integ_ls
             !
             call nvtxStartRange("CONVDIFFS")
             
-            if(flag_use_ducros .eqv. .true.) then            
-   
-               !call thermo_entropy(npoin,npoin_w,lpoin_w,gamma_gas, rho(:,pos),pr(:,pos),u(:,:,pos),eta,f_eta)
-               !call entropy_blend(nelem,npoin,connec,eta,blend_ls)                  
-               
-               call eval_divergence(nelem,npoin,connec,He,gpvol,dlxigp_ip,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u(:,:,pos),divU_ls)
-               call compute_vorticity(nelem,npoin,npoin_w,lpoin_w,connec,lelpn,He,dNgp,leviCivi,dlxigp_ip,atoIJK,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u(:,:,pos),vorti,.true.) 
-
-               call ducros_blend(nelem,npoin,npoin_w,connec,lpoin_w,Ngp,coord,dNgp,gpvol,wgp, &               
-                  rho(:,pos),u(:,:,pos),divU_ls,vorti,csound,helem_l,helem,Ml,mu_e,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,blend_ls)               
-
-               !$acc kernels
-               mu_e(:,:) = 0.0_rp
-               !$acc end kernels
-
-               call full_convec_reimann_ijk(nelem,npoin,connec,Ngp,dNgp,He,HeJ,gpvol,dlxigp_ip,wgp,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u(:,:,pos),q(:,:,pos),rho(:,pos),&
+            call full_convec_reimann_ijk(nelem,npoin,connec,Ngp,dNgp,He,HeJ,gpvol,dlxigp_ip,wgp,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u(:,:,pos),q(:,:,pos),rho(:,pos),&
                                           pr(:,pos),e_int(:,pos),csound,Rmass,Rmom,Rener,blend_ls,.true.,-1.0_rp)
-            else 
-               call full_convec_ijk(nelem,npoin,connec,Ngp,dNgp,He,HeJ,gpvol,dlxigp_ip,wgp,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u(:,:,pos),q(:,:,pos),rho(:,pos),&
-                                    pr(:,pos),e_int(:,pos),Rmass,Rmom,Rener,.true.,-1.0_rp)
-            end if    
+            
+            !   call full_convec_ijk(nelem,npoin,connec,Ngp,dNgp,He,HeJ,gpvol,dlxigp_ip,wgp,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u(:,:,pos),q(:,:,pos),rho(:,pos),&
+            !                        pr(:,pos),e_int(:,pos),Rmass,Rmom,Rener,.true.,-1.0_rp)
+            
             if(flag_lps_stab) then
                call nvtxStartRange("Stab + Diffu")
                call full_proj_ijk(nelem,npoin,npoin_w,connec,lpoin_w,Ngp,He,gpvol,dlxigp_ip,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,Cp,Prt,rho(:,pos),u(:,:,pos),&
                                  Tem(:,pos),Ml,invMl,ProjMass_ls,ProjEner_ls,ProjMX_ls,ProjMY_ls,ProjMZ_ls) 
-               call full_diff_stab_ijk(nelem,npoin,connec,Ngp,He,gpvol,dlxigp_ip,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,Cp,Prt,rho(:,pos),rho(:,pos),u(:,:,pos),&
-                                 Tem(:,pos),mu_fluid,mu_e,mu_sgs,Ml,ProjMass_ls,ProjEner_ls,ProjMX_ls,ProjMY_ls,ProjMZ_ls,tau_stab_ls,Rmass,Rmom,Rener,.false.,-1.0_rp)
+               !call full_diff_stab_ijk(nelem,npoin,connec,Ngp,He,gpvol,dlxigp_ip,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,Cp,Prt,rho(:,pos),rho(:,pos),u(:,:,pos),&
+               !                  Tem(:,pos),mu_fluid,mu_e,mu_sgs,Ml,ProjMass_ls,ProjEner_ls,ProjMX_ls,ProjMY_ls,ProjMZ_ls,tau_stab_ls,Rmass,Rmom,Rener,.false.,-1.0_rp)                                 
+               call full_diff_stab_ijk2(nelem,npoin,connec,Ngp,He,gpvol,dlxigp_ip,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,Cp,Prt,rho(:,pos),rho(:,pos),u(:,:,pos),&
+                                 Tem(:,pos),mu_fluid,mu_en,mu_sgs,Ml,ProjMass_ls,ProjEner_ls,ProjMX_ls,ProjMY_ls,ProjMZ_ls,tau_stab_ls,Rmass,Rmom,Rener,.false.,-1.0_rp)
                call nvtxEndRange
             else 
-               call full_diffusion_ijk(nelem,npoin,connec,Ngp,He,gpvol,dlxigp_ip,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,Cp,Prt,rho(:,pos),rho(:,pos),u(:,:,pos),&
-                                    Tem(:,pos),mu_fluid,mu_e,mu_sgs,Ml,Rmass,Rmom,Rener,.false.,-1.0_rp)                                 
+               call full_diffusion_ijk2(nelem,npoin,connec,Ngp,He,gpvol,dlxigp_ip,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,Cp,Prt,rho(:,pos),rho(:,pos),u(:,:,pos),&
+                                    Tem(:,pos),mu_fluid,mu_en,mu_sgs,Ml,Rmass,Rmom,Rener,.false.,-1.0_rp)                                 
             end if
             call nvtxEndRange
             !

@@ -77,7 +77,7 @@ module mod_bc_routines
                   bcode = bou_codes_nodes(inode) ! Boundary element code
                   if (bcode == bc_type_far_field) then ! inlet just for aligened inlets with x
 
-                     aux_u_2_mag = dot_product(aux_u2(inode,:),aux_u2(inode,:))
+                     aux_u_2_mag = sqrt(dot_product(aux_u2(inode,:),aux_u2(inode,:)))
                      E_inf = (nscbc_rho_inf*0.5_rp*nscbc_u_inf**2 + nscbc_p_inf/(nscbc_gamma_inf-1.0_rp))
 
                      sl = min(nscbc_u_inf-nscbc_c_inf, aux_u_2_mag - sqrt(nscbc_gamma_inf*aux_p2(inode)/aux_rho2(inode)))
@@ -141,7 +141,19 @@ module mod_bc_routines
                         aux_rho(inode) = nscbc_rho_inf
                         aux_E(inode)   = (nscbc_rho_inf*0.5_rp*nscbc_u_inf**2 + nscbc_p_inf/(nscbc_gamma_inf-1.0_rp))
                   else if (bcode == bc_type_recirculation_inlet) then ! recirculation inlet
+
+                     aux_q2(inode,1) = aux_q(inode,1)
+                     aux_q2(inode,2) = aux_q(inode,2)
+                     aux_q2(inode,3) = aux_q(inode,3)
+
+                     aux_u2(inode,1) = aux_u(inode,1)
+                     aux_u2(inode,2) = aux_u(inode,2)
+                     aux_u2(inode,3) = aux_u(inode,3)
                      
+                     aux_rho2(inode) = aux_rho(inode)
+                     aux_p2(inode)   = aux_p(inode)
+                     aux_E2(inode)   = aux_E(inode)
+
                      aux_q(inode,1) = (aux_q(lnbn_nodes(inode),1) - u_mapped(inode,1)*aux_rho(lnbn_nodes(inode)))*nscbc_sign_ux
                      aux_q(inode,2) = (aux_q(lnbn_nodes(inode),2) - u_mapped(inode,2)*aux_rho(lnbn_nodes(inode)))*nscbc_sign_uy
                      aux_q(inode,3) = (aux_q(lnbn_nodes(inode),3) - u_mapped(inode,3)*aux_rho(lnbn_nodes(inode)))*nscbc_sign_uz
@@ -156,8 +168,8 @@ module mod_bc_routines
          
 #if 0
                      ! riemann fluxes
-                     aux_u_mag = dot_product(aux_u(inode,:),aux_u(inode,:))
-                     aux_u_2_mag = dot_product(aux_u2(inode,:),aux_u2(inode,:))
+                     aux_u_mag = sqrt(dot_product(aux_u(inode,:),aux_u(inode,:)))
+                     aux_u_2_mag = sqrt(dot_product(aux_u2(inode,:),aux_u2(inode,:)))
                      sl = min(aux_u_mag-sqrt(nscbc_gamma_inf*aux_p(inode)/aux_rho(inode)), aux_u_2_mag - sqrt(nscbc_gamma_inf*aux_p2(inode)/aux_rho2(inode)))
                      sr =  max(aux_u_2_mag + sqrt(nscbc_gamma_inf*aux_p2(inode)/aux_rho2(inode)), aux_u_mag+sqrt(nscbc_gamma_inf*aux_p(inode)/aux_rho(inode)))
 
@@ -167,20 +179,20 @@ module mod_bc_routines
                      sl = min(aux_u(inode,1)-sqrt(nscbc_gamma_inf*aux_p(inode)/aux_rho(inode)), aux_u2(inode,1) - sqrt(nscbc_gamma_inf*aux_p2(inode)/aux_rho2(inode)))
                      sr =  max(aux_u2(inode,1) + sqrt(nscbc_gamma_inf*aux_p2(inode)/aux_rho2(inode)), aux_u(inode,1)+sqrt(nscbc_gamma_inf*aux_p(inode)/aux_rho(inode)))
 
-                     q_hll   = (sr*aux_q2(inode,1)-sl*aux_q(inode,1)+aux_q(inode,1)**2-aux_u2(inode,1)*aux_q2(inode,1))/(sr-sl)
+                     q_hll   = (sr*aux_q2(inode,1)-sl*aux_q(inode,1)+aux_u(inode,1)*aux_q(inode,1)-aux_u2(inode,1)*aux_q2(inode,1))/(sr-sl)
 
                      aux_q(inode,1) = q_hll
 
                      sl = min(aux_u(inode,2)-sqrt(nscbc_gamma_inf*aux_p(inode)/aux_rho(inode)), aux_u2(inode,2) - sqrt(nscbc_gamma_inf*aux_p2(inode)/aux_rho2(inode)))
                      sr =  max(aux_u2(inode,2) + sqrt(nscbc_gamma_inf*aux_p2(inode)/aux_rho2(inode)), aux_u(inode,2)+sqrt(nscbc_gamma_inf*aux_p(inode)/aux_rho(inode)))
-                     q_hll   = (sr*aux_q2(inode,2)-sl*aux_q(inode,2)+aux_q(inode,2)**2-aux_u2(inode,2)*aux_q2(inode,2))/(sr-sl)
+                     q_hll   = (sr*aux_q2(inode,2)-sl*aux_q(inode,2)+aux_u(inode,2)*aux_q(inode,2)-aux_u2(inode,2)*aux_q2(inode,2))/(sr-sl)
 
 
                      aux_q(inode,2) = q_hll
 
                      sl = min(aux_u(inode,3)-sqrt(nscbc_gamma_inf*aux_p(inode)/aux_rho(inode)), aux_u2(inode,3) - sqrt(nscbc_gamma_inf*aux_p2(inode)/aux_rho2(inode)))
                      sr =  max(aux_u2(inode,3) + sqrt(nscbc_gamma_inf*aux_p2(inode)/aux_rho2(inode)), aux_u(inode,3)+sqrt(nscbc_gamma_inf*aux_p(inode)/aux_rho(inode)))
-                     q_hll   = (sr*aux_q2(inode,3)-sl*aux_q(inode,3)+aux_q(inode,3)**2-aux_u2(inode,3)*aux_q2(inode,3))/(sr-sl)
+                     q_hll   = (sr*aux_q2(inode,3)-sl*aux_q(inode,3)+aux_u(inode,3)*aux_q(inode,3)*-aux_u2(inode,3)*aux_q2(inode,3))/(sr-sl)
 
                      aux_q(inode,3) = q_hll
 
@@ -198,7 +210,7 @@ module mod_bc_routines
                      aux_u(inode,2) = u_buffer(inode,2)
                      aux_u(inode,3) = u_buffer(inode,3)
 
-                     aux_rho(inode) = nscbc_rho_inf
+                     !aux_rho(inode) = nscbc_rho_inf
                      !aux_E(inode) = nscbc_p_inf/(nscbc_gamma_inf-1.0_rp)
 
                   else if (bcode == bc_type_non_slip_adiabatic) then ! non_slip wall adiabatic
@@ -251,7 +263,10 @@ module mod_bc_routines
 
                      aux_u(inode,1) = aux_q(inode,1)/aux_rho(inode)
                      aux_u(inode,2) = aux_q(inode,2)/aux_rho(inode)
-                     aux_u(inode,3) = aux_q(inode,3)/aux_rho(inode)              
+                     aux_u(inode,3) = aux_q(inode,3)/aux_rho(inode)     
+                     
+                     !aux_E(inode) =  aux_p(inode)/(nscbc_gamma_inf-1.0_rp) + &
+                     !               aux_rho(inode)*0.5_rp*((aux_u(inode,1)*aux_u(inode,1)) + (aux_u(inode,2)*aux_u(inode,2)) +(aux_u(inode,3)*aux_u(inode,3)))          
                   else if (bcode == bc_type_slip_isothermal) then ! slip
                      norm = (normalsAtNodes(inode,1)*aux_q(inode,1)) + (normalsAtNodes(inode,2)*aux_q(inode,2)) + (normalsAtNodes(inode,3)*aux_q(inode,3))
                      !$acc loop seq

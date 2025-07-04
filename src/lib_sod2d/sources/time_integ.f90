@@ -22,10 +22,12 @@ module time_integ
    real(rp), allocatable, dimension(:,:) :: aux_u,aux_q
    real(rp), allocatable, dimension(:)   :: Rmass_sum,Rener_sum,Reta_sum,Rdiff_mass,Rdiff_ener
    real(rp), allocatable, dimension(:,:) :: Rmom_sum,Rdiff_mom,f_eta
+   real(rp), allocatable, dimension(:) :: rho_l,E_l
 
    real(rp), allocatable, dimension(:)   :: a_i, b_i, c_i,b_i2
    real(rp), allocatable, dimension(:,:) :: a_ij
    logical :: firstTimeStep = .true.
+   logical :: memoryLimited = .true.
 
    contains
 
@@ -642,99 +644,96 @@ module time_integ
             !$acc end parallel loop
             call nvtxEndRange
          end subroutine updateBuffer
-         subroutine limit_rho(nelem,npoin,connec,rho,eps)  
-
-            implicit none
-
-            integer(4),           intent(in)    :: nelem,npoin,connec(nelem,nnode)
-            real(rp),             intent(in)    :: eps
-            real(rp),             intent(inout) :: rho(npoin)
-            real(rp)                            :: rho_min, rho_avg, fact
-            integer(4)                          :: ielem, inode, ipoin
-
-            !$acc parallel loop gang 
-            do ielem = 1,nelem
-                rho_min = real(1e6, rp)
-                rho_avg = 0.0_rp
-                !$acc loop seq
-                do inode = 1,nnode
-                        ipoin = connec(ielem,inode)
-                        rho_min = min(rho_min, rho(ipoin))
-                        rho_avg = rho_avg + rho(ipoin)
-                end do
-                rho_avg = rho_avg/real(nnode,rp)
-                fact = min(1.0_rp,(rho_avg-eps)/(rho_avg-rho_min))
-                !$acc loop vector
-                do inode = 1,nnode
-                        ipoin = connec(ielem,inode)
-                        rho(ipoin) = rho_avg + fact*(rho(ipoin)-rho_avg)
-                end do
-             end do
-            !$acc end parallel loop
-
-            end subroutine limit_rho
             
-            subroutine limit_states(nelem,npoin,connec,point2elem,rho,E,q,pr,eps)  
-
+            ! like in Zhang, X., & Shu, C.-W. (2010). 
+            !On positivity-preserving high order discontinuous Galerkin schemes for compressible Euler equations 
+            !on rectangular meshes. Journal of Computational Physics, 229(23), 8918–8934.
+            subroutine limit_states(nelem, npoin, connec, point2elem,lelpn, rho, E, q, eps)
                implicit none
-   
-               integer(4),           intent(in)    :: nelem,npoin,connec(nelem,nnode),point2elem(npoin)
-               real(rp),             intent(in)    :: eps
-               real(rp),             intent(out)   :: pr(npoin)
-               real(rp),             intent(inout) :: E(npoin)
-               real(rp),             intent(inout) :: q(npoin,ndime)
-               real(rp),             intent(inout) :: rho(npoin)
-               real(rp)                            :: pr_min, pr_avg, fact,rho_avg,E_avg,q_x_avg,q_y_avg,q_z_avg
-               integer(4)                          :: ielem, inode, ipoin
-   
-               !$acc parallel loop gang 
-               do ielem = 1,nelem
-                   pr_min = real(1e6, rp)
-                   pr_avg = 0.0_rp
-                   rho_avg = 0.0_rp
-                   E_avg = 0.0_rp
-                   q_x_avg = 0.0_rp
-                   q_y_avg = 0.0_rp
-                   q_z_avg = 0.0_rp
-                   !$acc loop seq
-                   do inode = 1,nnode
-                     ipoin   = connec(ielem,inode)
-                     pr_min  = min(pr_min, pr(ipoin))
-                     pr_avg  = pr_avg + pr(ipoin)
-                     rho_avg = rho_avg + rho(ipoin)
-                     E_avg   = E_avg + E(ipoin)
-                     q_x_avg = q_x_avg + q(ipoin,1)
-                     q_y_avg = q_y_avg + q(ipoin,2)
-                     q_z_avg = q_z_avg + q(ipoin,3)
-                  end do
-                  pr_avg  = pr_avg/real(nnode,rp)
-                  rho_avg = rho_avg/real(nnode,rp)
-                  E_avg   = E_avg/real(nnode,rp)
-                  q_x_avg = q_x_avg/real(nnode,rp)
-                  q_y_avg = q_y_avg/real(nnode,rp)
-                  q_z_avg = q_z_avg/real(nnode,rp) 
 
-                  fact = min(1.0_rp,(pr_avg-eps)/(pr_avg-pr_min))
-                  
-                  !$acc loop vector
-                  do inode = 1,nnode
-                     !$acc atomic write
-                     rho(ipoin) = rho_avg + fact*(rho(ipoin)-rho_avg)
-                      !$acc end atomic
-                     !$acc atomic write
-                     E(ipoin)   = E_avg   + fact*(E(ipoin)-E_avg)
-                      !$acc end atomic
-                     !$acc atomic write
-                     q(ipoin,1) = q_x_avg + fact*(q(ipoin,1)-q_x_avg)
-                      !$acc end atomic
-                     !$acc atomic write
-                     q(ipoin,2) = q_y_avg + fact*(q(ipoin,2)-q_y_avg)
-                      !$acc end atomic
-                     !$acc atomic write
-                     q(ipoin,3) = q_z_avg + fact*(q(ipoin,3)-q_z_avg)
-                      !$acc end atomic
+               integer(4), intent(in) :: nelem, npoin, connec(nelem,nnode), point2elem(npoin), lelpn(npoin)
+               real(rp), intent(in)   :: eps
+               real(rp), intent(inout):: E(npoin)
+               real(rp), intent(inout):: q(npoin,ndime)
+               real(rp), intent(inout):: rho(npoin)
+
+               real(rp) :: rho_elem(nnode), E_elem(nnode), q_elem(nnode,ndime)
+               real(rp) :: rho_avg, E_avg, k_elem(nnode), k_avg
+               real(rp) :: factRho, factE, rho_min, E_target
+               integer(4) :: ielem, inode, ipoin, idime
+
+               if(memoryLimited) then
+                  allocate(rho_l(npoin),E_l(npoin))
+                  !$acc enter data create(rho_l(:),E_l(:))
+                  memoryLimited = .false.
+               end if
+
+               !$acc kernels
+               rho_l(:) = 0.0_rp
+               E_l(:)   = 0.0_rp
+               !$acc end kernels
+
+               !$acc parallel loop gang private(rho_elem, E_elem, q_elem, k_elem)
+               do ielem = 1, nelem
+                  rho_avg = 0.0_rp
+                  E_avg   = 0.0_rp
+                  k_avg   = 0.0_rp
+                  rho_min = 1e6_rp
+
+                  !$acc loop vector reduction(+:rho_avg, E_avg, k_avg) reduction(min:rho_min)
+                  do inode = 1, nnode
+                        ipoin = connec(ielem, inode)
+                        rho_elem(inode) = rho(ipoin)
+                        E_elem(inode)   = E(ipoin)
+                        do idime = 1, ndime
+                           q_elem(inode, idime) = q(ipoin, idime)
+                        end do
+                        k_elem(inode) = 0.5_rp * dot_product(q_elem(inode,:), q_elem(inode,:)) / max(rho_elem(inode), eps)
+                        rho_avg = rho_avg + rho_elem(inode)
+                        E_avg   = E_avg   + E_elem(inode)
+                        k_avg   = k_avg   + k_elem(inode)
+                        rho_min = min(rho_min, rho_elem(inode))
                   end do
-                end do
+
+                  rho_avg = rho_avg / real(nnode, rp)
+                  E_avg   = E_avg   / real(nnode, rp)
+                  k_avg   = k_avg   / real(nnode, rp)
+
+                  factRho = min(1.0_rp, (rho_avg - eps) / max(rho_avg - rho_min, eps))
+
+                  factE = 1.0_rp
+                  !$acc loop vector reduction(min:factE)
+                  do inode = 1, nnode
+                        E_target = k_elem(inode) + eps
+                        if (E_elem(inode) < E_target) then
+                           factE = min(factE, (E_avg - eps - k_avg) / max(E_avg - E_elem(inode) + k_elem(inode), eps))
+                        end if
+                  end do
+
+                  !$acc loop vector
+                  do inode = 1, nnode
+                        ipoin = connec(ielem, inode)
+                        !$acc atomic update
+                        rho_l(ipoin) = rho_l(ipoin) + (rho_avg + factRho * (rho_elem(inode) - rho_avg))
+                        !$acc end atomic
+                        !$acc atomic update
+                        E_l(ipoin)   = E_l(ipoin) + (E_avg   + factE   * (E_elem(inode)   - E_avg))
+                        !$acc end atomic
+                  end do
+               end do
                !$acc end parallel loop
-            end subroutine limit_states    
+
+               if (mpi_size >= 2) then
+                  call mpi_halo_atomic_update_real(E_l)
+                  call mpi_halo_atomic_update_real(rho_l)
+               end if
+
+               !$acc parallel loop
+               do ipoin = 1,npoin
+                  E(ipoin) = E_l(ipoin)/real(lelpn(ipoin),rp)
+                  rho(ipoin) = rho_l(ipoin)/real(lelpn(ipoin),rp)
+               end do
+               !$acc end parallel loop
+            end subroutine limit_states
+
       end module time_integ
