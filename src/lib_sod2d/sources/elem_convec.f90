@@ -1045,11 +1045,7 @@ module elem_convec
 
             call flux_roe_physbased(f_upw, rho_ll, u_ll, p_ll, e_ll, k_ll,& 
                                     rho_rr, u_rr, p_rr, e_rr, k_rr,&
-                                    gamma,metrics_ll, metrics_rr, metrics,signl)                                    
-
-            !call flux_hll_symmetric(f_upw, rho_ll, u_ll, p_ll, e_ll, k_ll, c_ll, & 
-            !                        rho_rr, u_rr, p_rr, e_rr, k_rr,c_rr,&
-            !                        gamma,metrics_ll, metrics_rr, metrics,signl)         
+                                    gamma,metrics_ll, metrics_rr, metrics,signl)                                           
 
 
             ! Final flux: conservative one +  stabilizing flux
@@ -1061,94 +1057,7 @@ module elem_convec
 
          end subroutine flux_sensor_es_flux_conv_numerical
 
-
             ! approximate Reimann solvers
-
-         pure subroutine flux_hll_symmetric(f, rho_ll, u_ll, p_ll, e_ll, k_ll, c_ll, &
-                                          rho_rr, u_rr, p_rr, e_rr, k_rr, c_rr, &
-                                          gamma, metrics_ll, metrics_rr, metrics, signl)
-            !$acc routine seq
-            implicit none
-
-            ! === Inputs/Outputs ===
-            real(rp), intent(out)   :: f(5)
-            real(rp), intent(in)    :: rho_ll, p_ll, e_ll, k_ll, c_ll
-            real(rp), intent(in)    :: rho_rr, p_rr, e_rr, k_rr, c_rr
-            real(rp), intent(in)    :: u_ll(3), u_rr(3)
-            real(rp), intent(in)    :: gamma, signl
-            real(rp), intent(in)    :: metrics_ll(3), metrics_rr(3)
-            real(rp), intent(inout) :: metrics(3)
-
-            ! === Local variables ===
-            real(rp) :: et_ll, et_rr, vn_ll, vn_rr, vn_avg
-            real(rp) :: u_avg(3), norm, n_hat(3), eps
-            real(rp) :: U_l(5), U_r(5), F_l(5), F_r(5), flux(5), diss(5)
-            real(rp) :: lambda_max
-            real(rp) :: s_ll, s_rr, eta_ll, eta_rr
-            integer :: i
-            real(rp) :: theta_entropy, delta_eta, eta_eps, beta
-
-            eta_eps = 1.0e-3_rp            
-            beta    = 3_rp
-
-            eps = epsilon(e_ll)
-            f = 0.0_rp
-
-            ! Metric vector and normalization
-            metrics(:) = 0.5_rp * (metrics_ll(:) + metrics_rr(:))
-            norm = sqrt(sum(metrics(:)**2))
-            if (norm < eps) norm = eps
-            n_hat(:) = metrics(:) / norm
-
-            ! Normal velocities
-            vn_ll = dot_product(u_ll, n_hat)
-            vn_rr = dot_product(u_rr, n_hat)
-
-            ! Total energy
-            et_ll = e_ll + k_ll
-            et_rr = e_rr + k_rr
-
-            ! Conservative variables
-            U_l = (/ rho_ll, rho_ll*u_ll(1), rho_ll*u_ll(2), rho_ll*u_ll(3), rho_ll*et_ll /)
-            U_r = (/ rho_rr, rho_rr*u_rr(1), rho_rr*u_rr(2), rho_rr*u_rr(3), rho_rr*et_rr /)
-
-            ! Physical fluxes
-            F_l(1) = rho_ll * vn_ll
-            F_l(2) = rho_ll * vn_ll * u_ll(1) + p_ll * n_hat(1)
-            F_l(3) = rho_ll * vn_ll * u_ll(2) + p_ll * n_hat(2)
-            F_l(4) = rho_ll * vn_ll * u_ll(3) + p_ll * n_hat(3)
-            F_l(5) = vn_ll * (rho_ll * et_ll + p_ll)
-
-            F_r(1) = rho_rr * vn_rr
-            F_r(2) = rho_rr * vn_rr * u_rr(1) + p_rr * n_hat(1)
-            F_r(3) = rho_rr * vn_rr * u_rr(2) + p_rr * n_hat(2)
-            F_r(4) = rho_rr * vn_rr * u_rr(3) + p_rr * n_hat(3)
-            F_r(5) = vn_rr * (rho_rr * et_rr + p_rr)
-
-            ! Max wave speed (HLL-type)
-            lambda_max = max(abs(vn_ll) + c_ll, abs(vn_rr) + c_rr)
-
-            ! === Entropy-based dissipation scaling ===
-            ! Entropy s = log(p / rho^gamma)
-            ! Convex entropy function η = -ρ s
-
-            s_ll = log(p_ll / max(rho_ll, eps)**gamma)
-            s_rr = log(p_rr / max(rho_rr, eps)**gamma)
-            eta_ll = -rho_ll * s_ll
-            eta_rr = -rho_rr * s_rr
-
-            delta_eta = max(0.0_rp, abs(eta_rr - eta_ll) - eta_eps) / (abs(eta_rr) + abs(eta_ll) + 1.0e-10_rp)
-            theta_entropy = min(1.0_rp, max(0.0_rp,delta_eta**beta))
-
-            ! Final flux computation
-            do i = 1, 5
-               flux(i) = 0.5_rp * (F_l(i) + F_r(i))
-               diss(i) = 0.5_rp * lambda_max * (U_r(i) - U_l(i)) * signl * theta_entropy
-               f(i) = (flux(i) - diss(i)) * norm
-            end do
-
-         end subroutine flux_hll_symmetric
-
 
          pure subroutine flux_roe_physbased(f, rho_ll, u_ll, p_ll, e_ll, k_ll, &
                                           rho_rr, u_rr, p_rr, e_rr, k_rr, &
