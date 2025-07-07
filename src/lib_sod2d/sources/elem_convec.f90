@@ -512,7 +512,7 @@ module elem_convec
 
          end subroutine full_convec_ijk
 
-         subroutine full_convec_reimann_ijk(nelem,npoin,connec,Ngp,dNgp,He,HeJ,gpvol,dlxigp_ip,wgp,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u,q,rho,pr,E,csound,Rmass,Rmom,Rener,blend,initialze,fact)
+         subroutine full_convec_riemann_ijk(nelem,npoin,connec,Ngp,dNgp,He,HeJ,gpvol,dlxigp_ip,wgp,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u,q,rho,pr,E,csound,Rmass,Rmom,Rener,blend,initialze,fact)
           !_two_point
             implicit none
 
@@ -668,7 +668,7 @@ module elem_convec
             !$acc end parallel loop
             call nvtxEndRange
 
-         end subroutine full_convec_reimann_ijk
+         end subroutine full_convec_riemann_ijk
 
 
          !
