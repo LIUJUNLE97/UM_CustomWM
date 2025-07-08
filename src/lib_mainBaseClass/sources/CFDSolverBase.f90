@@ -1646,9 +1646,16 @@ end subroutine CFDSolverBase_findFixPressure
       !$acc enter data create(HeJ(:,:,:,:))
       !$acc enter data create(gpvol(:,:,:))
 
-      call elem_jacobian(numElemsRankPar,numNodesRankPar,connecParOrig,coordPar,dNgp, &
-                         dlxigp_ip, invAtoIJK, gmshAtoI, gmshAtoJ, gmshAtoK, &
-                         wgp,gpvol,He,HeJ)
+
+      if(flag_fsp_jacobian .eqv. .true.) then
+         call elem_jacobianFSP(numElemsRankPar,numNodesRankPar,connecParOrig,coordPar,dNgp, &
+                           dlxigp_ip, invAtoIJK, gmshAtoI, gmshAtoJ, gmshAtoK, &
+                           wgp,gpvol,He,HeJ)
+      else
+         call elem_jacobian(numElemsRankPar,numNodesRankPar,connecParOrig,coordPar,dNgp, &
+                           dlxigp_ip, invAtoIJK, gmshAtoI, gmshAtoJ, gmshAtoK, &
+                           wgp,gpvol,He,HeJ)
+      end if
       call  nvtxEndRange
       vol_rank  = 0.0d8
       vol_tot_d = 0.0d8

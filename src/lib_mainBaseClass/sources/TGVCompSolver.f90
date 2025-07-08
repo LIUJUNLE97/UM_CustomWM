@@ -86,6 +86,8 @@ contains
       call json%get("cfl_conv",this%cfl_conv, found,0.95_rp); call this%checkFound(found,found_aux)
       call json%get("cfl_diff",this%cfl_diff, found,0.95_rp); call this%checkFound(found,found_aux)
 
+      call json%get("flag_fsp_jacobian",flag_fsp_jacobian, found,.true.); call this%checkFound(found,found_aux)
+
       call json%get("flag_implicit",flag_implicit, found,0); call this%checkFound(found,found_aux)
       call json%get("flag_imex_stages",flag_imex_stages, found,4); call this%checkFound(found,found_aux)
 

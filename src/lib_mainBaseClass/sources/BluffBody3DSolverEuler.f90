@@ -119,7 +119,7 @@ module BluffBody3DSolverEuler_mod
       flag_implicit = 1
       implicit_solver = implicit_steady_euler
       flag_high_mach = .true.
-
+      call json%get("flag_fsp_jacobian",flag_fsp_jacobian, found,.true.); call this%checkFound(found,found_aux)
       call json%get("tol",tol, found,0.001d0); call this%checkFound(found,found_aux)
       call json%get("maxIterNonLineal",maxIterNonLineal, found,100); call this%checkFound(found,found_aux)
       call json%get("pseudo_cfl",pseudo_cfl, found,0.1_rp); call this%checkFound(found,found_aux)

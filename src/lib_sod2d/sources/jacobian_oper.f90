@@ -4,7 +4,7 @@ module jacobian_oper
 
 	contains
 
-		subroutine elem_jacobian(nelem,npoin,connec,coord,dNgp,dlxigp_ip, invAtoIJK, gmshAtoI, gmshAtoJ, gmshAtoK, wgp,gpvol,He,HeJ)
+		subroutine elem_jacobianFSP(nelem,npoin,connec,coord,dNgp,dlxigp_ip, invAtoIJK, gmshAtoI, gmshAtoJ, gmshAtoK, wgp,gpvol,He,HeJ)
 
 			! Computes the Jacobian transformation of an element, its determinant and
 			! inverse, for all Gauss points. Valid for 2D and 3D elements.
@@ -220,7 +220,7 @@ module jacobian_oper
 
 		end subroutine
 
-				subroutine elem_jacobian2(nelem,npoin,connec,coord,dNgp,dlxigp_ip, invAtoIJK, gmshAtoI, gmshAtoJ, gmshAtoK, wgp,gpvol,He,HeJ)
+				subroutine elem_jacobian(nelem,npoin,connec,coord,dNgp,dlxigp_ip, invAtoIJK, gmshAtoI, gmshAtoJ, gmshAtoK, wgp,gpvol,He,HeJ)
 
 			! Computes the Jacobian transformation of an element, its determinant and
 			! inverse, for all Gauss points. Valid for 2D and 3D elements.

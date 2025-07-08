@@ -110,6 +110,8 @@ contains
 
       !  --------------  Numerical parameters -------------
 
+      call json%get("NumericalParameters.flag_fsp_jacobian",flag_fsp_jacobian, found,.true.); call this%checkFound(found,found_aux)
+
       call json%get("NumericalParameters.flag_les",flag_les, found, 1);        call this%checkFound(found,found_aux)
       call json%get("NumericalParameters.c_sgs",   c_sgs,    found, 0.025_rp); call this%checkFound(found,found_aux)
       
