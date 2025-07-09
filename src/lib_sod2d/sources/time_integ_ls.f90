@@ -14,7 +14,7 @@ module time_integ_ls
    use mod_bc_routines
    use mod_wall_model
    use mod_operators
-   use time_integ, only : updateBuffer, limit_rho, limit_states
+   use time_integ, only : updateBuffer, limit_states
    use mod_operators , only:eval_divergence,compute_vorticity
    use mod_rough_elem
 

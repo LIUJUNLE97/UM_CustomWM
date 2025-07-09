@@ -854,7 +854,7 @@ module elem_stab
          M_max = umax / max(cmax, eps_mach)
 
          ! Blending: 0 for low Mach, 1 for high Mach
-         blend = 0.5_rp * (1.0_rp + tanh(alpha * (M_max - Mc)))
+         blend = 1.0_rp !0.5_rp * (1.0_rp + tanh(alpha * (M_max - Mc)))
 
 
          ! Effective wave speed: blend * (u + c) + (1-blend) * u
