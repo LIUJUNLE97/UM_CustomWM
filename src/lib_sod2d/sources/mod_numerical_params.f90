@@ -168,6 +168,6 @@ module mod_numerical_params
 
         ! shock capturing
         logical :: flag_use_ducros = .false.
-        real(rp) :: ducros_min_val = 0.1_rp
+        real(rp) :: ducros_min_val = 0.2_rp
 
 end module mod_numerical_params
