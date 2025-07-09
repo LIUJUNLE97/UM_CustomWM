@@ -23,7 +23,7 @@ module mod_solver_imex
 	contains
            
 		subroutine conjGrad_imex(fact,igtime,save_logFile_next,noBoundaries,dt,nelem,npoin,npoin_w,npoin_o,nboun,numBoundsWM,connec,lpoin_w,lpoin_o,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,&
-                                             dlxigp_ip,He,gpvol,Ngp,Ml,helem_k,gamma_gas,Rgas,Cp,Prt,csound,mu_fluid,mu_e,mu_sgs,Rp0_mass,R_mass,Rp0_ener,R_ener,Rp0_mom,R_mom, &
+                                             dlxigp_ip,He,gpvol,Ngp,Ml,helem_k,gamma_gas,Rgas,Cp,Prt,csound,mu_fluid,mu_en,mu_sgs,Rp0_mass,R_mass,Rp0_ener,R_ener,Rp0_mom,R_mom, &
                                              ndof,nbnodes,ldof,lbnodes,lnbn_nodes,bound,bou_codes,bou_codes_nodes,&                   ! Optional args
                                              listBoundsWM,wgp_b,bounorm,normalsAtNodes,u_buffer) ! Optional args
 
@@ -36,7 +36,7 @@ module mod_solver_imex
             real(rp),intent(in)    :: dlxigp_ip(ngaus,ndime,porder+1),He(ndime,ndime,ngaus,nelem),Ml(npoin),helem_k(nelem)
             integer(4),intent(in)  :: invAtoIJK(porder+1,porder+1,porder+1), gmshAtoI(nnode), gmshAtoJ(nnode), gmshAtoK(nnode)
             real(rp),intent(inout) :: mu_fluid(npoin),csound(npoin)
-            real(rp),intent(inout) :: mu_e(nelem,ngaus)
+            real(rp),intent(inout) :: mu_en(npoin)
             real(rp),intent(inout) :: mu_sgs(nelem,ngaus)
             integer(4),intent(in)  :: numBoundsWM
             integer(4),optional,intent(in) :: ndof, nbnodes, ldof(*), lbnodes(*)
@@ -111,11 +111,9 @@ module mod_solver_imex
             !call comp_tau(nelem,npoin,connec,csound,aux_u_vars,helem_k,dt,tau_stab)
 
             ! Real solver form here
-
-            !call full_proj_ijk(nelem,npoin,npoin_w,connec,lpoin_w,Ngp,He,gpvol,dlxigp_ip,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,Cp,Prt,x_vars(:,1),aux_u_vars,aux_Tem_vars,Ml,ProjMass,ProjEner,ProjMX,ProjMY,ProjMZ)
-            !call full_stab_ijk(nelem,npoin,connec,Ngp,He,gpvol,dlxigp_ip,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,Cp,Prt,x_vars(:,1),x_vars(:,1),aux_u_vars,aux_Tem_vars,Ml,ProjMass,ProjEner,ProjMX,ProjMY,ProjMZ,tau_stab,qn_vars(:,1),qn_vars(:,3:nvars),qn_vars(:,2),.true.,-1.0_rp)
-            call full_diffusion_ijk(nelem,npoin,connec,Ngp,He,gpvol,dlxigp_ip,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,Cp,Prt,x_vars(:,1),x_vars(:,1),aux_u_vars,&
-                 aux_Tem_vars,mu_fluid,mu_e,mu_sgs,Ml,qn_vars(:,1),qn_vars(:,3:nvars),qn_vars(:,2),.true.,1.0_rp)
+            
+            call full_diffusion_ijk2(nelem,npoin,connec,Ngp,He,gpvol,dlxigp_ip,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,Cp,Prt,x_vars(:,1),x_vars(:,1),aux_u_vars,&
+                  aux_Tem_vars,mu_fluid,mu_en,mu_sgs,Ml,qn_vars(:,1),qn_vars(:,3:nvars),qn_vars(:,2),.true.,1.0_rp)
 			
             !if(mpi_rank.eq.0) write(111,*) "--|[IMEX] CG before atomic"
 			   if(mpi_size.ge.2) then
@@ -187,11 +185,9 @@ module mod_solver_imex
             ! Start iterations
             !
             call nvtxStartRange("PCG iters")
-            do iter = 1,maxIter
-               !call full_proj_ijk(nelem,npoin,npoin_w,connec,lpoin_w,Ngp,He,gpvol,dlxigp_ip,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,Cp,Prt,p0_vars(:,1),aux_u_vars,aux_Tem_vars,Ml,ProjMass,ProjEner,ProjMX,ProjMY,ProjMZ)
-               !call full_stab_ijk(nelem,npoin,connec,Ngp,He,gpvol,dlxigp_ip,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,Cp,Prt,x_vars(:,1),p0_vars(:,1),aux_u_vars,aux_Tem_vars,Ml,ProjMass,ProjEner,ProjMX,ProjMY,ProjMZ,tau_stab,qn_vars(:,1),qn_vars(:,3:nvars),qn_vars(:,2),.true.,-1.0_rp)
-               call full_diffusion_ijk(nelem,npoin,connec,Ngp,He,gpvol,dlxigp_ip,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,Cp,Prt,x_vars(:,1),p0_vars(:,1),aux_u_vars,&
-                  aux_Tem_vars,mu_fluid,mu_e,mu_sgs,Ml,qn_vars(:,1),qn_vars(:,3:nvars),qn_vars(:,2),.true.,1.0_rp)              
+            do iter = 1,maxIter 
+               call full_diffusion_ijk2(nelem,npoin,connec,Ngp,He,gpvol,dlxigp_ip,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,Cp,Prt,x_vars(:,1),p0_vars(:,1),aux_u_vars,&
+                  aux_Tem_vars,mu_fluid,mu_en,mu_sgs,Ml,qn_vars(:,1),qn_vars(:,3:nvars),qn_vars(:,2),.true.,1.0_rp)      
 			      if(mpi_size.ge.2) then
                   call mpi_halo_atomic_update_real_arrays(nvars,qn_vars(:,:))
                end if
