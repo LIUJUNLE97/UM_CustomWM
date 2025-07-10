@@ -26,7 +26,7 @@ module mod_numerical_params
         logical :: flag_drop_c_in_envit = .false.
         logical :: flag_lps_stab = .true.
         logical :: flag_fsp_jacobian = .true.
-        real :: c_lps_comp = 0.1_rp
+        real :: c_lps_comp = 1.0_rp
         integer(4)  :: flag_solver_type=1    ! 1 = Lumped, 2 = APINV, 3 = CG
         integer(4)  :: flag_spectralElem=1  ! 0 for Lagrange type, 1 for Chebyshev type
         integer(4)  :: flag_normalise_entropy=1
@@ -167,7 +167,6 @@ module mod_numerical_params
         real(rp) :: l_trip_y = 1.0_rp
 
         ! shock capturing
-        logical :: flag_use_ducros = .false.
-        real(rp) :: ducros_min_val = 0.2_rp
+        real(rp) :: entropy_damping_factor = 0.2_rp ! between 0.1 to 0.2 makes sense, if you put 1 you do full entropy stabilisation outsite the shocks
 
 end module mod_numerical_params

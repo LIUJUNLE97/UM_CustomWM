@@ -247,8 +247,7 @@ contains
       call json%get("deltaBL",this%deltaBL, found,0.1_rp); call this%checkFound(found,found_aux)
 
       call json%get("flag_lps_stab",flag_lps_stab, found,.true.); call this%checkFound(found,found_aux)
-      call json%get("flag_use_ducros",flag_use_ducros, found,.false.); call this%checkFound(found,found_aux)
-      call json%get("ducros_min_val",ducros_min_val, found,0.1_rp); call this%checkFound(found,found_aux)
+      call json%get("entropy_damping_factor",entropy_damping_factor, found,0.2_rp); call this%checkFound(found,found_aux)
 
 
       this%mu    = (this%rho0*this%delta*this%vo)/this%Re
