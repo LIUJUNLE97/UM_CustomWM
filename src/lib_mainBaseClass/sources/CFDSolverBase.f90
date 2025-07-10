@@ -564,6 +564,8 @@ end subroutine CFDSolverBase_findFixPressure
                   bouCodes2BCType(id) = bc_type_outlet_supersonic
                else if(value .eq. "bc_type_non_slip_unsteady") then
                   bouCodes2BCType(id) = bc_type_non_slip_unsteady
+               else if(value .eq. "bc_type_internal_intake") then
+                  bouCodes2BCType(id) = bc_type_internal_intake                  
                end if
             else
                if(mpi_rank .eq. 0) then
@@ -751,14 +753,6 @@ end subroutine CFDSolverBase_findFixPressure
 
    subroutine CFDSolverBase_optimizeParameters(this)
       class(CFDSolverBase), intent(inout) :: this
-
-      !if(flag_high_mach) then !too less disipation in complex scenarious
-      !   factor_comp = 1.0_rp
-      !end if
-
-      !if(flag_use_ducros .eqv. .true.) then
-         c_lps_comp = 1.0_rp
-      !end if
 
    end subroutine CFDSolverBase_optimizeParameters
 
