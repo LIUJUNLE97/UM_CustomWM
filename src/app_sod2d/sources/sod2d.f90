@@ -34,6 +34,7 @@ program main
    use MeshElasticitySolver_mod
    use BluffBody3DSolverEuler_mod
    use FreeStreamPreservationSolver_mod
+   use ShockTube_mod
 
    implicit none
 
@@ -128,6 +129,8 @@ program main
       allocate(BluffBody3DSolverEuler::solver)   
    else if(value .eq. "FreeStreamPreservationSolver") then
       allocate(FreeStreamPreservationSolver::solver)      
+   else if(value .eq. "ShockTube") then
+      allocate(ShockTube::solver)            
    else
       write(*,*) " Solver not implemented in SOD2D : ",value
       stop 1

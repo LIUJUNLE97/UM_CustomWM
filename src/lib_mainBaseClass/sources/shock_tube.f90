@@ -1,4 +1,4 @@
-module shock_tube_mod
+module ShockTube_mod
    use mod_arrays
    use mod_nvtx
 #ifndef NOACC
@@ -25,20 +25,20 @@ module shock_tube_mod
    implicit none
    private
 
-   type, public, extends(CFDSolverPeriodic) :: shock_tube
+   type, public, extends(CFDSolverPeriodic) :: ShockTube
 
-      real(rp) , public  ::  Ma, V0,L,T0,P0,Re,rho0
+      real(rp) , public  ::  rho1,rho2,p1,p2
 
    contains
-      procedure, public :: initializeParameters  => shock_tube_initializeParameters
-      procedure, public :: evalInitialConditions => shock_tube_evalInitialConditions
-   end type shock_tube
+      procedure, public :: initializeParameters  => ShockTube_initializeParameters
+      procedure, public :: evalInitialConditions => ShockTube_evalInitialConditions
+   end type ShockTube
 contains
 
-   subroutine shock_tube_initializeParameters(this)
+   subroutine ShockTube_initializeParameters(this)
       use json_module
       implicit none
-      class(shock_tube), intent(inout) :: this
+      class(ShockTube), intent(inout) :: this
       real(rp) :: mul, mur
       logical :: found, found_aux = .false.
       type(json_file) :: json
@@ -94,22 +94,18 @@ contains
       call json%get("maxIter",maxIter, found,200); call this%checkFound(found,found_aux)
       call json%get("tol",tol, found, 0.001d0); call this%checkFound(found,found_aux)
 
-      call json%get("M",this%Ma, found,1.25_rp); call this%checkFound(found,found_aux)
-      call json%get("L",this%L, found,1.0_rp); call this%checkFound(found,found_aux)
-      call json%get("v0",this%V0, found,1.0_rp); call this%checkFound(found,found_aux)
-      call json%get("Prt",this%Prt, found,0.71_rp); call this%checkFound(found,found_aux)
-      call json%get("T0",this%T0, found,1.0_rp); call this%checkFound(found,found_aux)
-      call json%get("Re",this%Re, found,1600.0_rp); call this%checkFound(found,found_aux)
-      call json%get("gamma_gas",this%gamma_gas, found,1.4_rp); call this%checkFound(found,found_aux)
+      call json%get("p1",this%p1, found,1.0_rp); call this%checkFound(found,found_aux)
+      call json%get("p2",this%p2, found,0.1_rp); call this%checkFound(found,found_aux)
+      call json%get("rho1",this%rho1, found,1.0_rp); call this%checkFound(found,found_aux)
+      call json%get("rho2",this%rho2, found,0.125_rp); call this%checkFound(found,found_aux)      
 
       call json%get("flag_rk_ls",flag_rk_ls, found,.true.); 
       call json%get("flag_rk_ls_stages",flag_rk_ls_stages, found,5); 
-      call json%get("flag_rk_ls_n",flag_rk_ls_n, found, 1)
+      call json%get("flag_rk_ls_n",flag_rk_ls_n, found, 1);
 
       call json%get("flag_lps_stab",flag_lps_stab, found,.true.); call this%checkFound(found,found_aux)
-      
-      call json%get("flag_use_ducros",flag_use_ducros, found,.false.); call this%checkFound(found,found_aux)
-      call json%get("ducros_min_val",ducros_min_val, found,0.1_rp); call this%checkFound(found,found_aux)
+      call json%get("entropy_damping_factor",entropy_damping_factor, found,0.2_rp); call this%checkFound(found,found_aux)
+
 
       !Witness points parameters
       call json%get("have_witness",this%have_witness, found,.false.)
@@ -128,33 +124,29 @@ contains
       end if  
 
       flag_high_mach = .true.
+      flag_real_diff = 0
+      this%gamma_gas = 1.4_rp
+      this%Rgas =   287.0_rp
+      this%Cp = 1004.0_rp
+      this%Prt = 0.71_rp
 
-      ! fixed by the type of base class parameters
-      this%Rgas = this%V0*this%V0/(this%gamma_gas*this%T0*this%Ma*this%Ma)
-      this%Cp = this%gamma_gas*this%Rgas/(this%gamma_gas-1.0_rp)
-      this%rho0 = (1.0_rp/(this%gamma_gas*this%Ma*this%Ma))/(this%Rgas*this%T0)
+      flag_mu_factor = 0.0_rp
 
-      mul    = (this%rho0*this%V0*this%L)/this%Re
-      this%P0 = 1.0_rp/(this%Ma*this%Ma*this%gamma_gas)
-      mur = 0.000001458_rp*(this%T0**1.50_rp)/(this%T0+110.40_rp)
-      flag_mu_factor = mul/mur
-
-      nscbc_p_inf = this%P0
-      nscbc_rho_inf = this%rho0
+      nscbc_p_inf = this%p1
+      nscbc_rho_inf = this%rho1
       nscbc_Rgas_inf = this%Rgas
       nscbc_gamma_inf = this%gamma_gas
 
       call this%readJSONEntropyTypes()
 
-
       call json%destroy()
 
       if(found_aux .and.mpi_rank .eq. 0) write(111,*) 'WARNING! JSON file missing a parameter, overwrtting with the default value'
 
-   end subroutine shock_tube_initializeParameters
+   end subroutine ShockTube_initializeParameters
 
-   subroutine shock_tube_evalInitialConditions(this)
-      class(shock_tube), intent(inout) :: this
+   subroutine ShockTube_evalInitialConditions(this)
+      class(ShockTube), intent(inout) :: this
       real(4) :: x,y,z
       integer(4) :: iNodeL
 
@@ -167,12 +159,17 @@ contains
          y = coordPar(iNodeL,2)
          z = coordPar(iNodeL,3)
 
-         u(iNodeL,1,2) =  this%V0*sin(x/(this%L))*cos(y/(this%L))*cos(z/(this%L))
-         u(iNodeL,2,2) = -this%V0*cos(x/(this%L))*sin(y/(this%L))*cos(z/(this%L))
-         u(iNodeL,3,2) = 0.0
+         u(iNodeL,1,2) = 0.0_rp
+         u(iNodeL,2,2) = 0.0_rp
+         u(iNodeL,3,2) = 0.0_rp
 
-         pr(iNodeL,2)  = this%P0+((1.0_rp*this%V0*this%V0)/(16.0_rp))*(cos(2.0_rp*x/this%L)+cos(2.0_rp*y/this%L))*(cos(2.0_rp*z/this%L)+2.0_rp)
-         rho(iNodeL,2) = pr(iNodeL,2)/this%Rgas/this%T0
+         if(x .lt. 0.5_rp) then         
+            pr(iNodeL,2)  = this%p1
+            rho(iNodeL,2) = this%rho1
+         else
+            pr(iNodeL,2)  = this%p2
+            rho(iNodeL,2) = this%rho2
+         end if
       end do
       !$acc end parallel loop
 
@@ -185,8 +182,6 @@ contains
          csound(iNodeL) = sqrt(this%gamma_gas*pr(iNodeL,2)/rho(iNodeL,2))
          machno(iNodeL) = dot_product(u(iNodeL,:,2),u(iNodeL,:,2))/csound(iNodeL)
          eta(iNodeL,2) = (rho(iNodeL,2)/(this%gamma_gas-1.0_rp))*log(pr(iNodeL,2)/(rho(iNodeL,2)**this%gamma_gas))
-         !eta(iNodeL,2) =   dot_product(u(iNodeL,:,2),u(iNodeL,:,2))/(csound(iNodeL)**2)
-         !eta(iNodeL,2) = machno(iNodeL)
 
          q(iNodeL,1:ndime,3) = q(iNodeL,1:ndime,2)
          rho(iNodeL,3) = rho(iNodeL,2)
@@ -213,6 +208,6 @@ contains
          mu_factor(iNodeL) = flag_mu_factor
       end do
       !$acc end parallel loop
-   end subroutine shock_tube_evalInitialConditions
+   end subroutine ShockTube_evalInitialConditions
 
-end module shock_tube_mod
+end module ShockTube_mod
