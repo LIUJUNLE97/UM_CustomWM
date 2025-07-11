@@ -1,43 +1,48 @@
-pi = 3.14159265;
-n = 72;
-h = 1.0/n;
+// ----------- BEGIN INPUT ------------
 
-//+ Defiine the geometry
-Point(1) = {0.0,0.0,0.0,h};
-Point(2) = {1.0,0.0,0.0,h};
-Point(3) = {1.0,1.0,0.0,h};
-Point(4) = {0.0,1.0,0.0,h};
+N = 3; //p+1 (if DG)
+nl = 32; // Baseline
+nlz = 3; // Baseline
+ny = 3.; //Coarse
 
-Line(1) = {1,2};
-Line(2) = {2,3};
-Line(3) = {3,4};
-Line(4) = {4,1};
+r = 1.001^(N/2); // Coarse
+scale = 1.0;
 
-Line Loop(1) = {1,2,3,4};
-Surface(1) = {1};
+// ----------- END INPUT --------------
 
-Transfinite Surface {1};
-Recombine Surface {1};
 
-Extrude {0, 0, 2*pi} {
-  Surface{1}; Layers{n}; Recombine;
-}
+lx=1.0*scale; 
+lz=0.25*scale; 
+lc = lx/nl;
 
-//+ Set every surface to periodic, using surf(1) as master
-Physical Surface("Periodic") = {21,13,17,25,26,1};
 
-//+ Set the fluid region
-Physical Volume("fluid") = {1};
+Point(1) = {0, 0, 0, lc};
+line[] = Extrude {lx, 0, 0.} {
+  Point{1}; Layers{Round(nl)};
+};
 
-//+ Set the output mesh file version
+
+surface[] = Extrude {0, 0, lz} {
+  Line{line[1]}; Layers{nlz}; Recombine;
+};
+
+ly = 0.25*scale;
+volume[] = Extrude {0.0,ly,0.0} {
+  Surface{surface[1]}; Layers{ ny }; Recombine;
+};
+
+
+// Real entities
+Physical Surface ("wall") = {5,27};
+Physical Surface("Periodic") = {26,18,22,14,5,27};
+Physical Volume  ("fluid") = {volume[1]};
+
 Mesh.MshFileVersion = 2.2;
 
-//+ Options controlling mesh generation
-Mesh.ElementOrder = 4; //+ Set desired element order beetween 2 and 9 (1,2 not supported in SOD)
-Mesh 3;                //+ Volumetric mesh
+Mesh.ElementOrder = 4;
 
-//+ Generate the periodicity between surface pairs
-Periodic Surface {17} = {25} Translate {1.0, 0, 0};
-Periodic Surface {21} = {13} Translate {0, 1.0, 0};
-Periodic Surface {26} = {1}  Translate {0, 0, 1.0};
+Mesh 3;
 
+Periodic Surface {18} = {26} Translate {lx, 0, 0};
+Periodic Surface {22} = {14} Translate {0, 0, lz};
+Periodic Surface {27} = {5} Translate {0, ly, 0};

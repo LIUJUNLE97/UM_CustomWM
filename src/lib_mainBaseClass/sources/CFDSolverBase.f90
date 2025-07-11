@@ -28,7 +28,7 @@ module mod_arrays
       real(rp), allocatable :: Fpr(:,:), Ftau(:,:)
       real(rp), allocatable :: witxi(:,:), Nwit(:,:), buffwit(:,:,:), bufftime(:)
 
-      real(rp), allocatable :: u_buffer(:,:), u_mapped(:,:)
+      real(rp), allocatable :: u_buffer(:,:), u_mapped(:,:),rho_buffer(:),E_buffer(:)
 
       ! exponential average for wall law
       real(rp), allocatable :: walave_u(:,:),walave_t(:),walave_pr(:)
@@ -1074,6 +1074,8 @@ end subroutine CFDSolverBase_findFixPressure
       allocate(mu_e(numElemsRankPar,ngaus))  ! Elemental viscosity
       allocate(mu_sgs(numElemsRankPar,ngaus))! SGS viscosity
       allocate(u_buffer(numNodesRankPar,ndime))  ! momentum at the buffer
+      allocate(rho_buffer(numNodesRankPar))  ! rho at the buffer
+      allocate(E_buffer(numNodesRankPar))  ! E at the buffer
       allocate(u_mapped(numNodesRankPar,ndime))  ! velocity correction in mapped nodes
       allocate(mue_l(numElemsRankPar,nnode))
       !$acc enter data create(u(:,:,:))
@@ -1091,6 +1093,8 @@ end subroutine CFDSolverBase_findFixPressure
       !$acc enter data create(mu_e(:,:))
       !$acc enter data create(mu_sgs(:,:))
       !$acc enter data create(u_buffer(:,:))
+      !$acc enter data create(rho_buffer(:))
+      !$acc enter data create(E_buffer(:))
       !$acc enter data create(u_mapped(:,:))
       !$acc enter data create(mue_l(:,:))
 
@@ -1114,6 +1118,8 @@ end subroutine CFDSolverBase_findFixPressure
       mu_sgs(:,:) = 0.0_rp
 
       u_buffer(:,:) = 0.0_rp
+      rho_buffer(:) = 0.0_rp
+      E_buffer(:) = 0.0_rp
       u_mapped(:,:) = 0.0_rp
       tauw(:,:) = 0.0_rp
       !$acc end kernels
@@ -1913,6 +1919,8 @@ end subroutine CFDSolverBase_findFixPressure
 
       !$acc kernels
       u_buffer(:,1) = nscbc_u_inf
+      rho_buffer(:) = nscbc_rho_inf
+      E_buffer(:) = (nscbc_rho_inf*0.5_rp*nscbc_u_inf**2 + nscbc_p_inf/(nscbc_gamma_inf-1.0_rp))
       !$acc end kernels
 
       if(flag_use_species .eqv. .true.) then

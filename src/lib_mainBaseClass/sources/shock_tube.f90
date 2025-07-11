@@ -21,19 +21,56 @@ module ShockTube_mod
    use mod_mpi
    use mod_mpi_mesh
    use mod_hdf5
-   use CFDSolverPeriodic_mod
+   use CFDSolverPeriodicWithBoundaries_mod
    implicit none
    private
 
-   type, public, extends(CFDSolverPeriodic) :: ShockTube
+   type, public, extends(CFDSolverPeriodicWithBoundaries) :: ShockTube
 
       real(rp) , public  ::  rho1,rho2,p1,p2
 
    contains
       procedure, public :: initializeParameters  => ShockTube_initializeParameters
       procedure, public :: evalInitialConditions => ShockTube_evalInitialConditions
+      procedure, public :: initialBuffer => ShockTube_initialBuffer
+      procedure, public :: fillBCTypes   =>ShockTube_fill_BC_Types
    end type ShockTube
 contains
+
+   subroutine ShockTube_initialBuffer(this)
+      class(ShockTube), intent(inout) :: this
+      integer(4) :: iNodeL, bcode
+      real(rp) :: x,y,z
+
+      !$acc parallel loop
+      do iNodeL = 1,numNodesRankPar
+         u_buffer(iNodeL,1) = 0.0_rp
+         u_buffer(iNodeL,2) = 0.0_rp
+         u_buffer(iNodeL,3) = 0.0_rp
+
+         x = coordPar(iNodeL,1)
+         y = coordPar(iNodeL,2)
+         z = coordPar(iNodeL,3)
+
+         if(x .lt. 0.5_rp) then         
+            E_buffer(iNodeL)  = this%p1/(nscbc_gamma_inf-1.0_rp)
+            rho_buffer(iNodeL) = this%rho1
+         else
+            E_buffer(iNodeL)  = this%p2/(nscbc_gamma_inf-1.0_rp)
+            rho_buffer(iNodeL) = this%rho2
+         end if
+      end do
+      !$acc end parallel loop
+
+   end subroutine ShockTube_initialBuffer
+
+   
+   subroutine ShockTube_fill_BC_Types(this)
+      class(ShockTube), intent(inout) :: this
+
+      call this%readJSONBCTypes()
+
+   end subroutine ShockTube_fill_BC_Types
 
    subroutine ShockTube_initializeParameters(this)
       use json_module
@@ -132,12 +169,14 @@ contains
 
       flag_mu_factor = 0.0_rp
 
-      nscbc_p_inf = this%p1
-      nscbc_rho_inf = this%rho1
+      nscbc_p_inf = this%p2
+      nscbc_rho_inf = this%rho2
       nscbc_Rgas_inf = this%Rgas
       nscbc_gamma_inf = this%gamma_gas
 
       call this%readJSONEntropyTypes()
+      call this%readJSONBuffer()
+
 
       call json%destroy()
 
