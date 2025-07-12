@@ -14,13 +14,13 @@ module mod_bc_routines
 
       contains
 
-         subroutine temporary_bc_routine_dirichlet_prim(npoin,nboun,bou_codes,bou_codes_nodes,bound,nbnodes,lbnodes,lnbn_nodes,normalsAtNodes,aux_rho,aux_q,aux_u,aux_p,aux_E,u_buffer,u_mapped)
+         subroutine temporary_bc_routine_dirichlet_prim(npoin,nboun,bou_codes,bou_codes_nodes,bound,nbnodes,lbnodes,lnbn_nodes,normalsAtNodes,aux_rho,aux_q,aux_u,aux_p,aux_E,u_buffer,rho_buffer,E_buffer,u_mapped)
 
             implicit none
 
             integer(4), intent(in)     :: npoin, nboun, bou_codes(nboun), bou_codes_nodes(npoin), bound(nboun,npbou)
             integer(4), intent(in)     :: nbnodes, lbnodes(nbnodes),lnbn_nodes(npoin)
-            real(rp), intent(in)     :: normalsAtNodes(npoin,ndime),u_buffer(npoin,ndime),u_mapped(npoin,ndime)
+            real(rp), intent(in)     :: normalsAtNodes(npoin,ndime),u_buffer(npoin,ndime),u_mapped(npoin,ndime),rho_buffer(npoin),E_buffer(npoin)
             real(rp),    intent(inout) :: aux_rho(npoin),aux_q(npoin,ndime),aux_u(npoin,ndime),aux_p(npoin),aux_E(npoin)
             integer(4)                 :: iboun,bcode,ipbou,inode,idime,iBoundNode
             real(rp)                   :: cin,R_plus,R_minus,v_b,c_b,s_b,rho_b,p_b,rl,rr, sl, sr
@@ -117,42 +117,31 @@ module mod_bc_routines
                         
                   else if (bcode == bc_type_internal_intake) then
 
-                     aux_q(inode,1) = u_buffer(inode,1)*nscbc_rho_inf
-                     aux_q(inode,2) = u_buffer(inode,2)*nscbc_rho_inf
-                     aux_q(inode,3) = u_buffer(inode,3)*nscbc_rho_inf
+                     aux_q(inode,1) = u_buffer(inode,1)*rho_buffer(inode)
+                     aux_q(inode,2) = u_buffer(inode,2)*rho_buffer(inode)
+                     aux_q(inode,3) = u_buffer(inode,3)*rho_buffer(inode)
    
                      aux_u(inode,1) = u_buffer(inode,1)
                      aux_u(inode,2) = u_buffer(inode,2)
                      aux_u(inode,3) = u_buffer(inode,3)
    
-                     aux_rho(inode) = nscbc_rho_inf
-                     aux_E(inode)   = (nscbc_rho_inf*0.5_rp*nscbc_u_inf**2 + nscbc_p_inf/(nscbc_gamma_inf-1.0_rp))
+                     aux_rho(inode) = rho_buffer(inode)
+                     aux_E(inode)   = E_buffer(inode)
 
                   else if (bcode == bc_type_far_field_supersonic) then
-                     
-                        aux_q(inode,1) = u_buffer(inode,1)*nscbc_rho_inf
-                        aux_q(inode,2) = u_buffer(inode,2)*nscbc_rho_inf
-                        aux_q(inode,3) = u_buffer(inode,3)*nscbc_rho_inf
+
+                     aux_q(inode,1) = u_buffer(inode,1)*rho_buffer(inode)
+                     aux_q(inode,2) = u_buffer(inode,2)*rho_buffer(inode)
+                     aux_q(inode,3) = u_buffer(inode,3)*rho_buffer(inode)
    
-                        aux_u(inode,1) = u_buffer(inode,1)
-                        aux_u(inode,2) = u_buffer(inode,2)
-                        aux_u(inode,3) = u_buffer(inode,3)
+                     aux_u(inode,1) = u_buffer(inode,1)
+                     aux_u(inode,2) = u_buffer(inode,2)
+                     aux_u(inode,3) = u_buffer(inode,3)
    
-                        aux_rho(inode) = nscbc_rho_inf
-                        aux_E(inode)   = (nscbc_rho_inf*0.5_rp*nscbc_u_inf**2 + nscbc_p_inf/(nscbc_gamma_inf-1.0_rp))
+                     aux_rho(inode) = rho_buffer(inode)
+                     aux_E(inode)   = E_buffer(inode)
+
                   else if (bcode == bc_type_recirculation_inlet) then ! recirculation inlet
-
-                     aux_q2(inode,1) = aux_q(inode,1)
-                     aux_q2(inode,2) = aux_q(inode,2)
-                     aux_q2(inode,3) = aux_q(inode,3)
-
-                     aux_u2(inode,1) = aux_u(inode,1)
-                     aux_u2(inode,2) = aux_u(inode,2)
-                     aux_u2(inode,3) = aux_u(inode,3)
-                     
-                     aux_rho2(inode) = aux_rho(inode)
-                     aux_p2(inode)   = aux_p(inode)
-                     aux_E2(inode)   = aux_E(inode)
 
                      aux_q(inode,1) = (aux_q(lnbn_nodes(inode),1) - u_mapped(inode,1)*aux_rho(lnbn_nodes(inode)))*nscbc_sign_ux
                      aux_q(inode,2) = (aux_q(lnbn_nodes(inode),2) - u_mapped(inode,2)*aux_rho(lnbn_nodes(inode)))*nscbc_sign_uy
@@ -168,29 +157,15 @@ module mod_bc_routines
 
                   else if (bcode == bc_type_non_slip_unsteady) then
                      
-                     aux_q(inode,1) = u_buffer(inode,1)*nscbc_rho_inf
-                     aux_q(inode,2) = u_buffer(inode,2)*nscbc_rho_inf
-                     aux_q(inode,3) = u_buffer(inode,3)*nscbc_rho_inf
-
-                     aux_u(inode,1) = u_buffer(inode,1)
-                     aux_u(inode,2) = u_buffer(inode,2)
-                     aux_u(inode,3) = u_buffer(inode,3)
-
-                     !aux_rho(inode) = nscbc_rho_inf
-                     !aux_E(inode) = nscbc_p_inf/(nscbc_gamma_inf-1.0_rp)
+                     aux_q(inode,1) = u_buffer(inode,1)*rho_buffer(inode)
+                     aux_q(inode,2) = u_buffer(inode,2)*rho_buffer(inode)
+                     aux_q(inode,3) = u_buffer(inode,3)*rho_buffer(inode)
 
                   else if (bcode == bc_type_non_slip_adiabatic) then ! non_slip wall adiabatic
 
                      aux_q(inode,1) = 0.0_rp
                      aux_q(inode,2) = 0.0_rp
                      aux_q(inode,3) = 0.0_rp
-
-                     aux_u(inode,1) = 0.0_rp
-                     aux_u(inode,2) = 0.0_rp
-                     aux_u(inode,3) = 0.0_rp
-
-                     !aux_rho(inode) = nscbc_rho_inf
-                     !aux_E(inode) = nscbc_p_inf/(nscbc_gamma_inf-1.0_rp)
                      
                   else if (bcode == bc_type_non_slip_hot) then ! non_slip wall hot
 
@@ -198,12 +173,7 @@ module mod_bc_routines
                      aux_q(inode,2) = 0.0_rp
                      aux_q(inode,3) = 0.0_rp
 
-                     aux_u(inode,1) = 0.0_rp
-                     aux_u(inode,2) = 0.0_rp
-                     aux_u(inode,3) = 0.0_rp
-
                      aux_rho(inode) = nscbc_p_inf/nscbc_Rgas_inf/nscbc_T_H
-                     !aux_p(inode) = nscbc_p_inf
                      aux_E(inode) = nscbc_p_inf/(nscbc_gamma_inf-1.0_rp)
 
                   else if (bcode == bc_type_non_slip_cold) then ! non_slip wall cold
@@ -212,34 +182,24 @@ module mod_bc_routines
                      aux_q(inode,2) = 0.0_rp
                      aux_q(inode,3) = 0.0_rp
 
-                     aux_u(inode,1) = 0.0_rp
-                     aux_u(inode,2) = 0.0_rp
-                     aux_u(inode,3) = 0.0_rp
-
                      aux_rho(inode) = nscbc_p_inf/nscbc_Rgas_inf/nscbc_T_C
-                     !aux_p(inode) = nscbc_p_inf
                      aux_E(inode) = nscbc_p_inf/(nscbc_gamma_inf-1.0_rp)
 
                   else if ((bcode == bc_type_symmetry) ) then 
+                     
                      norm = (normalsAtNodes(inode,1)*aux_q(inode,1)) + (normalsAtNodes(inode,2)*aux_q(inode,2)) + (normalsAtNodes(inode,3)*aux_q(inode,3))
                      !$acc loop seq
                      do idime = 1,ndime     
                         aux_q(inode,idime) = aux_q(inode,idime) - norm*normalsAtNodes(inode,idime)
                      end do
 
-                     aux_u(inode,1) = aux_q(inode,1)/aux_rho(inode)
-                     aux_u(inode,2) = aux_q(inode,2)/aux_rho(inode)
-                     aux_u(inode,3) = aux_q(inode,3)/aux_rho(inode)     
-                     
-                     !aux_E(inode) =  aux_p(inode)/(nscbc_gamma_inf-1.0_rp) + &
-                     !               aux_rho(inode)*0.5_rp*((aux_u(inode,1)*aux_u(inode,1)) + (aux_u(inode,2)*aux_u(inode,2)) +(aux_u(inode,3)*aux_u(inode,3)))          
                   else if (bcode == bc_type_slip_isothermal) then ! slip
                      norm = (normalsAtNodes(inode,1)*aux_q(inode,1)) + (normalsAtNodes(inode,2)*aux_q(inode,2)) + (normalsAtNodes(inode,3)*aux_q(inode,3))
                      !$acc loop seq
                      do idime = 1,ndime
                         aux_q(inode,idime) = aux_q(inode,idime) - norm*normalsAtNodes(inode,idime)
                      end do
-                     aux_rho(inode) = nscbc_rho_inf
+                     aux_rho(inode) = rho_buffer(inode)
 
                      aux_u(inode,1) = aux_q(inode,1)/aux_rho(inode)
                      aux_u(inode,2) = aux_q(inode,2)/aux_rho(inode)
@@ -248,24 +208,15 @@ module mod_bc_routines
                      aux_E(inode) =  nscbc_p_inf/(nscbc_gamma_inf-1.0_rp) + &
                                     aux_rho(inode)*0.5_rp*((aux_u(inode,1)*aux_u(inode,1)) + (aux_u(inode,2)*aux_u(inode,2)) +(aux_u(inode,3)*aux_u(inode,3)))                  
                   else if ((bcode == bc_type_slip_wall_model) .or. (bcode == bc_type_slip_adiabatic)) then ! slip
+                     
                      norm = (normalsAtNodes(inode,1)*aux_q(inode,1)) + (normalsAtNodes(inode,2)*aux_q(inode,2)) + (normalsAtNodes(inode,3)*aux_q(inode,3))
-                    ! aux_E(inode) = aux_E(inode) - &
-                    ! aux_rho(inode)*0.5_rp*((aux_u(inode,1)*aux_u(inode,1)) + (aux_u(inode,2)*aux_u(inode,2)) +(aux_u(inode,3)*aux_u(inode,3)))
                      !$acc loop seq
                      do idime = 1,ndime     
                         aux_q(inode,idime) = aux_q(inode,idime) - norm*normalsAtNodes(inode,idime)
                      end do
-                     !aux_rho(inode) = nscbc_rho_inf
-
-                     aux_u(inode,1) = aux_q(inode,1)/aux_rho(inode)
-                     aux_u(inode,2) = aux_q(inode,2)/aux_rho(inode)
-                     aux_u(inode,3) = aux_q(inode,3)/aux_rho(inode)
-
-                     !aux_E(inode) =  nscbc_p_inf/(nscbc_gamma_inf-1.0_rp) + &
-                     !               aux_rho(inode)*0.5_rp*((aux_u(inode,1)*aux_u(inode,1)) + (aux_u(inode,2)*aux_u(inode,2)) +(aux_u(inode,3)*aux_u(inode,3)))
-                     !aux_E(inode) = aux_E(inode) + &
-                     !aux_rho(inode)*0.5_rp*((aux_u(inode,1)*aux_u(inode,1)) + (aux_u(inode,2)*aux_u(inode,2)) +(aux_u(inode,3)*aux_u(inode,3)))
+                     
                   else if ((bcode == bc_type_slip_wall_model_iso)) then ! slip
+
                      norm = (normalsAtNodes(inode,1)*aux_q(inode,1)) + (normalsAtNodes(inode,2)*aux_q(inode,2)) + (normalsAtNodes(inode,3)*aux_q(inode,3))       
                      aux_E(inode) = aux_E(inode) - &
                      aux_rho(inode)*0.5_rp*((aux_u(inode,1)*aux_u(inode,1)) + (aux_u(inode,2)*aux_u(inode,2)) +(aux_u(inode,3)*aux_u(inode,3)))      

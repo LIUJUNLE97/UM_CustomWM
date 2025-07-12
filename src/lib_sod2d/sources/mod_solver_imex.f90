@@ -25,7 +25,7 @@ module mod_solver_imex
 		subroutine conjGrad_imex(fact,igtime,save_logFile_next,noBoundaries,dt,nelem,npoin,npoin_w,npoin_o,nboun,numBoundsWM,connec,lpoin_w,lpoin_o,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,&
                                              dlxigp_ip,He,gpvol,Ngp,Ml,helem_k,gamma_gas,Rgas,Cp,Prt,csound,mu_fluid,mu_en,mu_sgs,Rp0_mass,R_mass,Rp0_ener,R_ener,Rp0_mom,R_mom, &
                                              ndof,nbnodes,ldof,lbnodes,lnbn_nodes,bound,bou_codes,bou_codes_nodes,&                   ! Optional args
-                                             listBoundsWM,wgp_b,bounorm,normalsAtNodes,u_buffer) ! Optional args
+                                             listBoundsWM,wgp_b,bounorm,normalsAtNodes,u_buffer,rho_buffer,E_buffer) ! Optional args
 
             implicit none
 
@@ -43,7 +43,7 @@ module mod_solver_imex
             integer(4),optional,intent(in) :: bound(nboun,npbou), bou_codes(nboun), bou_codes_nodes(npoin)
             integer(4),optional,intent(in) :: listBoundsWM(*)
             real(rp),optional,intent(in)   :: wgp_b(npbou), bounorm(nboun,ndime*npbou),normalsAtNodes(npoin,ndime)
-            real(rp),optional,intent(in)   :: u_buffer(npoin,ndime) 
+            real(rp),optional,intent(in)   :: u_buffer(npoin,ndime),rho_buffer(npoin),E_buffer(npoin)
             real(rp),intent(in)    :: Rp0_mass(npoin),Rp0_ener(npoin)
             real(rp),intent(inout) :: R_mass(npoin),R_ener(npoin)
   	         real(rp),intent(in)    :: Rp0_mom(npoin,ndime)

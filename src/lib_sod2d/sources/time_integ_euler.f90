@@ -340,7 +340,7 @@ module time_integ_euler
                   !
                   if (noBoundaries .eqv. .false.) then
                           call nvtxStartRange("BCS_AFTER_UPDATE")
-                          call temporary_bc_routine_dirichlet_prim(npoin,nboun,bou_codes,bou_codes_nodes,bound,nbnodes,lbnodes,lnbn_nodes,normalsAtNodes,aux_rho,aux_q,aux_u,aux_pr,aux_E,u_buffer,u_mapped)
+                          call temporary_bc_routine_dirichlet_prim(npoin,nboun,bou_codes,bou_codes_nodes,bound,nbnodes,lbnodes,lnbn_nodes,normalsAtNodes,aux_rho,aux_q,aux_u,aux_pr,aux_E,u_buffer,rho_buffer,E_buffer,u_mapped)
                           call nvtxEndRange
                   end if
                   
@@ -469,7 +469,7 @@ module time_integ_euler
                !
                if (noBoundaries .eqv. .false.) then
                   call nvtxStartRange("BCS_AFTER_UPDATE")
-                  call temporary_bc_routine_dirichlet_prim(npoin,nboun,bou_codes,bou_codes_nodes,bound,nbnodes,lbnodes,lnbn_nodes,normalsAtNodes,rho(:,pos),q(:,:,pos),u(:,:,pos),pr(:,pos),E(:,pos),u_buffer,u_mapped)
+                  call temporary_bc_routine_dirichlet_prim(npoin,nboun,bou_codes,bou_codes_nodes,bound,nbnodes,lbnodes,lnbn_nodes,normalsAtNodes,rho(:,pos),q(:,:,pos),u(:,:,pos),pr(:,pos),E(:,pos),u_buffer,rho_buffer,E_buffer,u_mapped)
                   call nvtxEndRange
                end if
 
