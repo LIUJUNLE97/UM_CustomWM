@@ -308,6 +308,10 @@ end subroutine BluffBody3DSolver_readJSONAD
          u_buffer(iNodeL,2) = this%vo*sin(this%aoa_beta*v_pi/180.0_rp) 
          u_buffer(iNodeL,3) = this%vo*sin(this%aoa_alpha*v_pi/180.0_rp)    
 
+         
+         rho_buffer(iNodeL) = nscbc_rho_inf
+         E_buffer(iNodeL) = (nscbc_rho_inf*0.5_rp*nscbc_u_inf**2 + nscbc_p_inf/(nscbc_gamma_inf-1.0_rp))
+
          if(this%engine_intake) then
             if(bouCodesNodesPar(iNodeL) .lt. max_num_bou_codes) then
                bcode = bouCodesNodesPar(iNodeL)

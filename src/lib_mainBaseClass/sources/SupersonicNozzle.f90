@@ -380,6 +380,9 @@ contains
             u_buffer(iNodeL,3) = 0.0_rp  
          end if
         
+         rho_buffer(iNodeL) = nscbc_rho_inf
+         E_buffer(iNodeL) = (nscbc_rho_inf*0.5_rp*dot_product(u_buffer(iNodeL,:),u_buffer(iNodeL,:)) + nscbc_p_inf/(nscbc_gamma_inf-1.0_rp))
+
          u_mapped(iNodeL,1) = 1.0_rp
          u_mapped(iNodeL,2) = 0.0_rp
          u_mapped(iNodeL,3) = 0.0_rp  

@@ -165,40 +165,6 @@ module mod_bc_routines
                      aux_rho(inode) = aux_rho(lnbn_nodes(inode))
                      aux_p(inode)   = aux_p(lnbn_nodes(inode))
                      aux_E(inode)   = aux_rho(inode)*0.5_rp*dot_product(aux_u(inode,:),aux_u(inode,:)) + aux_p(inode)/(aux_rho(inode)*(nscbc_gamma_inf-1.0_rp))
-         
-#if 0
-                     ! riemann fluxes
-                     aux_u_mag = sqrt(dot_product(aux_u(inode,:),aux_u(inode,:)))
-                     aux_u_2_mag = sqrt(dot_product(aux_u2(inode,:),aux_u2(inode,:)))
-                     sl = min(aux_u_mag-sqrt(nscbc_gamma_inf*aux_p(inode)/aux_rho(inode)), aux_u_2_mag - sqrt(nscbc_gamma_inf*aux_p2(inode)/aux_rho2(inode)))
-                     sr =  max(aux_u_2_mag + sqrt(nscbc_gamma_inf*aux_p2(inode)/aux_rho2(inode)), aux_u_mag+sqrt(nscbc_gamma_inf*aux_p(inode)/aux_rho(inode)))
-
-                     rho_hll = (sr*aux_rho2(inode)-sl*aux_rho(inode)+aux_u_mag*aux_rho(inode)-aux_u_2_mag*aux_rho2(inode))/(sr-sl)
-                     E_hll   = (sr*aux_E2(inode)-sl*aux_E(inode)+aux_u_mag*(aux_E(inode)+aux_p(inode))-aux_u_2_mag*(aux_E2(inode)+aux_p2(inode)))/(sr-sl)
-
-                     sl = min(aux_u(inode,1)-sqrt(nscbc_gamma_inf*aux_p(inode)/aux_rho(inode)), aux_u2(inode,1) - sqrt(nscbc_gamma_inf*aux_p2(inode)/aux_rho2(inode)))
-                     sr =  max(aux_u2(inode,1) + sqrt(nscbc_gamma_inf*aux_p2(inode)/aux_rho2(inode)), aux_u(inode,1)+sqrt(nscbc_gamma_inf*aux_p(inode)/aux_rho(inode)))
-
-                     q_hll   = (sr*aux_q2(inode,1)-sl*aux_q(inode,1)+aux_u(inode,1)*aux_q(inode,1)-aux_u2(inode,1)*aux_q2(inode,1))/(sr-sl)
-
-                     aux_q(inode,1) = q_hll
-
-                     sl = min(aux_u(inode,2)-sqrt(nscbc_gamma_inf*aux_p(inode)/aux_rho(inode)), aux_u2(inode,2) - sqrt(nscbc_gamma_inf*aux_p2(inode)/aux_rho2(inode)))
-                     sr =  max(aux_u2(inode,2) + sqrt(nscbc_gamma_inf*aux_p2(inode)/aux_rho2(inode)), aux_u(inode,2)+sqrt(nscbc_gamma_inf*aux_p(inode)/aux_rho(inode)))
-                     q_hll   = (sr*aux_q2(inode,2)-sl*aux_q(inode,2)+aux_u(inode,2)*aux_q(inode,2)-aux_u2(inode,2)*aux_q2(inode,2))/(sr-sl)
-
-
-                     aux_q(inode,2) = q_hll
-
-                     sl = min(aux_u(inode,3)-sqrt(nscbc_gamma_inf*aux_p(inode)/aux_rho(inode)), aux_u2(inode,3) - sqrt(nscbc_gamma_inf*aux_p2(inode)/aux_rho2(inode)))
-                     sr =  max(aux_u2(inode,3) + sqrt(nscbc_gamma_inf*aux_p2(inode)/aux_rho2(inode)), aux_u(inode,3)+sqrt(nscbc_gamma_inf*aux_p(inode)/aux_rho(inode)))
-                     q_hll   = (sr*aux_q2(inode,3)-sl*aux_q(inode,3)+aux_u(inode,3)*aux_q(inode,3)*-aux_u2(inode,3)*aux_q2(inode,3))/(sr-sl)
-
-                     aux_q(inode,3) = q_hll
-
-                     aux_rho(inode) = rho_hll
-                     aux_E(inode) = E_hll
-#endif                     
 
                   else if (bcode == bc_type_non_slip_unsteady) then
                      

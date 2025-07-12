@@ -234,9 +234,12 @@ contains
 
       !$acc parallel loop
       do iNodeL = 1,numNodesRankPar
-            u_buffer(iNodeL,1) = this%vo*cos(this%aoa*v_pi/180.0_rp)
-            u_buffer(iNodeL,2) = this%vo*sin(this%aoa*v_pi/180.0_rp)
-            u_buffer(iNodeL,3) = 0.0_rp  
+         u_buffer(iNodeL,1) = this%vo*cos(this%aoa*v_pi/180.0_rp)
+         u_buffer(iNodeL,2) = this%vo*sin(this%aoa*v_pi/180.0_rp)
+         u_buffer(iNodeL,3) = 0.0_rp  
+
+         rho_buffer(iNodeL) = nscbc_rho_inf
+         E_buffer(iNodeL) = (nscbc_rho_inf*0.5_rp*nscbc_u_inf**2 + nscbc_p_inf/(nscbc_gamma_inf-1.0_rp))            
       end do
       !$acc end parallel loop
 
