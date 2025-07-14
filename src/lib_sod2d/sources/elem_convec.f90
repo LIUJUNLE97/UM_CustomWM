@@ -1079,7 +1079,7 @@ module elem_convec
             real(rp) :: vn_ll, vn_rr, vn_avg, c_ll, c_rr, c_avg, speed_max
             real(rp) :: n_hat(3), norm, eps
             real(rp) :: flux(5), diss(5)
-            real(rp) :: dp, dvn, alpha,drho,de
+            real(rp) :: dp, dvn, alpha,drho
             real(rp) :: s_ll, s_rr, eta_ll, eta_rr
             integer :: i
             real(rp) :: theta_entropy, delta_eta, eta_eps, beta
@@ -1114,7 +1114,6 @@ module elem_convec
             dp  = p_rr - p_ll
             dvn = vn_rr - vn_ll
             drho = rho_rr-rho_ll
-            de = rho_rr*(e_rr+k_rr)  - rho_ll*(e_ll+k_ll)
             speed_max = max(c_avg, abs(vn_avg)) + entropy_fix * max(c_ll, c_rr)
             alpha = 0.5_rp * speed_max * signl
 
@@ -1137,7 +1136,7 @@ module elem_convec
             f(2) = -alpha * rho_avg * dvn * n_hat(1) * norm
             f(3) = -alpha * rho_avg * dvn * n_hat(2) * norm
             f(4) = -alpha * rho_avg * dvn * n_hat(3) * norm
-            f(5) = -alpha * de * norm
+            f(5) = -alpha * dp * norm
 
          end subroutine flux_disp_eta
 
