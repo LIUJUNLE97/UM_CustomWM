@@ -1036,32 +1036,32 @@ module elem_convec
             real(rp), intent(in)  :: metrics_ll(3), metrics_rr(3)
             real(rp), intent(inout) :: metrics(3)
             real(rp), intent(in)  :: sensor, gamma, signl
-            real(rp) :: f_ch(5),f_upw(5)
+            real(rp) :: f_cons(5),f_diss(5)
 
             ! Call flux functions
-            call flux_conv_numerical(f_ch, rho_ll, u_ll, p_ll, e_ll, k_ll, &
+            call flux_conv_numerical(f_cons, rho_ll, u_ll, p_ll, e_ll, k_ll, &
                                     rho_rr, u_rr, p_rr, e_rr, k_rr, &
                                     metrics_ll, metrics_rr, metrics, gamma)
 
-            call flux_roe_physbased(f_upw, rho_ll, u_ll, p_ll, e_ll, k_ll,& 
-                                    rho_rr, u_rr, p_rr, e_rr, k_rr,&
-                                    gamma,metrics_ll, metrics_rr, metrics,signl)                                           
+            call flux_disp_eta(f_diss, rho_ll, u_ll, p_ll, e_ll, k_ll,& 
+                           rho_rr, u_rr, p_rr, e_rr, k_rr,&
+                           gamma,metrics_ll, metrics_rr, metrics,signl)                                           
 
 
             ! Final flux: conservative one +  stabilizing flux
-            f(1) = f_ch(1)*(1.0_rp -sensor) + sensor * f_upw(1)
-            f(2) = f_ch(2)*(1.0_rp -sensor) + sensor * f_upw(2)
-            f(3) = f_ch(3)*(1.0_rp -sensor) + sensor * f_upw(3)
-            f(4) = f_ch(4)*(1.0_rp -sensor) + sensor * f_upw(4)
-            f(5) = f_ch(5)*(1.0_rp -sensor) + sensor * f_upw(5)  
+            f(1) = f_cons(1) + sensor * f_diss(1)
+            f(2) = f_cons(2) + sensor * f_diss(2)
+            f(3) = f_cons(3) + sensor * f_diss(3)
+            f(4) = f_cons(4) + sensor * f_diss(4)
+            f(5) = f_cons(5) + sensor * f_diss(5)  
 
          end subroutine flux_sensor_es_flux_conv_numerical
 
             ! approximate Reimann solvers
 
-         pure subroutine flux_roe_physbased(f, rho_ll, u_ll, p_ll, e_ll, k_ll, &
-                                          rho_rr, u_rr, p_rr, e_rr, k_rr, &
-                                          gamma, metrics_ll, metrics_rr, metrics,signl)
+         pure subroutine flux_disp_eta(f, rho_ll, u_ll, p_ll, e_ll, k_ll, &
+                                    rho_rr, u_rr, p_rr, e_rr, k_rr, &
+                                    gamma, metrics_ll, metrics_rr, metrics,signl)
             !$acc routine seq
             implicit none
 
@@ -1075,12 +1075,11 @@ module elem_convec
             real(rp), intent(inout) :: metrics(3)
 
             ! === Local variables ===
-            real(rp) :: et_ll, et_rr, h_ll, h_rr
-            real(rp) :: rho_avg, p_avg, h_avg
+            real(rp) :: rho_avg
             real(rp) :: vn_ll, vn_rr, vn_avg, c_ll, c_rr, c_avg, speed_max
             real(rp) :: n_hat(3), norm, eps
             real(rp) :: flux(5), diss(5)
-            real(rp) :: dp, dvn, alpha
+            real(rp) :: dp, dvn, alpha,drho,de
             real(rp) :: s_ll, s_rr, eta_ll, eta_rr
             integer :: i
             real(rp) :: theta_entropy, delta_eta, eta_eps, beta
@@ -1090,11 +1089,9 @@ module elem_convec
             real(rp), parameter :: p_floor   = 1e-8_rp
             real(rp), parameter :: entropy_fix = 0.05_rp
 
-            eps = epsilon(1.0_rp)
-            f   = 0.0_rp
-            
+            eps = epsilon(1.0_rp)            
             eta_eps = 1.0e-3_rp            
-            beta    = 3_rp
+            beta    = 6.0_rp
 
             ! === Metric vector and normalization ===
             metrics = 0.5_rp * (metrics_ll + metrics_rr)
@@ -1102,16 +1099,8 @@ module elem_convec
             if (norm < eps) norm = eps
             n_hat = metrics / norm
 
-            ! === Thermodynamic state ===
-            et_ll = e_ll + k_ll
-            et_rr = e_rr + k_rr
-            h_ll  = et_ll + p_ll / max(rho_ll, rho_floor)
-            h_rr  = et_rr + p_rr / max(rho_rr, rho_floor)
-
             ! === Averaged quantities with floors ===
             rho_avg = max(0.5_rp * (rho_ll + rho_rr), rho_floor)
-            p_avg   = max(0.5_rp * (p_ll + p_rr), p_floor)
-            h_avg   = 0.5_rp * (h_ll + h_rr)
 
             c_ll = sqrt(gamma * max(p_ll, p_floor) / max(rho_ll, rho_floor))
             c_rr = sqrt(gamma * max(p_rr, p_floor) / max(rho_rr, rho_floor))
@@ -1121,18 +1110,102 @@ module elem_convec
             vn_rr  = dot_product(u_rr, n_hat)
             vn_avg = 0.5_rp * (vn_ll + vn_rr)
 
-            ! === Central (symmetrized) flux ===
-            flux(1) = rho_avg * vn_avg
-            flux(2) = rho_avg * vn_avg * 0.5_rp * (u_ll(1) + u_rr(1)) + p_avg * n_hat(1)
-            flux(3) = rho_avg * vn_avg * 0.5_rp * (u_ll(2) + u_rr(2)) + p_avg * n_hat(2)
-            flux(4) = rho_avg * vn_avg * 0.5_rp * (u_ll(3) + u_rr(3)) + p_avg * n_hat(3)
-            flux(5) = vn_avg * (rho_avg * h_avg)
+            ! === Dissipation based on velocity and pressure jumps ===
+            dp  = p_rr - p_ll
+            dvn = vn_rr - vn_ll
+            drho = rho_rr-rho_ll
+            de = rho_rr*(e_rr+k_rr)  - rho_ll*(e_ll+k_ll)
+            speed_max = max(c_avg, abs(vn_avg)) + entropy_fix * max(c_ll, c_rr)
+            alpha = 0.5_rp * speed_max * signl
+
+            ! === Entropy-based dissipation scaling ===
+            ! Entropy s = log(p / rho^gamma)
+            ! Convex entropy function η = -ρ s
+
+            s_ll = log(p_ll / max(rho_ll, eps)**gamma)
+            s_rr = log(p_rr / max(rho_rr, eps)**gamma)
+            eta_ll = -rho_ll * s_ll * vn_ll
+            eta_rr = -rho_rr * s_rr * vn_rr
+
+            delta_eta = max(0.0_rp, abs(eta_rr - eta_ll) - eta_eps) / (abs(eta_rr) + abs(eta_ll) + 1.0e-10_rp)
+            !delta_eta = max(0.0_rp, abs(eta_rr - eta_ll) - eta_eps) / (max(abs(eta_rr) , abs(eta_ll)) + 1.0e-10_rp)
+            theta_entropy = min(1.0_rp, max(0.0_rp,delta_eta**beta))
+
+            alpha = alpha*theta_entropy
+
+            f(1) = -alpha * drho * norm
+            f(2) = -alpha * rho_avg * dvn * n_hat(1) * norm
+            f(3) = -alpha * rho_avg * dvn * n_hat(2) * norm
+            f(4) = -alpha * rho_avg * dvn * n_hat(3) * norm
+            f(5) = -alpha * de * norm
+
+         end subroutine flux_disp_eta
+
+         pure subroutine flux_disp_entropy_press(f, rho_ll, u_ll, p_ll, e_ll, k_ll, &
+                                    rho_rr, u_rr, p_rr, e_rr, k_rr, &
+                                    gamma, metrics_ll, metrics_rr, metrics,signl)
+            !$acc routine seq
+            implicit none
+
+            ! === Inputs/Outputs ===
+            real(rp), intent(out)   :: f(5)
+            real(rp), intent(in)    :: rho_ll, p_ll, e_ll, k_ll
+            real(rp), intent(in)    :: rho_rr, p_rr, e_rr, k_rr
+            real(rp), intent(in)    :: u_ll(3), u_rr(3)
+            real(rp), intent(in)    :: gamma
+            real(rp), intent(in)    :: metrics_ll(3), metrics_rr(3), signl
+            real(rp), intent(inout) :: metrics(3)
+
+            ! === Local variables ===
+            real(rp) :: rho_avg
+            real(rp) :: vn_ll, vn_rr, vn_avg, c_ll, c_rr, c_avg, speed_max
+            real(rp) :: n_hat(3), norm, eps
+            real(rp) :: flux(5), diss(5)
+            real(rp) :: dp, dvn, alpha
+            real(rp) :: s_ll, s_rr, eta_ll, eta_rr
+            integer :: i
+            real(rp) :: phi_diss, delta_p, delta_threshold, slope
+            real(rp) :: theta_entropy, delta_eta, eta_eps, beta
+
+
+            ! === Parameters ===
+            real(rp), parameter :: rho_floor = 1e-8_rp
+            real(rp), parameter :: p_floor   = 1e-8_rp
+            real(rp), parameter :: entropy_fix = 0.05_rp
+
+            eps = epsilon(1.0_rp)            
+
+            ! === Metric vector and normalization ===
+            metrics = 0.5_rp * (metrics_ll + metrics_rr)
+            norm = sqrt(sum(metrics**2))
+            if (norm < eps) norm = eps
+            n_hat = metrics / norm
+
+            ! === Averaged quantities with floors ===
+            rho_avg = max(0.5_rp * (rho_ll + rho_rr), rho_floor)
+
+            c_ll = sqrt(gamma * max(p_ll, p_floor) / max(rho_ll, rho_floor))
+            c_rr = sqrt(gamma * max(p_rr, p_floor) / max(rho_rr, rho_floor))
+            c_avg = 0.5_rp * (c_ll + c_rr)
+
+            vn_ll  = dot_product(u_ll, n_hat)
+            vn_rr  = dot_product(u_rr, n_hat)
+            vn_avg = 0.5_rp * (vn_ll + vn_rr)
 
             ! === Dissipation based on velocity and pressure jumps ===
             dp  = p_rr - p_ll
             dvn = vn_rr - vn_ll
             speed_max = max(c_avg, abs(vn_avg)) + entropy_fix * max(c_ll, c_rr)
             alpha = 0.5_rp * speed_max * signl
+
+            ! === Compute limiter based on local smoothness ===
+
+            delta_p = abs(dp)
+            delta_threshold = 0.15_rp * max(p_ll, p_rr)
+            slope = 50.0_rp   ! sharpness of transition
+
+            ! Smooth transition from 0 (smooth) to 1 (discontinuity)
+            phi_diss = 0.5_rp * (1.0_rp + tanh(slope * (delta_p - delta_threshold) / max(delta_threshold, eps)))
 
             ! === Entropy-based dissipation scaling ===
             ! Entropy s = log(p / rho^gamma)
@@ -1146,21 +1219,17 @@ module elem_convec
             delta_eta = max(0.0_rp, abs(eta_rr - eta_ll) - eta_eps) / (abs(eta_rr) + abs(eta_ll) + 1.0e-10_rp)
             theta_entropy = min(1.0_rp, max(0.0_rp,delta_eta**beta))
 
-            alpha = alpha*theta_entropy
 
-            diss(1) = 0.0_rp
-            diss(2) = alpha * rho_avg * dvn * n_hat(1)
-            diss(3) = alpha * rho_avg * dvn * n_hat(2)
-            diss(4) = alpha * rho_avg * dvn * n_hat(3)
-            diss(5) = alpha * dp
+            ! === Final limited dissipation ===
+            alpha = alpha * (1.0_rp - (1.0_rp-phi_diss) * (1.0_rp-theta_entropy))
 
-            ! === Final flux ===
-            do i = 1, 5
-               f(i) = (flux(i) - diss(i)) * norm
-            end do
+            f(1) = 0.0_rp
+            f(2) = -alpha * rho_avg * dvn * n_hat(1) * norm
+            f(3) = -alpha * rho_avg * dvn * n_hat(2) * norm
+            f(4) = -alpha * rho_avg * dvn * n_hat(3) * norm
+            f(5) = -alpha * dp * norm
 
-         end subroutine flux_roe_physbased
-
+         end subroutine flux_disp_entropy_press
 
          subroutine generic_scalar_convec_ijk(nelem,npoin,connec,Ngp, &
                dNgp,He,gpvol,dlxigp_ip,xgp,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,q,eta,u,Rconvec,initialze,fact)
