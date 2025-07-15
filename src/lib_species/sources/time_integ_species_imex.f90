@@ -11,7 +11,6 @@ module time_integ_species_imex
    use mod_bc_routines_species
    use mod_operators
    use mod_wall_model_species
-   use time_integ, only :  limit_rho
 
    implicit none
 

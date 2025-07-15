@@ -158,6 +158,7 @@ contains
       call json%get("doTimerAnalysis",this%doTimerAnalysis, found,.false.)
 
       ! numerical params
+      call json%get("flag_fsp_jacobian",flag_fsp_jacobian, found,.true.); call this%checkFound(found,found_aux)      
       call json%get("flag_les",flag_les, found,1); call this%checkFound(found,found_aux)
       call json%get("maxIter",maxIter, found,20); call this%checkFound(found,found_aux)
       call json%get("tol",tol, found,0.001d0); call this%checkFound(found,found_aux)
@@ -175,8 +176,7 @@ contains
       call json%get("cfl_diff",this%cfl_diff, found,0.95_rp); call this%checkFound(found,found_aux)
 
       call json%get("flag_lps_stab",flag_lps_stab, found,.true.); call this%checkFound(found,found_aux)
-      call json%get("flag_use_ducros",flag_use_ducros, found,.false.); call this%checkFound(found,found_aux)
-      call json%get("ducros_min_val",ducros_min_val, found,0.1_rp); call this%checkFound(found,found_aux)
+      call json%get("entropy_damping_factor",entropy_damping_factor, found,0.2_rp); call this%checkFound(found,found_aux)
 
       
       call json%get("Lz",this%Lz, found,440.0_rp); call this%checkFound(found,found_aux)

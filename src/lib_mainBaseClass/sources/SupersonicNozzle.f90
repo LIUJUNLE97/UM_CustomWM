@@ -211,6 +211,8 @@ contains
       call json%get("doTimerAnalysis",this%doTimerAnalysis, found,.false.)
 
       ! numerical params
+      call json%get("flag_fsp_jacobian",flag_fsp_jacobian, found,.true.); call this%checkFound(found,found_aux)
+
       call json%get("flag_les",flag_les, found,1); call this%checkFound(found,found_aux)
       call json%get("flag_implicit",flag_implicit, found,0); call this%checkFound(found,found_aux)
       call json%get("flag_imex_stages",flag_imex_stages, found,4); call this%checkFound(found,found_aux)
@@ -245,8 +247,7 @@ contains
       call json%get("deltaBL",this%deltaBL, found,0.1_rp); call this%checkFound(found,found_aux)
 
       call json%get("flag_lps_stab",flag_lps_stab, found,.true.); call this%checkFound(found,found_aux)
-      call json%get("flag_use_ducros",flag_use_ducros, found,.false.); call this%checkFound(found,found_aux)
-      call json%get("ducros_min_val",ducros_min_val, found,0.1_rp); call this%checkFound(found,found_aux)
+      call json%get("entropy_damping_factor",entropy_damping_factor, found,0.2_rp); call this%checkFound(found,found_aux)
 
 
       this%mu    = (this%rho0*this%delta*this%vo)/this%Re
@@ -310,7 +311,7 @@ contains
                u(iNodeL,2,2) = velo*(0.1_rp*(rti(2) -0.5_rp))
                u(iNodeL,3,2) = velo*(0.1_rp*(rti(3) -0.5_rp))
             else 
-               u(iNodeL,1,2) = 1.0_rp! - velo
+               u(iNodeL,1,2) = 1.0_rp - velo
                u(iNodeL,2,2) = 0.0_rp
                u(iNodeL,3,2) = 0.0_rp
             end if
@@ -379,6 +380,9 @@ contains
             u_buffer(iNodeL,3) = 0.0_rp  
          end if
         
+         rho_buffer(iNodeL) = nscbc_rho_inf
+         E_buffer(iNodeL) = (nscbc_rho_inf*0.5_rp*dot_product(u_buffer(iNodeL,:),u_buffer(iNodeL,:)) + nscbc_p_inf/(nscbc_gamma_inf-1.0_rp))
+
          u_mapped(iNodeL,1) = 1.0_rp
          u_mapped(iNodeL,2) = 0.0_rp
          u_mapped(iNodeL,3) = 0.0_rp  

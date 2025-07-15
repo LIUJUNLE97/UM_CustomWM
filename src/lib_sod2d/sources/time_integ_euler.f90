@@ -23,7 +23,7 @@ module time_integ_euler
    real(rp)  , allocatable, dimension(:,:,:) :: sigMom
    real(rp), allocatable,   dimension(:,:)   :: aijKjMass,aijKjEner,pt
    real(rp), allocatable,   dimension(:,:,:) :: aijKjMom
-   real(rp), allocatable, dimension(:)   :: tau_stab_ls
+   real(rp), allocatable, dimension(:)   :: tau_stab_ls,blend_ls
    real(rp), allocatable, dimension(:,:) :: ProjMass_ls,ProjEner_ls,ProjMX_ls,ProjMY_ls,ProjMZ_ls
    real(rp), allocatable, dimension(:)   :: b_i, b_i2
    real(rp), allocatable, dimension(:,:) ::a_ij
@@ -52,8 +52,8 @@ module time_integ_euler
       !$acc enter data create(aijKjMass(:,:),aijKjEner(:,:),pt(:,:))
       !$acc enter data create(aijKjMom(:,:,:))
 
-      allocate(ProjMass_ls(npoin,ndime),ProjEner_ls(npoin,ndime),ProjMX_ls(npoin,ndime),ProjMY_ls(npoin,ndime),ProjMZ_ls(npoin,ndime),tau_stab_ls(npoin))
-      !$acc enter data create(ProjMass_ls(:,:),ProjEner_ls(:,:),ProjMX_ls(:,:),ProjMY_ls(:,:),ProjMZ_ls(:,:),tau_stab_ls(:))
+      allocate(ProjMass_ls(npoin,ndime),ProjEner_ls(npoin,ndime),ProjMX_ls(npoin,ndime),ProjMY_ls(npoin,ndime),ProjMZ_ls(npoin,ndime),tau_stab_ls(npoin),blend_ls(npoin))
+      !$acc enter data create(ProjMass_ls(:,:),ProjEner_ls(:,:),ProjMX_ls(:,:),ProjMY_ls(:,:),ProjMZ_ls(:,:),tau_stab_ls(:),blend_ls(:))
 
       allocate(Reta(npoin), Rrho(npoin), aux_u(npoin,ndime), aux_q(npoin,ndime), aux_rho(npoin), aux_pr(npoin), aux_E(npoin), aux_Tem(npoin), aux_e_int(npoin),aux_eta(npoin),aux_h(npoin))
       !$acc enter data create(Reta(:), Rrho(:), aux_u(:,:), aux_q(:,:), aux_rho(:), aux_pr(:), aux_E(:), aux_Tem(:), aux_e_int(:),aux_eta(:),aux_h(:))      
@@ -72,6 +72,7 @@ module time_integ_euler
       ProjMY_ls(:,:) = 0.0_rp
       ProjMZ_ls(:,:) = 0.0_rp
       tau_stab_ls(:) = 0.0_rp      
+      blend_ls(:) = 0.0_rp      
       !$acc end kernels
 
       allocate(a_ij(11,11),b_i(11),b_i2(11))
@@ -92,7 +93,7 @@ module time_integ_euler
       ppow,connec,Ngp,dNgp,coord,wgp,He,HeJ,Ml,invMl,gpvol,dt,helem,helem_l,Rgas,gamma_gas,Cp,Prt, &
       rho,u,q,pr,E,Tem,csound,machno,e_int,eta,mu_e,mu_sgs,kres,etot,au,ax1,ax2,ax3,lpoin_w,mu_fluid,mu_factor,mue_l, &
       ndof,nbnodes,ldof,lbnodes,bound,bou_codes,bou_codes_nodes,&               ! Optional args
-      listBoundsWM,wgp_b,bounorm,normalsAtNodes,u_buffer,u_mapped,tauw,source_term,walave_u,walave_pr,zo)
+      listBoundsWM,wgp_b,bounorm,normalsAtNodes,u_buffer,rho_buffer,E_buffer,u_mapped,tauw,source_term,walave_u,walave_pr,zo)
 
             implicit none
 
@@ -137,7 +138,7 @@ module time_integ_euler
             integer(4), optional, intent(in)    :: bound(nboun,npbou), bou_codes(nboun), bou_codes_nodes(npoin)
             integer(4), optional, intent(in)    :: listBoundsWM(*)
             real(rp), optional, intent(in)      :: wgp_b(npbou), bounorm(nboun,ndime*npbou),normalsAtNodes(npoin,ndime)
-            real(rp), optional,   intent(in)    :: u_buffer(npoin,ndime), u_mapped(npoin,ndime)
+            real(rp), optional,   intent(in)    :: u_buffer(npoin,ndime), u_mapped(npoin,ndime),rho_buffer(npoin),E_buffer(npoin)
             real(rp), optional,   intent(inout) :: tauw(npoin,ndime)
             real(rp), optional, intent(in)      :: source_term(npoin,ndime+2)
             real(rp), optional, intent(in)      :: walave_u(npoin,ndime),walave_pr(npoin)
@@ -333,13 +334,13 @@ module time_integ_euler
                   call nvtxEndRange
 
 
-                  if (flag_buffer_on .eqv. .true.) call updateBuffer(npoin,npoin_w,coord,lpoin_w,maskMapped,aux_rho,aux_q,aux_E,u_buffer)
+                  if (flag_buffer_on .eqv. .true.) call updateBuffer(npoin,npoin_w,coord,lpoin_w,maskMapped,aux_rho,aux_q,aux_E,u_buffer,rho_buffer,E_buffer)
                   !
                   ! Apply bcs after update
                   !
                   if (noBoundaries .eqv. .false.) then
                           call nvtxStartRange("BCS_AFTER_UPDATE")
-                          call temporary_bc_routine_dirichlet_prim(npoin,nboun,bou_codes,bou_codes_nodes,bound,nbnodes,lbnodes,lnbn_nodes,normalsAtNodes,aux_rho,aux_q,aux_u,aux_pr,aux_E,u_buffer,u_mapped)
+                          call temporary_bc_routine_dirichlet_prim(npoin,nboun,bou_codes,bou_codes_nodes,bound,nbnodes,lbnodes,lnbn_nodes,normalsAtNodes,aux_rho,aux_q,aux_u,aux_pr,aux_E,u_buffer,rho_buffer,E_buffer,u_mapped)
                           call nvtxEndRange
                   end if
                   
@@ -459,7 +460,7 @@ module time_integ_euler
 
                if (flag_buffer_on .eqv. .true.) then
                   call nvtxStartRange("Apply buffer")
-                  call updateBuffer(npoin,npoin_w,coord,lpoin_w,maskMapped,rho(:,pos),q(:,:,pos),E(:,pos),u_buffer)
+                  call updateBuffer(npoin,npoin_w,coord,lpoin_w,maskMapped,rho(:,pos),q(:,:,pos),E(:,pos),u_buffer,rho_buffer,E_buffer)
                   call nvtxEndRange
                end if
 
@@ -468,7 +469,7 @@ module time_integ_euler
                !
                if (noBoundaries .eqv. .false.) then
                   call nvtxStartRange("BCS_AFTER_UPDATE")
-                  call temporary_bc_routine_dirichlet_prim(npoin,nboun,bou_codes,bou_codes_nodes,bound,nbnodes,lbnodes,lnbn_nodes,normalsAtNodes,rho(:,pos),q(:,:,pos),u(:,:,pos),pr(:,pos),E(:,pos),u_buffer,u_mapped)
+                  call temporary_bc_routine_dirichlet_prim(npoin,nboun,bou_codes,bou_codes_nodes,bound,nbnodes,lbnodes,lnbn_nodes,normalsAtNodes,rho(:,pos),q(:,:,pos),u(:,:,pos),pr(:,pos),E(:,pos),u_buffer,rho_buffer,E_buffer,u_mapped)
                   call nvtxEndRange
                end if
 

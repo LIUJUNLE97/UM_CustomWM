@@ -512,6 +512,165 @@ module elem_convec
 
          end subroutine full_convec_ijk
 
+         subroutine full_convec_riemann_ijk(nelem,npoin,connec,Ngp,dNgp,He,HeJ,gpvol,dlxigp_ip,wgp,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,u,q,rho,pr,E,csound,Rmass,Rmom,Rener,blend,initialze,fact)
+          !_two_point
+            implicit none
+
+            integer(4), intent(in)  :: nelem ! Number of elements
+            integer(4), intent(in)  :: npoin ! Number of points in the domain
+            integer(4), intent(in)  :: connec(nelem,nnode) ! Connectivity matrix that returns the global index of a point in an element
+            real(rp),    intent(in)  :: Ngp(ngaus,nnode), dNgp(ndime,nnode,ngaus) ! Not used here...
+            real(rp),    intent(in)  :: He(ndime,ndime,ngaus,nelem),HeJ(ndime,ndime,ngaus,nelem) ! Inverse of the mapping Jacobian He = J^{-1} (contains the contravariant basis vectors)
+            real(rp),    intent(in)  :: wgp(ngaus)! Quadrature weight
+            real(rp),    intent(in)  :: dlxigp_ip(ngaus,ndime,porder+1) ! Derivative of Lagrange interpolating polynomials
+            real(rp),    intent(in)  :: gpvol(1,ngaus,nelem) ! Mass matrix entry (quadrature weight multiplied by determinant of mapping Jacobian)
+            integer(4), intent(in)  :: invAtoIJK(porder+1,porder+1,porder+1),gmshAtoI(nnode), gmshAtoJ(nnode), gmshAtoK(nnode) ! Connectivity functions
+            real(rp),    intent(in)  :: q(npoin,ndime), u(npoin,ndime), rho(npoin),pr(npoin), E(npoin),csound(npoin),blend(nelem)
+            real(rp),    intent(inout) :: Rmass(npoin)
+            real(rp),    intent(inout) :: Rmom(npoin,ndime)
+            real(rp),    intent(inout) :: Rener(npoin)
+            logical, optional, intent(in)    :: initialze
+            real(rp), optional, intent(in)  :: fact
+            integer(4)              :: ielem, igaus, idime, jdime, inode, isoI, isoJ, isoK,kdime,ii
+            integer(4)              :: ipoin(nnode),vecLen
+            real(rp)                 :: Re_mom(nnode,ndime)
+            real(rp)                 :: Re_mass(nnode), Re_ener(nnode),aux
+            real(rp)                 :: ul(nnode,ndime), rhol(nnode), prl(nnode),El(nnode),kl(nnode),csoundl(nnode),sensorl(nnode)
+            real(rp), dimension(porder+1) :: dlxi_ip, dleta_ip, dlzeta_ip
+            real(rp)  :: aux_fact = 1.0_rp
+            real(rp) :: volume_flux_ii(5),volume_flux_jj(5),volume_flux_kk(5), signl
+            integer(4) :: iigaus,jjgaus,kkgaus
+            real(rp) :: metrics(3)
+
+            call nvtxStartRange("Full convection")
+            ! Initialize the RHS vectors to zero
+            if(present(initialze)) then
+               if (initialze .eqv. .true.) then
+               !$acc kernels
+                  Rmom(:,:) = 0.0_rp
+                  Rmass(:) = 0.0_rp
+                  Rener(:) = 0.0_rp
+                  !$acc end kernels
+               end if
+            else
+               !$acc kernels
+               Rmom(:,:) = 0.0_rp
+               Rmass(:) = 0.0_rp
+               Rener(:) = 0.0_rp
+               !$acc end kernels
+            end if
+            if(present(fact)) then
+               aux_fact = fact
+            end if
+
+            vecLen = 32
+            do while( vecLen < nnode )
+                vecLen = vecLen * 2
+                if ( vecLen == 512) then
+                  exit
+               end if
+            end do
+
+
+            !$acc parallel loop gang private(ipoin,Re_ener,Re_mass,Re_mom,ul,rhol,prl,El,kl,csoundl) vector_length(vecLen)
+            do ielem = 1,nelem
+               !$acc loop vector
+               do inode = 1,nnode
+                  ipoin(inode) = connec(ielem,inode)
+                  kl(inode) = 0.0_rp
+                  Re_mass(inode) = 0.0_rp
+                  Re_ener(inode) = 0.0_rp
+                  !$acc loop seq
+                  do idime = 1,ndime
+                     kl(inode) = kl(inode) + u(ipoin(inode),idime)*u(ipoin(inode),idime)*0.5_rp
+                  end do
+                  rhol(inode) = rho(ipoin(inode))
+                  El(inode) = E(ipoin(inode))
+                  prl(inode) = pr(ipoin(inode))
+                  csoundl(inode) = csound(ipoin(inode))
+                  !$acc loop seq
+                  do idime = 1,ndime
+                     ul(inode,idime) = u(ipoin(inode),idime)
+                     Re_mom(inode,idime) = 0.0_rp
+                  end do
+               end do
+
+               ! Compute local RHS operato
+
+               !$acc loop vector private(dlxi_ip,dleta_ip,dlzeta_ip,volume_flux_ii,volume_flux_jj,volume_flux_kk,metrics)
+               do igaus = 1,ngaus
+                  !$acc loop seq
+                  do ii=1,porder+1
+                     dlxi_ip(ii) = dlxigp_ip(igaus,1,ii)
+                     dleta_ip(ii) = dlxigp_ip(igaus,2,ii)
+                     dlzeta_ip(ii) = dlxigp_ip(igaus,3,ii)
+                  end do
+                  isoI = gmshAtoI(igaus) 
+                  isoJ = gmshAtoJ(igaus) 
+                  isoK = gmshAtoK(igaus) 
+
+                  ! Slower on CPU but GPU friendly
+                  ! Compute the local CG operator using two-point fluxes 
+
+                  ! xi/eta/zeta Contribution
+                  !$acc loop seq
+                  do ii= 1, porder + 1
+                     iigaus = invAtoIJK(ii, isoJ, isoK)
+                     jjgaus = invAtoIJK(isoI, ii, isoK)
+                     kkgaus = invAtoIJK(isoI, isoJ, ii)
+
+                     signl = merge(+1.0_rp, -1.0_rp, dlxi_ip(ii) >= 0.0_rp)
+                     call flux_sensor_es_flux_conv_numerical(volume_flux_ii, &
+                                    rhol(igaus), ul(igaus, :), prl(igaus), El(igaus), kl(igaus), csoundl(igaus), & ! "Left" state
+                                    rhol(iigaus), ul(iigaus, :), prl(iigaus), El(iigaus), kl(iigaus), csoundl(iigaus),& ! "Right" state
+                                    HeJ(:, 1, igaus, ielem), HeJ(:, 1, iigaus, ielem) ,metrics,nscbc_gamma_inf,blend(ielem),signl) ! Metric terms left and right
+                     
+                     signl = merge(+1.0_rp, -1.0_rp, dleta_ip(ii) >= 0.0_rp)
+                     call flux_sensor_es_flux_conv_numerical(volume_flux_jj, &
+                                    rhol(igaus), ul(igaus, :), prl(igaus), El(igaus), kl(igaus), csoundl(igaus),& ! "Left" state
+                                    rhol(jjgaus), ul(jjgaus, :), prl(jjgaus), El(jjgaus), kl(jjgaus), csoundl(jjgaus),& ! "Right" state
+                                    HeJ(:, 2, igaus, ielem), HeJ(:, 2, jjgaus, ielem) ,metrics,nscbc_gamma_inf,blend(ielem),signl) ! Metric terms left and right
+                      
+                     signl = merge(+1.0_rp, -1.0_rp, dlzeta_ip(ii) >= 0.0_rp)                    
+                     call flux_sensor_es_flux_conv_numerical(volume_flux_kk, &
+                                    rhol(igaus), ul(igaus, :), prl(igaus), El(igaus), kl(igaus), csoundl(igaus),& ! "Left" state
+                                    rhol(kkgaus), ul(kkgaus, :), prl(kkgaus), El(kkgaus), kl(kkgaus), csoundl(kkgaus),& ! "Right" state
+                                    HeJ(:, 3, igaus, ielem), HeJ(:, 3, kkgaus, ielem) ,metrics,nscbc_gamma_inf,blend(ielem),signl) ! Metric terms left and right
+
+                     ! Add contribution to igaus
+                     Re_mass(igaus) = Re_mass(igaus) + 2.0_rp*(dlxi_ip(ii)*volume_flux_ii(1)+dleta_ip(ii)*volume_flux_jj(1)+dlzeta_ip(ii)*volume_flux_kk(1))
+                     Re_ener(igaus) = Re_ener(igaus) + 2.0_rp*(dlxi_ip(ii)*volume_flux_ii(5)+dleta_ip(ii)*volume_flux_jj(5)+dlzeta_ip(ii)*volume_flux_kk(5))
+                     !$acc loop seq
+                     do idime=1, ndime
+                        Re_mom(igaus,idime) = Re_mom(igaus,idime) + 2.0_rp*(dlxi_ip(ii)*volume_flux_ii(idime+1)+dleta_ip(ii)*volume_flux_jj(idime+1)+dlzeta_ip(ii)*volume_flux_kk(idime+1))
+                     end do
+                  end do ! ii= isoI + 1, porder + 1
+               end do ! igaus = 1,ngaus
+               !
+               ! Final assembly
+               !
+               !$acc loop vector
+               do inode = 1,nnode
+                  !$acc atomic update
+                  Rmass(ipoin(inode)) = Rmass(ipoin(inode))+aux_fact*wgp(inode)*Re_mass(inode)
+                  !$acc end atomic
+                  !$acc atomic update
+                  Rener(ipoin(inode)) = Rener(ipoin(inode))+aux_fact*wgp(inode)*Re_ener(inode)
+                  !$acc end atomic
+                  !$acc loop seq
+                  do idime = 1,ndime
+                     !$acc atomic update
+                     Rmom(ipoin(inode),idime) = Rmom(ipoin(inode),idime)+aux_fact*wgp(inode)*Re_mom(inode,idime)
+                     !$acc end atomic
+                  end do
+               end do
+            end do
+            !$acc end parallel loop
+            call nvtxEndRange
+
+         end subroutine full_convec_riemann_ijk
+
+
          !
          ! Kinetic enery preserving two-point flux corresponding to Kennedy-Gruber's split form with metrics dealiasing
          ! See:
@@ -864,6 +1023,212 @@ module elem_convec
                      (f2.LT.eps)                                              )   !test
          END FUNCTION inv_LN_MEAN
 
+
+         pure subroutine flux_sensor_es_flux_conv_numerical(f, rho_ll, u_ll, p_ll, e_ll, k_ll, c_ll, &
+                                                rho_rr, u_rr, p_rr, e_rr, k_rr, c_rr, &
+                                                metrics_ll, metrics_rr, metrics, gamma,sensor,signl)
+            !$acc routine seq
+            implicit none
+            ! Arguments
+            real(rp), intent(out) :: f(5)
+            real(rp), intent(in)  :: rho_ll, u_ll(3), p_ll, e_ll, k_ll, c_ll
+            real(rp), intent(in)  :: rho_rr, u_rr(3), p_rr, e_rr, k_rr, c_rr
+            real(rp), intent(in)  :: metrics_ll(3), metrics_rr(3)
+            real(rp), intent(inout) :: metrics(3)
+            real(rp), intent(in)  :: sensor, gamma, signl
+            real(rp) :: f_cons(5),f_diss(5)
+
+            ! Call flux functions
+            call flux_conv_numerical(f_cons, rho_ll, u_ll, p_ll, e_ll, k_ll, &
+                                    rho_rr, u_rr, p_rr, e_rr, k_rr, &
+                                    metrics_ll, metrics_rr, metrics, gamma)
+
+            call flux_disp_eta(f_diss, rho_ll, u_ll, p_ll, e_ll, k_ll,& 
+                           rho_rr, u_rr, p_rr, e_rr, k_rr,&
+                           gamma,metrics_ll, metrics_rr, metrics,signl)                                           
+
+
+            ! Final flux: conservative one +  stabilizing flux
+            f(1) = f_cons(1) + sensor * f_diss(1)
+            f(2) = f_cons(2) + sensor * f_diss(2)
+            f(3) = f_cons(3) + sensor * f_diss(3)
+            f(4) = f_cons(4) + sensor * f_diss(4)
+            f(5) = f_cons(5) + sensor * f_diss(5)  
+
+         end subroutine flux_sensor_es_flux_conv_numerical
+
+            ! approximate Reimann solvers
+
+         pure subroutine flux_disp_eta(f, rho_ll, u_ll, p_ll, e_ll, k_ll, &
+                                    rho_rr, u_rr, p_rr, e_rr, k_rr, &
+                                    gamma, metrics_ll, metrics_rr, metrics,signl)
+            !$acc routine seq
+            implicit none
+
+            ! === Inputs/Outputs ===
+            real(rp), intent(out)   :: f(5)
+            real(rp), intent(in)    :: rho_ll, p_ll, e_ll, k_ll
+            real(rp), intent(in)    :: rho_rr, p_rr, e_rr, k_rr
+            real(rp), intent(in)    :: u_ll(3), u_rr(3)
+            real(rp), intent(in)    :: gamma
+            real(rp), intent(in)    :: metrics_ll(3), metrics_rr(3), signl
+            real(rp), intent(inout) :: metrics(3)
+
+            ! === Local variables ===
+            real(rp) :: rho_avg
+            real(rp) :: vn_ll, vn_rr, vn_avg, c_ll, c_rr, c_avg, speed_max
+            real(rp) :: n_hat(3), norm, eps
+            real(rp) :: flux(5), diss(5)
+            real(rp) :: dp, dvn, alpha,drho
+            real(rp) :: s_ll, s_rr, eta_ll, eta_rr
+            integer :: i
+            real(rp) :: theta_entropy, delta_eta, eta_eps, beta
+
+            ! === Parameters ===
+            real(rp), parameter :: rho_floor = 1e-8_rp
+            real(rp), parameter :: p_floor   = 1e-8_rp
+            real(rp), parameter :: entropy_fix = 0.05_rp
+
+            eps = epsilon(1.0_rp)            
+            eta_eps = 1.0e-3_rp            
+            beta    = 6.0_rp
+
+            ! === Metric vector and normalization ===
+            metrics = 0.5_rp * (metrics_ll + metrics_rr)
+            norm = sqrt(sum(metrics**2))
+            if (norm < eps) norm = eps
+            n_hat = metrics / norm
+
+            ! === Averaged quantities with floors ===
+            rho_avg = max(0.5_rp * (rho_ll + rho_rr), rho_floor)
+
+            c_ll = sqrt(gamma * max(p_ll, p_floor) / max(rho_ll, rho_floor))
+            c_rr = sqrt(gamma * max(p_rr, p_floor) / max(rho_rr, rho_floor))
+            c_avg = 0.5_rp * (c_ll + c_rr)
+
+            vn_ll  = dot_product(u_ll, n_hat)
+            vn_rr  = dot_product(u_rr, n_hat)
+            vn_avg = 0.5_rp * (vn_ll + vn_rr)
+
+            ! === Dissipation based on velocity and pressure jumps ===
+            dp  = p_rr - p_ll
+            dvn = vn_rr - vn_ll
+            drho = rho_rr-rho_ll
+            speed_max = max(c_avg, abs(vn_avg)) + entropy_fix * max(c_ll, c_rr)
+            alpha = 0.5_rp * speed_max * signl
+
+            ! === Entropy-based dissipation scaling ===
+            ! Entropy s = log(p / rho^gamma)
+            ! Convex entropy function η = -ρ s
+
+            s_ll = log(p_ll / max(rho_ll, eps)**gamma)
+            s_rr = log(p_rr / max(rho_rr, eps)**gamma)
+            eta_ll = -rho_ll * s_ll * vn_ll
+            eta_rr = -rho_rr * s_rr * vn_rr
+
+            delta_eta = max(0.0_rp, abs(eta_rr - eta_ll) - eta_eps) / (abs(eta_rr) + abs(eta_ll) + 1.0e-10_rp)
+            !delta_eta = max(0.0_rp, abs(eta_rr - eta_ll) - eta_eps) / (max(abs(eta_rr) , abs(eta_ll)) + 1.0e-10_rp)
+            theta_entropy = min(1.0_rp, max(0.0_rp,delta_eta**beta))
+
+            alpha = alpha*theta_entropy
+
+            f(1) = -alpha * drho * norm
+            f(2) = -alpha * rho_avg * dvn * n_hat(1) * norm
+            f(3) = -alpha * rho_avg * dvn * n_hat(2) * norm
+            f(4) = -alpha * rho_avg * dvn * n_hat(3) * norm
+            f(5) = -alpha * dp * norm
+
+         end subroutine flux_disp_eta
+
+         pure subroutine flux_disp_entropy_press(f, rho_ll, u_ll, p_ll, e_ll, k_ll, &
+                                    rho_rr, u_rr, p_rr, e_rr, k_rr, &
+                                    gamma, metrics_ll, metrics_rr, metrics,signl)
+            !$acc routine seq
+            implicit none
+
+            ! === Inputs/Outputs ===
+            real(rp), intent(out)   :: f(5)
+            real(rp), intent(in)    :: rho_ll, p_ll, e_ll, k_ll
+            real(rp), intent(in)    :: rho_rr, p_rr, e_rr, k_rr
+            real(rp), intent(in)    :: u_ll(3), u_rr(3)
+            real(rp), intent(in)    :: gamma
+            real(rp), intent(in)    :: metrics_ll(3), metrics_rr(3), signl
+            real(rp), intent(inout) :: metrics(3)
+
+            ! === Local variables ===
+            real(rp) :: rho_avg
+            real(rp) :: vn_ll, vn_rr, vn_avg, c_ll, c_rr, c_avg, speed_max
+            real(rp) :: n_hat(3), norm, eps
+            real(rp) :: flux(5), diss(5)
+            real(rp) :: dp, dvn, alpha
+            real(rp) :: s_ll, s_rr, eta_ll, eta_rr
+            integer :: i
+            real(rp) :: phi_diss, delta_p, delta_threshold, slope
+            real(rp) :: theta_entropy, delta_eta, eta_eps, beta
+
+
+            ! === Parameters ===
+            real(rp), parameter :: rho_floor = 1e-8_rp
+            real(rp), parameter :: p_floor   = 1e-8_rp
+            real(rp), parameter :: entropy_fix = 0.05_rp
+
+            eps = epsilon(1.0_rp)            
+
+            ! === Metric vector and normalization ===
+            metrics = 0.5_rp * (metrics_ll + metrics_rr)
+            norm = sqrt(sum(metrics**2))
+            if (norm < eps) norm = eps
+            n_hat = metrics / norm
+
+            ! === Averaged quantities with floors ===
+            rho_avg = max(0.5_rp * (rho_ll + rho_rr), rho_floor)
+
+            c_ll = sqrt(gamma * max(p_ll, p_floor) / max(rho_ll, rho_floor))
+            c_rr = sqrt(gamma * max(p_rr, p_floor) / max(rho_rr, rho_floor))
+            c_avg = 0.5_rp * (c_ll + c_rr)
+
+            vn_ll  = dot_product(u_ll, n_hat)
+            vn_rr  = dot_product(u_rr, n_hat)
+            vn_avg = 0.5_rp * (vn_ll + vn_rr)
+
+            ! === Dissipation based on velocity and pressure jumps ===
+            dp  = p_rr - p_ll
+            dvn = vn_rr - vn_ll
+            speed_max = max(c_avg, abs(vn_avg)) + entropy_fix * max(c_ll, c_rr)
+            alpha = 0.5_rp * speed_max * signl
+
+            ! === Compute limiter based on local smoothness ===
+
+            delta_p = abs(dp)
+            delta_threshold = 0.15_rp * max(p_ll, p_rr)
+            slope = 50.0_rp   ! sharpness of transition
+
+            ! Smooth transition from 0 (smooth) to 1 (discontinuity)
+            phi_diss = 0.5_rp * (1.0_rp + tanh(slope * (delta_p - delta_threshold) / max(delta_threshold, eps)))
+
+            ! === Entropy-based dissipation scaling ===
+            ! Entropy s = log(p / rho^gamma)
+            ! Convex entropy function η = -ρ s
+
+            s_ll = log(p_ll / max(rho_ll, eps)**gamma)
+            s_rr = log(p_rr / max(rho_rr, eps)**gamma)
+            eta_ll = -rho_ll * s_ll
+            eta_rr = -rho_rr * s_rr
+
+            delta_eta = max(0.0_rp, abs(eta_rr - eta_ll) - eta_eps) / (abs(eta_rr) + abs(eta_ll) + 1.0e-10_rp)
+            theta_entropy = min(1.0_rp, max(0.0_rp,delta_eta**beta))
+
+
+            ! === Final limited dissipation ===
+            alpha = alpha * (1.0_rp - (1.0_rp-phi_diss) * (1.0_rp-theta_entropy))
+
+            f(1) = 0.0_rp
+            f(2) = -alpha * rho_avg * dvn * n_hat(1) * norm
+            f(3) = -alpha * rho_avg * dvn * n_hat(2) * norm
+            f(4) = -alpha * rho_avg * dvn * n_hat(3) * norm
+            f(5) = -alpha * dp * norm
+
+         end subroutine flux_disp_entropy_press
 
          subroutine generic_scalar_convec_ijk(nelem,npoin,connec,Ngp, &
                dNgp,He,gpvol,dlxigp_ip,xgp,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,q,eta,u,Rconvec,initialze,fact)

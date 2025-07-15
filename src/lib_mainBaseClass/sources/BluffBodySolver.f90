@@ -96,6 +96,7 @@ contains
       call json%get("doTimerAnalysis",this%doTimerAnalysis, found,.false.)
 
       ! numerical params
+      call json%get("flag_fsp_jacobian",flag_fsp_jacobian, found,.true.); call this%checkFound(found,found_aux)
       call json%get("flag_les",flag_les, found,1); call this%checkFound(found,found_aux)
       call json%get("flag_implicit",flag_implicit, found,0); call this%checkFound(found,found_aux)
       call json%get("maxIter",maxIter, found,20); call this%checkFound(found,found_aux)
@@ -129,8 +130,7 @@ contains
       call json%get("c_sgs",c_sgs, found,0.025_rp); 
 
       call json%get("flag_lps_stab",flag_lps_stab, found,.true.); call this%checkFound(found,found_aux)
-      call json%get("flag_use_ducros",flag_use_ducros, found,.false.); call this%checkFound(found,found_aux)
-      call json%get("ducros_min_val",ducros_min_val, found,0.1_rp); call this%checkFound(found,found_aux)
+      call json%get("entropy_damping_factor",entropy_damping_factor, found,0.2_rp); call this%checkFound(found,found_aux)
 
       call json%get("flag_trip_element",flag_trip_element, found,.false.); call this%checkFound(found,found_aux)
       call json%get("x_trip_o",x_trip_o, found,0.0_rp); call this%checkFound(found,found_aux)
@@ -234,9 +234,12 @@ contains
 
       !$acc parallel loop
       do iNodeL = 1,numNodesRankPar
-            u_buffer(iNodeL,1) = this%vo*cos(this%aoa*v_pi/180.0_rp)
-            u_buffer(iNodeL,2) = this%vo*sin(this%aoa*v_pi/180.0_rp)
-            u_buffer(iNodeL,3) = 0.0_rp  
+         u_buffer(iNodeL,1) = this%vo*cos(this%aoa*v_pi/180.0_rp)
+         u_buffer(iNodeL,2) = this%vo*sin(this%aoa*v_pi/180.0_rp)
+         u_buffer(iNodeL,3) = 0.0_rp  
+
+         rho_buffer(iNodeL) = nscbc_rho_inf
+         E_buffer(iNodeL) = (nscbc_rho_inf*0.5_rp*nscbc_u_inf**2 + nscbc_p_inf/(nscbc_gamma_inf-1.0_rp))            
       end do
       !$acc end parallel loop
 
