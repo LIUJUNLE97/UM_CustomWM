@@ -80,6 +80,7 @@ contains
       logical :: found, found_aux = .false.
       type(json_file) :: json
       character(len=:) , allocatable :: value
+      integer:: shock_type=1 ! 1: standard shock, 2: strong shock, 3: 123 problem, 4: blast waves
 
       call json%initialize()
       call json%load_file(json_filename)
@@ -131,10 +132,29 @@ contains
       call json%get("maxIter",maxIter, found,200); call this%checkFound(found,found_aux)
       call json%get("tol",tol, found, 0.001d0); call this%checkFound(found,found_aux)
 
-      call json%get("p1",this%p1, found,1.0_rp); call this%checkFound(found,found_aux)
-      call json%get("p2",this%p2, found,0.1_rp); call this%checkFound(found,found_aux)
-      call json%get("rho1",this%rho1, found,1.0_rp); call this%checkFound(found,found_aux)
-      call json%get("rho2",this%rho2, found,0.125_rp); call this%checkFound(found,found_aux)      
+      if (shock_type == 1) then         
+        call json%get("p1",this%p1, found,1.0_rp); call this%checkFound(found,found_aux)
+        call json%get("p2",this%p2, found,0.1_rp); call this%checkFound(found,found_aux)
+        call json%get("rho1",this%rho1, found,1.0_rp); call this%checkFound(found,found_aux)
+        call json%get("rho2",this%rho2, found,0.125_rp); call this%checkFound(found,found_aux)
+      else  if (shock_type == 2) then ! strong shock 
+        call json%get("p1",this%p1, found,1000.0_rp); call this%checkFound(found,found_aux)
+        call json%get("p2",this%p2, found,0.01_rp); call this%checkFound(found,found_aux)
+        call json%get("rho1",this%rho1, found,1.0_rp); call this%checkFound(found,found_aux)
+        call json%get("rho2",this%rho2, found,1.0_rp); call this%checkFound(found,found_aux)
+      else  if (shock_type == 3) then ! 123 problem  shock I NEED HERE VELOCITIES u1 = -2, u2 = 2
+        call json%get("p1",this%p1, found,0.4_rp); call this%checkFound(found,found_aux)
+        call json%get("p2",this%p2, found,0.4_rp); call this%checkFound(found,found_aux)
+        call json%get("rho1",this%rho1, found,1.0_rp); call this%checkFound(found,found_aux)
+        call json%get("rho2",this%rho2, found,1.0_rp); call this%checkFound(found,found_aux)
+      else  if (shock_type == 4) then ! severe shocknitial conditions at 0.8 , not 0.5  I NEED VELOCITIES u1=19.5975, u2 = −6.19633 
+        call json%get("p1",this%p1, found,460.894_rp); call this%checkFound(found,found_aux)
+        call json%get("p2",this%p2, found,46.0950_rp); call this%checkFound(found,found_aux)
+        call json%get("rho1",this%rho1, found,5.99924_rp); call this%checkFound(found,found_aux)
+        call json%get("rho2",this%rho2, found,5.992420_rp); call this%checkFound(found,found_aux)
+
+
+      endif        
 
       call json%get("flag_rk_ls",flag_rk_ls, found,.true.); 
       call json%get("flag_rk_ls_stages",flag_rk_ls_stages, found,5); 
@@ -188,7 +208,7 @@ contains
       class(ShockTube), intent(inout) :: this
       real(4) :: x,y,z
       integer(4) :: iNodeL
-
+      
       if(mpi_rank.eq.0) write(*,*) "--| shock tube - Setting Initial Conditions..."
 
       call nvtxStartRange("shock tube Init")
