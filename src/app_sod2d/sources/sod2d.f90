@@ -134,7 +134,7 @@ program main
 #ifdef __USE_GPU__
    else if(value .eq. "MeshElasticitySolver") then
       allocate(MeshElasticitySolver::solver)      
-#else
+#endif
    else
       write(*,*) " Solver not implemented in SOD2D : ",value
       stop 1
