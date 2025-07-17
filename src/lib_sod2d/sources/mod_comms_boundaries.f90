@@ -400,6 +400,36 @@ contains
         end do
         !$acc end parallel loop
     end subroutine copy_from_min_bnd_rcvBuffer_int
+!-------------------------------------------------------------------------------------
+    subroutine copy_from_max_bnd_rcvBuffer_int(intField)
+        implicit none
+        integer(4), intent(inout) :: intField(:)
+        integer(4) :: i,iNodeL
+
+        !$acc parallel loop
+        do i=1,bnd_numNodesToComm
+            iNodeL = bnd_nodesToComm(i)
+            !$acc atomic update
+            intField(iNodeL) = max(intField(iNodeL),aux_bnd_intField_r(i))
+            !$acc end atomic
+        end do
+        !$acc end parallel loop
+    end subroutine copy_from_max_bnd_rcvBuffer_int
+!-------------------------------------------------------------------------
+    subroutine copy_from_min_bnd_rcvBuffer_real(realField)
+        implicit none
+        real(rp), intent(inout) :: realField(:)
+        integer(4) :: i,iNodeL
+
+        !$acc parallel loop
+        do i=1,bnd_numNodesToComm
+            iNodeL = bnd_nodesToComm(i)
+            !$acc atomic update
+            realField(iNodeL) = min(realField(iNodeL),aux_bnd_realField_r(i))
+            !$acc end atomic
+        end do
+        !$acc end parallel loop
+    end subroutine copy_from_min_bnd_rcvBuffer_real
 !-------------------------------------------------------------------------
     subroutine copy_from_max_bnd_rcvBuffer_real(realField)
         implicit none
@@ -474,6 +504,32 @@ contains
 
    end subroutine mpi_halo_bnd_atomic_int
 
+   subroutine mpi_halo_bnd_atomic_min_int(intField)
+      implicit none
+      integer(4), intent(inout) :: intField(:)
+
+#if _ISENDIRCV_
+      call mpi_halo_bnd_atomic_min_int_iSendiRcv(intField)
+#endif
+#if _NOCUDAAWARE_
+      call mpi_halo_bnd_atomic_min_int_iSendiRcv_noCudaAware(intField)
+#endif
+
+   end subroutine mpi_halo_bnd_atomic_min_int
+
+   subroutine mpi_halo_bnd_atomic_max_int(intField)
+      implicit none
+      integer(4), intent(inout) :: intField(:)
+
+#if _ISENDIRCV_
+      call mpi_halo_bnd_atomic_max_int_iSendiRcv(intField)
+#endif
+#if _NOCUDAAWARE_
+      call mpi_halo_bnd_atomic_max_int_iSendiRcv_noCudaAware(intField)
+#endif
+
+   end subroutine mpi_halo_bnd_atomic_max_int
+
    subroutine mpi_halo_bnd_atomic_real(realField)
       implicit none
       real(rp), intent(inout) :: realField(:)
@@ -486,6 +542,32 @@ contains
 #endif
 
    end subroutine mpi_halo_bnd_atomic_real
+
+   subroutine mpi_halo_bnd_atomic_min_real(realField)
+      implicit none
+      real(rp), intent(inout) :: realField(:)
+
+#if _ISENDIRCV_
+      call mpi_halo_bnd_atomic_min_real_iSendiRcv(realField)
+#endif
+#if _NOCUDAAWARE_
+      call mpi_halo_bnd_atomic_min_real_iSendiRcv_noCudaAware(realField)
+#endif
+
+   end subroutine mpi_halo_bnd_atomic_min_real
+
+   subroutine mpi_halo_bnd_atomic_max_real(realField)
+      implicit none
+      real(rp), intent(inout) :: realField(:)
+
+#if _ISENDIRCV_
+      call mpi_halo_bnd_atomic_max_real_iSendiRcv(realField)
+#endif
+#if _NOCUDAAWARE_
+      call mpi_halo_bnd_atomic_max_real_iSendiRcv_noCudaAware(realField)
+#endif
+
+   end subroutine mpi_halo_bnd_atomic_max_real
 
 !-----------------------------------------------------------------------------------------------------------------------
 !--------------------------------------------------------------
@@ -633,6 +715,21 @@ contains
 
    end subroutine mpi_halo_bnd_atomic_min_int_iSendiRcv
 
+   !INTEGER-MAX :: iSend/iRcv ---------------------------------------------------------
+   subroutine mpi_halo_bnd_atomic_max_int_iSendiRcv(intField)
+      implicit none
+      integer(4), intent(inout) :: intField(:)
+      integer(4),parameter :: numArrays=1
+      !-----------------------------------------
+
+      call fill_bnd_sendBuffer_int(intField)
+
+      call mpi_base_bnd_comms_int_iSendiRcv(numArrays)
+
+      call copy_from_max_bnd_rcvBuffer_int(intField)
+
+   end subroutine mpi_halo_bnd_atomic_max_int_iSendiRcv
+
 !---------------------------- REAL -------------------------------------------
 
    ! REAL :: iSend/iRecv ---------------------------------------------------
@@ -664,6 +761,21 @@ contains
       call copy_from_bnd_rcvBuffer_arrays_real(numArrays,arrays2comm)
 
    end subroutine mpi_halo_bnd_atomic_real_arrays_iSendiRcv
+
+   ! REAL-MIN :: iSend/iRecv ---------------------------------------------------
+   subroutine mpi_halo_bnd_atomic_min_real_iSendiRcv(realField)
+      implicit none
+      real(rp), intent(inout) :: realField(:)
+      integer(4),parameter :: numArrays=1
+      !-----------------------------------------
+
+      call fill_bnd_sendBuffer_real(realField)
+
+      call mpi_base_bnd_comms_real_iSendiRcv(numArrays)
+
+      call copy_from_min_bnd_rcvBuffer_real(realField)
+
+   end subroutine mpi_halo_bnd_atomic_min_real_iSendiRcv
 
    ! REAL-MAX :: iSend/iRecv ---------------------------------------------------
    subroutine mpi_halo_bnd_atomic_max_real_iSendiRcv(realField)
@@ -744,6 +856,21 @@ contains
 
    end subroutine mpi_halo_bnd_atomic_min_int_iSendiRcv_noCudaAware
 
+   !INTEGER-MAX :: iSend/iRcv ---------------------------------------------------------
+   subroutine mpi_halo_bnd_atomic_max_int_iSendiRcv_noCudaAware(intField)
+      implicit none
+      integer(4), intent(inout) :: intField(:)
+      integer(4),parameter :: numArrays=1
+      !-----------------------------------------
+
+      call fill_bnd_sendBuffer_int(intField)
+
+      call mpi_base_bnd_comms_int_iSendiRcv_noCudaAware(numArrays)
+
+      call copy_from_max_bnd_rcvBuffer_int(intField)
+
+   end subroutine mpi_halo_bnd_atomic_max_int_iSendiRcv_noCudaAware
+
 !---------------------------- REAL -------------------------------------------
 
    ! REAL :: iSend/iRecv ---------------------------------------------------
@@ -760,6 +887,21 @@ contains
       call copy_from_bnd_rcvBuffer_real(realField)
 
    end subroutine mpi_halo_bnd_atomic_real_iSendiRcv_noCudaAware
+
+   ! REAL-MIN :: iSend/iRecv ---------------------------------------------------
+   subroutine mpi_halo_bnd_atomic_min_real_iSendiRcv_noCudaAware(realField)
+      implicit none
+      real(rp), intent(inout) :: realField(:)
+      integer(4),parameter :: numArrays=1
+      !-----------------------------------------
+
+      call fill_bnd_sendBuffer_real(realField)
+
+      call mpi_base_bnd_comms_real_iSendiRcv_noCudaAware(numArrays)
+
+      call copy_from_min_bnd_rcvBuffer_real(realField)
+
+   end subroutine mpi_halo_bnd_atomic_min_real_iSendiRcv_noCudaAware
 
    ! REAL-MAX :: iSend/iRecv ---------------------------------------------------
    subroutine mpi_halo_bnd_atomic_max_real_iSendiRcv_noCudaAware(realField)

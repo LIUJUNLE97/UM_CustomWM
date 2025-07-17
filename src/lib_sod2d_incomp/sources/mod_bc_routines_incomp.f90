@@ -365,7 +365,7 @@ module mod_bc_routines_incomp
             end if
          end do
          if(mpi_size.ge.2) then
-            call mpi_halo_bnd_atomic_max_real_iSendiRcv(p_buffer)
+            call mpi_halo_bnd_atomic_max_real(p_buffer)
          end if
 
       end subroutine evalPAtOutlet
