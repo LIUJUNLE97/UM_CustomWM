@@ -1010,7 +1010,7 @@ end subroutine CFDSolverBase_findFixPressure
       !$acc end parallel loop
 
       if((isMeshBoundaries).and.(mpi_size.ge.2)) then
-         call mpi_halo_bnd_atomic_min_int_iSendiRcv(aux1)
+         call mpi_halo_bnd_atomic_min_int(aux1)
       end if
 
       !$acc parallel loop

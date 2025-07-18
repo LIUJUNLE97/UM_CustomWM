@@ -569,6 +569,21 @@ contains
       !$acc end parallel loop
    end subroutine copy_from_min_rcvBuffer_int
 !------------------------------------------------------------------------
+   subroutine copy_from_max_rcvBuffer_int(intField)
+      implicit none
+      integer(4), intent(inout) :: intField(:)
+      integer(4) :: i,iNodeL
+
+      !$acc parallel loop
+      do i=1,numNodesToComm
+         iNodeL = nodesToComm(i)
+         !$acc atomic update
+         intField(iNodeL) = max(intField(iNodeL), aux_intField_r(i))
+         !$acc end atomic
+      end do
+      !$acc end parallel loop
+   end subroutine copy_from_max_rcvBuffer_int
+!------------------------------------------------------------------------
    subroutine copy_from_rcvBuffer_real(realField)
       implicit none
       real(rp), intent(inout) :: realField(:)
@@ -658,6 +673,21 @@ contains
       end do
       !$acc end parallel loop
    end subroutine copy_from_min_rcvBuffer_real
+!------------------------------------------------------------------------
+   subroutine copy_from_max_rcvBuffer_real(realField)
+      implicit none
+      real(rp), intent(inout) :: realField(:)
+      integer(4) :: i,iNodeL
+
+      !$acc parallel loop
+      do i=1,numNodesToComm
+         iNodeL = nodesToComm(i)
+         !$acc atomic update
+         realField(iNodeL) = max(realField(iNodeL) , aux_realField_r(i))
+         !$acc end atomic
+      end do
+      !$acc end parallel loop
+   end subroutine copy_from_max_rcvBuffer_real
 !------------------------------------------------------------------------
    subroutine copy_from_conditional_ave_rcvBuffer_real(cond,realField)
       implicit none
@@ -773,9 +803,14 @@ contains
 !-----------------------------------------------------------------------------------------------------------------------
 !-----------------------------------------------------------------------------------------------------------------------
 !-------------------------------------------------------------------------------------
+
+!-------------------------------------------------------------------------------------
+! ###  ATOMIC UPDATE INT ---------------------------------------
+
    subroutine mpi_halo_atomic_update_int(intField)
       implicit none
       integer(4), intent(inout) :: intField(:)
+
 #if _SENDRCV_
       call mpi_halo_atomic_update_int_sendRcv(intField)
 #endif
@@ -795,7 +830,66 @@ contains
       call mpi_halo_atomic_update_int_iSendiRcv_noCudaAware(intField)
 #endif
     end subroutine mpi_halo_atomic_update_int
+
 !-------------------------------------------------------------------------------------
+! ###  ATOMIC UPDATE INT MIN ---------------------------------------
+   ! Note: in this method interface for the moment we force iSendiRcv comm.scheme
+
+   subroutine mpi_halo_atomic_min_update_int(intField)
+      implicit none
+      integer(4), intent(inout) :: intField(:)
+
+#if _SENDRCV_
+      call mpi_halo_atomic_min_update_int_sendRcv(intField)
+#endif
+#if _ISENDIRCV_
+      call mpi_halo_atomic_min_update_int_iSendiRcv(intField)
+#endif
+#if _NCCL_
+      call mpi_halo_atomic_min_update_int_ncclSendRcv(intField)
+#endif
+#if _PUTFENCE_
+      call mpi_halo_atomic_min_update_int_put_fence(intField)
+#endif
+#if _GETFENCE_
+      call mpi_halo_atomic_min_update_int_get_fence(intField)
+#endif
+#if _NOCUDAAWARE_
+      call mpi_halo_atomic_min_update_int_iSendiRcv_noCudaAware(intField)
+#endif
+    end subroutine mpi_halo_atomic_min_update_int
+
+!-------------------------------------------------------------------------------------
+! ###  ATOMIC UPDATE INT MAX ---------------------------------------
+   ! Note: in this method interface for the moment we force iSendiRcv comm.scheme
+
+   subroutine mpi_halo_atomic_max_update_int(intField)
+      implicit none
+      integer(4), intent(inout) :: intField(:)
+
+#if _SENDRCV_
+      call mpi_halo_atomic_max_update_int_sendRcv(intField)
+#endif
+#if _ISENDIRCV_
+      call mpi_halo_atomic_max_update_int_iSendiRcv(intField)
+#endif
+#if _NCCL_
+      call mpi_halo_atomic_max_update_int_ncclSendRcv(intField)
+#endif
+#if _PUTFENCE_
+      call mpi_halo_atomic_max_update_int_put_fence(intField)
+#endif
+#if _GETFENCE_
+      call mpi_halo_atomic_max_update_int_get_fence(intField)
+#endif
+#if _NOCUDAAWARE_
+      call mpi_halo_atomic_max_update_int_iSendiRcv_noCudaAware(intField)
+#endif
+    end subroutine mpi_halo_atomic_max_update_int
+
+!-------------------------------------------------------------------------------------
+! ###  ATOMIC UPDATE REAL ---------------------------------------
+
    subroutine mpi_halo_atomic_update_real(realField)
       implicit none
       real(rp), intent(inout) :: realField(:)
@@ -819,7 +913,10 @@ contains
       call mpi_halo_atomic_update_real_iSendiRcv_noCudaAware(realField)
 #endif
    end subroutine mpi_halo_atomic_update_real
+
 !-------------------------------------------------------------------------------------
+! ###  ATOMIC UPDATE REAL MASS-ENER-MOM ---------------------------------------
+
    subroutine mpi_halo_atomic_update_real_massEnerMom(mass,ener,momentum)
       implicit none
       real(rp),intent(inout) :: mass(:),ener(:),momentum(:,:)
@@ -843,7 +940,10 @@ contains
       call mpi_halo_atomic_update_real_massEnerMom_iSendiRcv_noCudaAware(mass,ener,momentum)
 #endif
     end subroutine mpi_halo_atomic_update_real_massEnerMom
+
 !-------------------------------------------------------------------------------------
+! ###  ATOMIC UPDATE REAL ARRAYS ---------------------------------------
+
    subroutine mpi_halo_atomic_update_real_arrays(numArrays,arrays2comm)
       implicit none
       integer(4),intent(in) :: numArrays
@@ -868,6 +968,61 @@ contains
       call mpi_halo_atomic_update_real_arrays_iSendiRcv_noCudaAware(numArrays,arrays2comm)
 #endif
    end subroutine mpi_halo_atomic_update_real_arrays
+
+!-------------------------------------------------------------------------------------
+! ###  ATOMIC UPDATE REAL MIN ---------------------------------------
+
+   subroutine mpi_halo_atomic_min_update_real(realField)
+      implicit none
+      real(rp), intent(inout) :: realField(:)
+
+#if _SENDRCV_
+      call mpi_halo_atomic_min_update_real_sendRcv(realField)
+#endif
+#if _ISENDIRCV_
+      call mpi_halo_atomic_min_update_real_iSendiRcv(realField)
+#endif
+#if _NCCL_
+      call mpi_halo_atomic_min_update_real_ncclSendRcv(realField)
+#endif
+#if _PUTFENCE_
+      call mpi_halo_atomic_min_update_real_put_fence(realField)
+#endif
+#if _GETFENCE_
+      call mpi_halo_atomic_min_update_real_get_fence(intField)
+#endif
+#if _NOCUDAAWARE_
+      call mpi_halo_atomic_min_update_real_iSendiRcv_noCudaAware(realField)
+#endif
+   end subroutine mpi_halo_atomic_min_update_real
+
+!-------------------------------------------------------------------------------------
+! ###  ATOMIC UPDATE REAL MAX ---------------------------------------
+
+   subroutine mpi_halo_atomic_max_update_real(realField)
+      implicit none
+      real(rp), intent(inout) :: realField(:)
+
+#if _SENDRCV_
+      call mpi_halo_atomic_max_update_real_sendRcv(realField)
+#endif
+#if _ISENDIRCV_
+      call mpi_halo_atomic_max_update_real_iSendiRcv(realField)
+#endif
+#if _NCCL_
+      call mpi_halo_atomic_max_update_real_ncclSendRcv(realField)
+#endif
+#if _PUTFENCE_
+      call mpi_halo_atomic_max_update_real_put_fence(realField)
+#endif
+#if _GETFENCE_
+      call mpi_halo_atomic_max_update_real_get_fence(intField)
+#endif
+#if _NOCUDAAWARE_
+      call mpi_halo_atomic_max_update_real_iSendiRcv_noCudaAware(realField)
+#endif
+   end subroutine mpi_halo_atomic_max_update_real
+
 !-----------------------------------------------------------------------------------------------------------------------
 
 !--------------------------------------------------------------
@@ -1457,6 +1612,10 @@ contains
 
    end subroutine mpi_base_comms_real_get_lock
 
+! ###################################################################################################################
+! ###################################################################################################################
+! ###################################################################################################################
+
 !---------------------------- INTEGER -------------------------------------------
 
    ! INTEGER :: Send/Recv ---------------------------------------------------
@@ -1473,21 +1632,6 @@ contains
 
    end subroutine mpi_halo_atomic_update_int_sendRcv
 
-   !INTEGER-MIN :: Send/Recv ---------------------------------------------------
-   subroutine mpi_halo_atomic_min_update_int_sendRcv(intField)
-      implicit none
-      integer(4), intent(inout) :: intField(:)
-      integer(4),parameter :: numArrays=1
-      !---------------------------------------
-
-      call fill_sendBuffer_int(intField)
-
-      call mpi_base_comms_int_sendRcv(numArrays)
-
-      call copy_from_min_rcvBuffer_int(intField)
-
-   end subroutine mpi_halo_atomic_min_update_int_sendRcv
-
    !INTEGER :: iSend/iRecv ---------------------------------------------------------
    subroutine mpi_halo_atomic_update_int_iSendiRcv(intField)
       implicit none
@@ -1502,21 +1646,6 @@ contains
       call copy_from_rcvBuffer_int(intField)
 
    end subroutine mpi_halo_atomic_update_int_iSendiRcv
-
-   !INTEGER-MIN :: iSend/iRecv ---------------------------------------------------------
-   subroutine mpi_halo_atomic_min_update_int_iSendiRcv(intField)
-      implicit none
-      integer(4),intent(inout) :: intField(:)
-      integer(4),parameter :: numArrays=1
-      !-----------------------------------------
-
-      call fill_sendBuffer_int(intField)
-
-      call mpi_base_comms_int_iSendiRcv(numArrays)
-
-      call copy_from_min_rcvBuffer_int(intField)
-
-   end subroutine mpi_halo_atomic_min_update_int_iSendiRcv
 
    !INTEGER :: NCCL Send/Recv ---------------------------------------------------------
    subroutine mpi_halo_atomic_update_int_ncclSendRcv(intField)
@@ -1623,6 +1752,283 @@ contains
 
    end subroutine mpi_halo_atomic_update_int_get_lock
 
+!####################################################################################
+!---------------------------- INTEGER MIN -------------------------------------------
+
+   !INTEGER-MIN :: Send/Recv ---------------------------------------------------
+   subroutine mpi_halo_atomic_min_update_int_sendRcv(intField)
+      implicit none
+      integer(4), intent(inout) :: intField(:)
+      integer(4),parameter :: numArrays=1
+      !---------------------------------------
+
+      call fill_sendBuffer_int(intField)
+
+      call mpi_base_comms_int_sendRcv(numArrays)
+
+      call copy_from_min_rcvBuffer_int(intField)
+
+   end subroutine mpi_halo_atomic_min_update_int_sendRcv
+
+   !INTEGER-MIN :: iSend/iRecv ---------------------------------------------------------
+   subroutine mpi_halo_atomic_min_update_int_iSendiRcv(intField)
+      implicit none
+      integer(4),intent(inout) :: intField(:)
+      integer(4),parameter :: numArrays=1
+      !-----------------------------------------
+
+      call fill_sendBuffer_int(intField)
+
+      call mpi_base_comms_int_iSendiRcv(numArrays)
+
+      call copy_from_min_rcvBuffer_int(intField)
+
+   end subroutine mpi_halo_atomic_min_update_int_iSendiRcv
+
+   !INTEGER-MIN :: NCCL Send/Recv ---------------------------------------------------------
+   subroutine mpi_halo_atomic_min_update_int_ncclSendRcv(intField)
+      implicit none
+      integer(4),intent(inout) :: intField(:)
+      integer(4),parameter :: numArrays=1
+      !-----------------------------------------
+
+      call fill_sendBuffer_int(intField)
+
+      call mpi_base_comms_int_ncclSendRcv(numArrays)
+
+      call copy_from_min_rcvBuffer_int(intField)
+
+   end subroutine mpi_halo_atomic_min_update_int_ncclSendRcv
+
+   !INTEGER-MIN :: Put-Fence ---------------------------------------------------------
+   subroutine mpi_halo_atomic_min_update_int_put_fence(intField)
+      implicit none
+      integer(4), intent(inout) :: intField(:)
+      integer(4),parameter :: numArrays=1
+      !-----------------------------------------
+
+      call fill_sendBuffer_int(intField)
+
+      call mpi_base_comms_int_put_fence(numArrays)
+
+      call copy_from_min_rcvBuffer_int(intField)
+
+   end subroutine mpi_halo_atomic_min_update_int_put_fence
+
+   !INTEGER-MIN :: Put-PSCW ---------------------------------------------------------
+   subroutine mpi_halo_atomic_min_update_int_put_pscw(intField)
+      implicit none
+      integer(4),intent(inout) :: intField(:)
+      integer(4),parameter :: numArrays=1
+      !-----------------------------------------
+
+      call fill_sendBuffer_int(intField)
+
+      call mpi_base_comms_int_put_pscw(numArrays)
+
+      call copy_from_min_rcvBuffer_int(intField)
+
+   end subroutine mpi_halo_atomic_min_update_int_put_pscw
+
+   !INTEGER-MIN :: Put-Lock ---------------------------------------------------------
+   subroutine mpi_halo_atomic_min_update_int_put_lock(intField)
+      implicit none
+      integer(4),intent(inout) :: intField(:)
+      integer(4),parameter :: numArrays=1
+      !-----------------------------------------
+
+      call fill_sendBuffer_int(intField)
+
+      call mpi_base_comms_int_put_lock(numArrays)
+
+      call copy_from_min_rcvBuffer_int(intField)
+
+   end subroutine mpi_halo_atomic_min_update_int_put_lock
+
+   !INTEGER-MIN :: Get-Fence ---------------------------------------------------------
+   subroutine mpi_halo_atomic_min_update_int_get_fence(intField)
+      implicit none
+      integer(4),intent(inout) :: intField(:)
+      integer(4),parameter :: numArrays=1
+      !-----------------------------------------
+
+      call fill_sendBuffer_int(intField)
+
+      call mpi_base_comms_int_get_fence(numArrays)
+
+      call copy_from_min_rcvBuffer_int(intField)
+
+   end subroutine mpi_halo_atomic_min_update_int_get_fence
+
+   !INTEGER-MIN :: Get-PSCW ---------------------------------------------------------
+   subroutine mpi_halo_atomic_min_update_int_get_pscw(intField)
+      implicit none
+      integer(4),intent(inout) :: intField(:)
+      integer(4),parameter :: numArrays=1
+      !-----------------------------------------
+
+      call fill_sendBuffer_int(intField)
+
+      call mpi_base_comms_int_get_pscw(numArrays)
+
+      call copy_from_min_rcvBuffer_int(intField)
+
+   end subroutine mpi_halo_atomic_min_update_int_get_pscw
+
+   !INTEGER-MIN :: Get-Lock ---------------------------------------------------------
+   subroutine mpi_halo_atomic_min_update_int_get_lock(intField)
+      implicit none
+      integer(4),intent(inout) :: intField(:)
+      integer(4),parameter :: numArrays=1
+      !-----------------------------------------
+
+      call fill_sendBuffer_int(intField)
+
+      call mpi_base_comms_int_get_lock(numArrays)
+
+      call copy_from_min_rcvBuffer_int(intField)
+
+   end subroutine mpi_halo_atomic_min_update_int_get_lock
+
+!####################################################################################
+!---------------------------- INTEGER MAX -------------------------------------------
+
+   !INTEGER-MAX :: Send/Recv ---------------------------------------------------
+   subroutine mpi_halo_atomic_max_update_int_sendRcv(intField)
+      implicit none
+      integer(4), intent(inout) :: intField(:)
+      integer(4),parameter :: numArrays=1
+      !---------------------------------------
+
+      call fill_sendBuffer_int(intField)
+
+      call mpi_base_comms_int_sendRcv(numArrays)
+
+      call copy_from_max_rcvBuffer_int(intField)
+
+   end subroutine mpi_halo_atomic_max_update_int_sendRcv
+
+   !INTEGER-MAX :: iSend/iRecv ---------------------------------------------------------
+   subroutine mpi_halo_atomic_max_update_int_iSendiRcv(intField)
+      implicit none
+      integer(4),intent(inout) :: intField(:)
+      integer(4),parameter :: numArrays=1
+      !-----------------------------------------
+
+      call fill_sendBuffer_int(intField)
+
+      call mpi_base_comms_int_iSendiRcv(numArrays)
+
+      call copy_from_max_rcvBuffer_int(intField)
+
+   end subroutine mpi_halo_atomic_max_update_int_iSendiRcv
+
+   !INTEGER-max :: NCCL Send/Recv ---------------------------------------------------------
+   subroutine mpi_halo_atomic_max_update_int_ncclSendRcv(intField)
+      implicit none
+      integer(4),intent(inout) :: intField(:)
+      integer(4),parameter :: numArrays=1
+      !-----------------------------------------
+
+      call fill_sendBuffer_int(intField)
+
+      call mpi_base_comms_int_ncclSendRcv(numArrays)
+
+      call copy_from_max_rcvBuffer_int(intField)
+
+   end subroutine mpi_halo_atomic_max_update_int_ncclSendRcv
+
+   !INTEGER-max :: Put-Fence ---------------------------------------------------------
+   subroutine mpi_halo_atomic_max_update_int_put_fence(intField)
+      implicit none
+      integer(4), intent(inout) :: intField(:)
+      integer(4),parameter :: numArrays=1
+      !-----------------------------------------
+
+      call fill_sendBuffer_int(intField)
+
+      call mpi_base_comms_int_put_fence(numArrays)
+
+      call copy_from_max_rcvBuffer_int(intField)
+
+   end subroutine mpi_halo_atomic_max_update_int_put_fence
+
+   !INTEGER-max :: Put-PSCW ---------------------------------------------------------
+   subroutine mpi_halo_atomic_max_update_int_put_pscw(intField)
+      implicit none
+      integer(4),intent(inout) :: intField(:)
+      integer(4),parameter :: numArrays=1
+      !-----------------------------------------
+
+      call fill_sendBuffer_int(intField)
+
+      call mpi_base_comms_int_put_pscw(numArrays)
+
+      call copy_from_max_rcvBuffer_int(intField)
+
+   end subroutine mpi_halo_atomic_max_update_int_put_pscw
+
+   !INTEGER-max :: Put-Lock ---------------------------------------------------------
+   subroutine mpi_halo_atomic_max_update_int_put_lock(intField)
+      implicit none
+      integer(4),intent(inout) :: intField(:)
+      integer(4),parameter :: numArrays=1
+      !-----------------------------------------
+
+      call fill_sendBuffer_int(intField)
+
+      call mpi_base_comms_int_put_lock(numArrays)
+
+      call copy_from_max_rcvBuffer_int(intField)
+
+   end subroutine mpi_halo_atomic_max_update_int_put_lock
+
+   !INTEGER-max :: Get-Fence ---------------------------------------------------------
+   subroutine mpi_halo_atomic_max_update_int_get_fence(intField)
+      implicit none
+      integer(4),intent(inout) :: intField(:)
+      integer(4),parameter :: numArrays=1
+      !-----------------------------------------
+
+      call fill_sendBuffer_int(intField)
+
+      call mpi_base_comms_int_get_fence(numArrays)
+
+      call copy_from_max_rcvBuffer_int(intField)
+
+   end subroutine mpi_halo_atomic_max_update_int_get_fence
+
+   !INTEGER-max :: Get-PSCW ---------------------------------------------------------
+   subroutine mpi_halo_atomic_max_update_int_get_pscw(intField)
+      implicit none
+      integer(4),intent(inout) :: intField(:)
+      integer(4),parameter :: numArrays=1
+      !-----------------------------------------
+
+      call fill_sendBuffer_int(intField)
+
+      call mpi_base_comms_int_get_pscw(numArrays)
+
+      call copy_from_max_rcvBuffer_int(intField)
+
+   end subroutine mpi_halo_atomic_max_update_int_get_pscw
+
+   !INTEGER-max :: Get-Lock ---------------------------------------------------------
+   subroutine mpi_halo_atomic_max_update_int_get_lock(intField)
+      implicit none
+      integer(4),intent(inout) :: intField(:)
+      integer(4),parameter :: numArrays=1
+      !-----------------------------------------
+
+      call fill_sendBuffer_int(intField)
+
+      call mpi_base_comms_int_get_lock(numArrays)
+
+      call copy_from_max_rcvBuffer_int(intField)
+
+   end subroutine mpi_halo_atomic_max_update_int_get_lock
+
+!####################################################################################
 !---------------------------- REAL -------------------------------------------
 
    ! REAL :: Send/Recv ---------------------------------------------------
@@ -1670,21 +2076,6 @@ contains
 
    end subroutine mpi_halo_atomic_update_real_arrays_sendRcv
 
-   ! REAL MIN :: Send/Recv ---------------------------------------------------
-   subroutine mpi_halo_atomic_min_update_real_sendRcv(realField)
-      implicit none
-      real(rp), intent(inout) :: realField(:)
-      integer(4),parameter :: numArrays=1
-      !---------------------------------------
-
-      call fill_sendBuffer_real(realField)
-
-      call mpi_base_comms_real_sendRcv(numArrays)
-
-      call copy_from_min_rcvBuffer_real(realField)
-
-   end subroutine mpi_halo_atomic_min_update_real_sendRcv
-
    ! REAL :: iSend/iRecv ---------------------------------------------------
    subroutine mpi_halo_atomic_update_real_iSendiRcv(realField)
       implicit none
@@ -1729,21 +2120,6 @@ contains
       call copy_from_rcvBuffer_arrays_real(numArrays,arrays2comm)
 
    end subroutine mpi_halo_atomic_update_real_arrays_iSendiRcv
-
-   ! REAL MIN :: iSend/iRecv ---------------------------------------------------
-   subroutine mpi_halo_atomic_min_update_real_iSendiRcv(realField)
-      implicit none
-      real(rp), intent(inout) :: realField(:)
-      integer(4),parameter :: numArrays=1
-      !---------------------------------------
-
-      call fill_sendBuffer_real(realField)
-
-      call mpi_base_comms_real_iSendiRcv(numArrays)
-
-      call copy_from_min_rcvBuffer_real(realField)
-
-   end subroutine mpi_halo_atomic_min_update_real_iSendiRcv
 
    ! REAL CONDITIONAL :: iSend/iRecv ---------------------------------------------------
    subroutine mpi_halo_conditional_ave_update_real_iSendiRcv(cond,realField)
@@ -1821,21 +2197,6 @@ contains
 
    end subroutine mpi_halo_atomic_update_real_arrays_ncclSendRcv
 
-   ! REAL MIN :: NCCL Send/Recv ---------------------------------------------------
-   subroutine mpi_halo_atomic_min_update_real_ncclSendRcv(realField)
-      implicit none
-      real(rp), intent(inout) :: realField(:)
-      integer(4),parameter :: numArrays=1
-      !---------------------------------------
-
-      call fill_sendBuffer_real(realField)
-
-      call mpi_base_comms_real_iSendiRcv(numArrays)
-
-      call copy_from_min_rcvBuffer_real(realField)
-
-   end subroutine mpi_halo_atomic_min_update_real_ncclSendRcv
-
 !------------- PUT FENCE -------------------------------------------
 
    ! REAL :: Put-fence ---------------------------------------------------
@@ -1882,21 +2243,6 @@ contains
       call copy_from_rcvBuffer_arrays_real(numArrays,arrays2comm)
 
    end subroutine mpi_halo_atomic_update_real_arrays_put_fence
-
-   ! REAL MIN :: Put-fence ---------------------------------------------------
-   subroutine mpi_halo_atomic_min_update_real_put_fence(realField)
-      implicit none
-      real(rp), intent(inout) :: realField(:)
-      integer(4),parameter :: numArrays=1
-      !---------------------------------------
-
-      call fill_sendBuffer_real(realField)
-
-      call mpi_base_comms_real_put_fence(numArrays)
-
-      call copy_from_min_rcvBuffer_real(realField)
-
-   end subroutine mpi_halo_atomic_min_update_real_put_fence
 
 !------------ PUT PSCW -------------------------------------------
 
@@ -1945,21 +2291,6 @@ contains
 
    end subroutine mpi_halo_atomic_update_real_arrays_put_pscw
 
-   ! REAL MIN :: Put-pscw ---------------------------------------------------
-   subroutine mpi_halo_atomic_min_update_real_put_pscw(realField)
-      implicit none
-      real(rp), intent(inout) :: realField(:)
-      integer(4),parameter :: numArrays=1
-      !---------------------------------------
-
-      call fill_sendBuffer_real(realField)
-
-      call mpi_base_comms_real_put_pscw(numArrays)
-
-      call copy_from_min_rcvBuffer_real(realField)
-
-   end subroutine mpi_halo_atomic_min_update_real_put_pscw
-
 !------------ PUT LOCK -------------------------------------------
 
    !REAL :: Put-lock -------------------------------------------------------
@@ -2006,21 +2337,6 @@ contains
       call copy_from_rcvBuffer_arrays_real(numArrays,arrays2comm)
 
    end subroutine mpi_halo_atomic_update_real_arrays_put_lock
-
-   ! REAL MIN :: Put-lock ---------------------------------------------------
-   subroutine mpi_halo_atomic_min_update_real_put_lock(realField)
-      implicit none
-      real(rp), intent(inout) :: realField(:)
-      integer(4),parameter :: numArrays=1
-      !---------------------------------------
-
-      call fill_sendBuffer_real(realField)
-
-      call mpi_base_comms_real_put_lock(numArrays)
-
-      call copy_from_min_rcvBuffer_real(realField)
-
-   end subroutine mpi_halo_atomic_min_update_real_put_lock
 
 !------------ GET FENCE -------------------------------------------
 
@@ -2069,21 +2385,6 @@ contains
 
    end subroutine mpi_halo_atomic_update_real_arrays_get_fence
 
-   ! REAL MIN :: get-fence ---------------------------------------------------
-   subroutine mpi_halo_atomic_min_update_real_get_fence(realField)
-      implicit none
-      real(rp), intent(inout) :: realField(:)
-      integer(4),parameter :: numArrays=1
-      !---------------------------------------
-
-      call fill_sendBuffer_real(realField)
-
-      call mpi_base_comms_real_get_fence(numArrays)
-
-      call copy_from_min_rcvBuffer_real(realField)
-
-   end subroutine mpi_halo_atomic_min_update_real_get_fence
-
 !------------ GET PSCW -------------------------------------------
 
    !REAL-------------------------------------------------------
@@ -2118,6 +2419,225 @@ contains
 
    end subroutine mpi_halo_atomic_update_real_get_lock
 
+!####################################################################################
+!---------------------------- REAL-MIN -------------------------------------------
+
+   ! REAL MIN :: Send/Recv ---------------------------------------------------
+   subroutine mpi_halo_atomic_min_update_real_sendRcv(realField)
+      implicit none
+      real(rp), intent(inout) :: realField(:)
+      integer(4),parameter :: numArrays=1
+      !---------------------------------------
+
+      call fill_sendBuffer_real(realField)
+
+      call mpi_base_comms_real_sendRcv(numArrays)
+
+      call copy_from_min_rcvBuffer_real(realField)
+
+   end subroutine mpi_halo_atomic_min_update_real_sendRcv
+
+   ! REAL MIN :: iSend/iRecv ---------------------------------------------------
+   subroutine mpi_halo_atomic_min_update_real_iSendiRcv(realField)
+      implicit none
+      real(rp), intent(inout) :: realField(:)
+      integer(4),parameter :: numArrays=1
+      !---------------------------------------
+
+      call fill_sendBuffer_real(realField)
+
+      call mpi_base_comms_real_iSendiRcv(numArrays)
+
+      call copy_from_min_rcvBuffer_real(realField)
+
+   end subroutine mpi_halo_atomic_min_update_real_iSendiRcv
+
+   ! REAL MIN :: NCCL Send/Recv ---------------------------------------------------
+   subroutine mpi_halo_atomic_min_update_real_ncclSendRcv(realField)
+      implicit none
+      real(rp), intent(inout) :: realField(:)
+      integer(4),parameter :: numArrays=1
+      !---------------------------------------
+
+      call fill_sendBuffer_real(realField)
+
+      call mpi_base_comms_real_iSendiRcv(numArrays)
+
+      call copy_from_min_rcvBuffer_real(realField)
+
+   end subroutine mpi_halo_atomic_min_update_real_ncclSendRcv
+
+   ! REAL MIN :: Put-fence ---------------------------------------------------
+   subroutine mpi_halo_atomic_min_update_real_put_fence(realField)
+      implicit none
+      real(rp), intent(inout) :: realField(:)
+      integer(4),parameter :: numArrays=1
+      !---------------------------------------
+
+      call fill_sendBuffer_real(realField)
+
+      call mpi_base_comms_real_put_fence(numArrays)
+
+      call copy_from_min_rcvBuffer_real(realField)
+
+   end subroutine mpi_halo_atomic_min_update_real_put_fence
+
+   ! REAL MIN :: Put-pscw ---------------------------------------------------
+   subroutine mpi_halo_atomic_min_update_real_put_pscw(realField)
+      implicit none
+      real(rp), intent(inout) :: realField(:)
+      integer(4),parameter :: numArrays=1
+      !---------------------------------------
+
+      call fill_sendBuffer_real(realField)
+
+      call mpi_base_comms_real_put_pscw(numArrays)
+
+      call copy_from_min_rcvBuffer_real(realField)
+
+   end subroutine mpi_halo_atomic_min_update_real_put_pscw
+
+   ! REAL MIN :: Put-lock ---------------------------------------------------
+   subroutine mpi_halo_atomic_min_update_real_put_lock(realField)
+      implicit none
+      real(rp), intent(inout) :: realField(:)
+      integer(4),parameter :: numArrays=1
+      !---------------------------------------
+
+      call fill_sendBuffer_real(realField)
+
+      call mpi_base_comms_real_put_lock(numArrays)
+
+      call copy_from_min_rcvBuffer_real(realField)
+
+   end subroutine mpi_halo_atomic_min_update_real_put_lock
+
+   ! REAL MIN :: get-fence ---------------------------------------------------
+   subroutine mpi_halo_atomic_min_update_real_get_fence(realField)
+      implicit none
+      real(rp), intent(inout) :: realField(:)
+      integer(4),parameter :: numArrays=1
+      !---------------------------------------
+
+      call fill_sendBuffer_real(realField)
+
+      call mpi_base_comms_real_get_fence(numArrays)
+
+      call copy_from_min_rcvBuffer_real(realField)
+
+   end subroutine mpi_halo_atomic_min_update_real_get_fence
+
+!####################################################################################
+!---------------------------- REAL-MAX -------------------------------------------
+
+   ! REAL MAX :: Send/Recv ---------------------------------------------------
+   subroutine mpi_halo_atomic_max_update_real_sendRcv(realField)
+      implicit none
+      real(rp), intent(inout) :: realField(:)
+      integer(4),parameter :: numArrays=1
+      !---------------------------------------
+
+      call fill_sendBuffer_real(realField)
+
+      call mpi_base_comms_real_sendRcv(numArrays)
+
+      call copy_from_max_rcvBuffer_real(realField)
+
+   end subroutine mpi_halo_atomic_max_update_real_sendRcv
+
+   ! REAL MAX :: iSend/iRecv ---------------------------------------------------
+   subroutine mpi_halo_atomic_max_update_real_iSendiRcv(realField)
+      implicit none
+      real(rp), intent(inout) :: realField(:)
+      integer(4),parameter :: numArrays=1
+      !---------------------------------------
+
+      call fill_sendBuffer_real(realField)
+
+      call mpi_base_comms_real_iSendiRcv(numArrays)
+
+      call copy_from_max_rcvBuffer_real(realField)
+
+   end subroutine mpi_halo_atomic_max_update_real_iSendiRcv
+
+   ! REAL MAX :: NCCL Send/Recv ---------------------------------------------------
+   subroutine mpi_halo_atomic_max_update_real_ncclSendRcv(realField)
+      implicit none
+      real(rp), intent(inout) :: realField(:)
+      integer(4),parameter :: numArrays=1
+      !---------------------------------------
+
+      call fill_sendBuffer_real(realField)
+
+      call mpi_base_comms_real_iSendiRcv(numArrays)
+
+      call copy_from_max_rcvBuffer_real(realField)
+
+   end subroutine mpi_halo_atomic_max_update_real_ncclSendRcv
+
+   ! REAL MAX :: Put-fence ---------------------------------------------------
+   subroutine mpi_halo_atomic_max_update_real_put_fence(realField)
+      implicit none
+      real(rp), intent(inout) :: realField(:)
+      integer(4),parameter :: numArrays=1
+      !---------------------------------------
+
+      call fill_sendBuffer_real(realField)
+
+      call mpi_base_comms_real_put_fence(numArrays)
+
+      call copy_from_max_rcvBuffer_real(realField)
+
+   end subroutine mpi_halo_atomic_max_update_real_put_fence
+
+   ! REAL MAX :: Put-pscw ---------------------------------------------------
+   subroutine mpi_halo_atomic_max_update_real_put_pscw(realField)
+      implicit none
+      real(rp), intent(inout) :: realField(:)
+      integer(4),parameter :: numArrays=1
+      !---------------------------------------
+
+      call fill_sendBuffer_real(realField)
+
+      call mpi_base_comms_real_put_pscw(numArrays)
+
+      call copy_from_max_rcvBuffer_real(realField)
+
+   end subroutine mpi_halo_atomic_max_update_real_put_pscw
+
+   ! REAL MAX :: Put-lock ---------------------------------------------------
+   subroutine mpi_halo_atomic_max_update_real_put_lock(realField)
+      implicit none
+      real(rp), intent(inout) :: realField(:)
+      integer(4),parameter :: numArrays=1
+      !---------------------------------------
+
+      call fill_sendBuffer_real(realField)
+
+      call mpi_base_comms_real_put_lock(numArrays)
+
+      call copy_from_max_rcvBuffer_real(realField)
+
+   end subroutine mpi_halo_atomic_max_update_real_put_lock
+
+   ! REAL MAX :: get-fence ---------------------------------------------------
+   subroutine mpi_halo_atomic_max_update_real_get_fence(realField)
+      implicit none
+      real(rp), intent(inout) :: realField(:)
+      integer(4),parameter :: numArrays=1
+      !---------------------------------------
+
+      call fill_sendBuffer_real(realField)
+
+      call mpi_base_comms_real_get_fence(numArrays)
+
+      call copy_from_max_rcvBuffer_real(realField)
+
+   end subroutine mpi_halo_atomic_max_update_real_get_fence
+
+!####################################################################################
+!####################################################################################
+!
 !---------------------------------------------------------------------------------
 !    FOR TESTING AND DEVEL STUFF!
 !---------------------------------------------------------------------------------
@@ -2154,7 +2674,35 @@ contains
 
       call copy_from_rcvBuffer_real(realField)
 
-    end subroutine mpi_halo_atomic_update_real_iSendiRcv_noCudaAware
+   end subroutine mpi_halo_atomic_update_real_iSendiRcv_noCudaAware
+
+   subroutine mpi_halo_atomic_min_update_real_iSendiRcv_noCudaAware(realField)
+      implicit none
+      real(rp), intent(inout) :: realField(:)
+      integer(4),parameter :: numArrays=1
+      !-----------------------------------------
+
+      call fill_sendBuffer_real(realField)
+
+      call mpi_base_comms_real_iSendiRcv_noCudaAware(numArrays)
+
+      call copy_from_min_rcvBuffer_real(realField)
+
+   end subroutine mpi_halo_atomic_min_update_real_iSendiRcv_noCudaAware
+
+   subroutine mpi_halo_atomic_max_update_real_iSendiRcv_noCudaAware(realField)
+      implicit none
+      real(rp), intent(inout) :: realField(:)
+      integer(4),parameter :: numArrays=1
+      !-----------------------------------------
+
+      call fill_sendBuffer_real(realField)
+
+      call mpi_base_comms_real_iSendiRcv_noCudaAware(numArrays)
+
+      call copy_from_max_rcvBuffer_real(realField)
+
+   end subroutine mpi_halo_atomic_max_update_real_iSendiRcv_noCudaAware
 
    subroutine mpi_halo_atomic_update_real_sendRcv_noCudaAware(realField)
       implicit none
