@@ -108,7 +108,7 @@ contains
       call nvtxEndRange
       if(mpi_size.ge.2) then
          call nvtxStartRange("MPI_comms_tI")
-            call mpi_halo_atomic_min_update_real_sendRcv(dt)
+            call mpi_halo_atomic_min_update_real(dt)
          call nvtxEndRange
       end if
       end subroutine adapt_local_dt_cfl
@@ -158,7 +158,7 @@ contains
       call nvtxEndRange
       if(mpi_size.ge.2) then
          call nvtxStartRange("MPI_comms_tI")
-            call mpi_halo_atomic_min_update_real_sendRcv(dt)
+            call mpi_halo_atomic_min_update_real(dt)
          call nvtxEndRange
       end if
       end subroutine adapt_local_dt_cfl_incomp

@@ -47,7 +47,7 @@ contains
       convertIJK(0) = 3
       convertIJK(1) = 1
       convertIJK(porder+1) = 2
-      convertIJK(porder+2) = porder
+      convertIJK(porder+2) = porder+1
       !$acc update device(convertIJK(:))
 
       call nvtxEndRange

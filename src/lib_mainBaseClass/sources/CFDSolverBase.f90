@@ -28,7 +28,7 @@ module mod_arrays
       real(rp), allocatable :: Fpr(:,:), Ftau(:,:)
       real(rp), allocatable :: witxi(:,:), Nwit(:,:), buffwit(:,:,:), bufftime(:)
 
-      real(rp), allocatable :: u_buffer(:,:), u_mapped(:,:)
+      real(rp), allocatable :: u_buffer(:,:), u_mapped(:,:),rho_buffer(:),E_buffer(:)
 
       ! exponential average for wall law
       real(rp), allocatable :: walave_u(:,:),walave_t(:),walave_pr(:)
@@ -564,6 +564,8 @@ end subroutine CFDSolverBase_findFixPressure
                   bouCodes2BCType(id) = bc_type_outlet_supersonic
                else if(value .eq. "bc_type_non_slip_unsteady") then
                   bouCodes2BCType(id) = bc_type_non_slip_unsteady
+               else if(value .eq. "bc_type_internal_intake") then
+                  bouCodes2BCType(id) = bc_type_internal_intake                  
                end if
             else
                if(mpi_rank .eq. 0) then
@@ -751,14 +753,6 @@ end subroutine CFDSolverBase_findFixPressure
 
    subroutine CFDSolverBase_optimizeParameters(this)
       class(CFDSolverBase), intent(inout) :: this
-
-      !if(flag_high_mach) then !too less disipation in complex scenarious
-      !   factor_comp = 1.0_rp
-      !end if
-
-      !if(flag_use_ducros .eqv. .true.) then
-         c_lps_comp = 0.1_rp
-      !end if
 
    end subroutine CFDSolverBase_optimizeParameters
 
@@ -1016,7 +1010,7 @@ end subroutine CFDSolverBase_findFixPressure
       !$acc end parallel loop
 
       if((isMeshBoundaries).and.(mpi_size.ge.2)) then
-         call mpi_halo_bnd_atomic_min_int_iSendiRcv(aux1)
+         call mpi_halo_bnd_atomic_min_int(aux1)
       end if
 
       !$acc parallel loop
@@ -1080,6 +1074,8 @@ end subroutine CFDSolverBase_findFixPressure
       allocate(mu_e(numElemsRankPar,ngaus))  ! Elemental viscosity
       allocate(mu_sgs(numElemsRankPar,ngaus))! SGS viscosity
       allocate(u_buffer(numNodesRankPar,ndime))  ! momentum at the buffer
+      allocate(rho_buffer(numNodesRankPar))  ! rho at the buffer
+      allocate(E_buffer(numNodesRankPar))  ! E at the buffer
       allocate(u_mapped(numNodesRankPar,ndime))  ! velocity correction in mapped nodes
       allocate(mue_l(numElemsRankPar,nnode))
       !$acc enter data create(u(:,:,:))
@@ -1097,6 +1093,8 @@ end subroutine CFDSolverBase_findFixPressure
       !$acc enter data create(mu_e(:,:))
       !$acc enter data create(mu_sgs(:,:))
       !$acc enter data create(u_buffer(:,:))
+      !$acc enter data create(rho_buffer(:))
+      !$acc enter data create(E_buffer(:))
       !$acc enter data create(u_mapped(:,:))
       !$acc enter data create(mue_l(:,:))
 
@@ -1120,6 +1118,8 @@ end subroutine CFDSolverBase_findFixPressure
       mu_sgs(:,:) = 0.0_rp
 
       u_buffer(:,:) = 0.0_rp
+      rho_buffer(:) = 0.0_rp
+      E_buffer(:) = 0.0_rp
       u_mapped(:,:) = 0.0_rp
       tauw(:,:) = 0.0_rp
       !$acc end kernels
@@ -1646,9 +1646,16 @@ end subroutine CFDSolverBase_findFixPressure
       !$acc enter data create(HeJ(:,:,:,:))
       !$acc enter data create(gpvol(:,:,:))
 
-      call elem_jacobian(numElemsRankPar,numNodesRankPar,connecParOrig,coordPar,dNgp, &
-                         dlxigp_ip, invAtoIJK, gmshAtoI, gmshAtoJ, gmshAtoK, &
-                         wgp,gpvol,He,HeJ)
+
+      if(flag_fsp_jacobian .eqv. .true.) then
+         call elem_jacobianFSP(numElemsRankPar,numNodesRankPar,connecParOrig,coordPar,dNgp, &
+                           dlxigp_ip, invAtoIJK, gmshAtoI, gmshAtoJ, gmshAtoK, &
+                           wgp,gpvol,He,HeJ)
+      else
+         call elem_jacobian(numElemsRankPar,numNodesRankPar,connecParOrig,coordPar,dNgp, &
+                           dlxigp_ip, invAtoIJK, gmshAtoI, gmshAtoJ, gmshAtoK, &
+                           wgp,gpvol,He,HeJ)
+      end if
       call  nvtxEndRange
       vol_rank  = 0.0d8
       vol_tot_d = 0.0d8
@@ -1912,6 +1919,8 @@ end subroutine CFDSolverBase_findFixPressure
 
       !$acc kernels
       u_buffer(:,1) = nscbc_u_inf
+      rho_buffer(:) = nscbc_rho_inf
+      E_buffer(:) = (nscbc_rho_inf*0.5_rp*nscbc_u_inf**2 + nscbc_p_inf/(nscbc_gamma_inf-1.0_rp))
       !$acc end kernels
 
       if(flag_use_species .eqv. .true.) then

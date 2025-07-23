@@ -110,6 +110,8 @@ contains
     
      call json%get("save_logFile_step",this%save_logFile_step, found, 10); call this%checkFound(found,found_aux)
 
+     call json%get("flag_fsp_jacobian",flag_fsp_jacobian, found,.true.); call this%checkFound(found,found_aux)
+
      call json%get("maxIter",maxIter, found,20); call this%checkFound(found,found_aux)
      call json%get("tol",tol, found,0.001d0); call this%checkFound(found,found_aux)   
      

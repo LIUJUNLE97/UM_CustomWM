@@ -57,6 +57,9 @@ module BluffBody3DSolverEuler_mod
          u_buffer(iNodeL,1) = this%vo*cos(this%aoa_alpha*v_pi/180.0_rp)*cos(this%aoa_beta*v_pi/180.0_rp)
          u_buffer(iNodeL,2) = this%vo*sin(this%aoa_beta*v_pi/180.0_rp) 
          u_buffer(iNodeL,3) = this%vo*sin(this%aoa_alpha*v_pi/180.0_rp)    
+
+         rho_buffer(iNodeL) = nscbc_rho_inf
+         E_buffer(iNodeL) = (nscbc_rho_inf*0.5_rp*nscbc_u_inf**2 + nscbc_p_inf/(nscbc_gamma_inf-1.0_rp))
       end do
       !$acc end parallel loop
 
@@ -119,7 +122,7 @@ module BluffBody3DSolverEuler_mod
       flag_implicit = 1
       implicit_solver = implicit_steady_euler
       flag_high_mach = .true.
-
+      call json%get("flag_fsp_jacobian",flag_fsp_jacobian, found,.true.); call this%checkFound(found,found_aux)
       call json%get("tol",tol, found,0.001d0); call this%checkFound(found,found_aux)
       call json%get("maxIterNonLineal",maxIterNonLineal, found,100); call this%checkFound(found,found_aux)
       call json%get("pseudo_cfl",pseudo_cfl, found,0.1_rp); call this%checkFound(found,found_aux)

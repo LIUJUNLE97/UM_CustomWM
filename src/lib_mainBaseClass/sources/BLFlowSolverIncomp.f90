@@ -176,7 +176,7 @@ contains
       !Filtering u buffer at the top of the domain
       if(mpi_size.ge.2) then
          call nvtxStartRange("MPI_comms_tI")
-         call mpi_halo_bnd_atomic_max_real_iSendiRcv(u_buffer(:,1))
+         call mpi_halo_bnd_atomic_max_real(u_buffer(:,1))
          call nvtxEndRange
       end if
 
@@ -384,6 +384,7 @@ contains
       !----------------------------------------------
 
       ! numerical params
+      call json%get("flag_fsp_jacobian",flag_fsp_jacobian, found,.true.); call this%checkFound(found,found_aux)
       call json%get("flag_les",flag_les, found,1); call this%checkFound(found,found_aux)
       call json%get("maxIter",maxIter, found,20); call this%checkFound(found,found_aux)
       call json%get("tol",tol, found,0.001d0); call this%checkFound(found,found_aux)
