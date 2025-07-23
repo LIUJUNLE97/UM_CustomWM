@@ -36,23 +36,22 @@ module mod_mpi
 
       ! Get the app number (color)
       call MPI_Comm_get_attr(world_comm, MPI_APPNUM, color_ptr, mpi_app_num_flag, mpi_err)
-      app_color = color_ptr ! necessary to get integer from pointer
 
-      ! Split world_comm and create a communicator for this app only (color must be unique for each application)
-      if (mpi_app_num_flag .and. app_color >= 0) then
+      if (mpi_app_num_flag) then
+         !sod2d launched as multi-component MPI application and MPI_APPNUM
+         app_color = color_ptr ! necessary to get integer from pointer
          call MPI_Comm_split(world_comm, app_color, mpi_world_rank, app_comm, mpi_err)
-         call MPI_Comm_rank(app_comm, mpi_rank, mpi_err)
-         call MPI_Comm_size(app_comm, mpi_size, mpi_err)
-      elseif (mpi_app_num_flag .and. app_color < 0) then
-         ! Redefine app_color:
-         app_color = 1
-         call MPI_Comm_split(world_comm, app_color, mpi_world_rank, app_comm, mpi_err)
-         call MPI_Comm_rank(app_comm, mpi_rank, mpi_err)
-         call MPI_Comm_size(app_comm, mpi_size, mpi_err)
+         !write(*,*) 'op1 mpi_app_num_flag ',mpi_app_num_flag,'app_color',app_color
       else
-         write(*,*) 'Fatal error in init_mpi()! Cannot find MPI_APPNUM.'
-         call MPI_Abort(world_comm,-1,mpi_err)
+         !sod2d launched as unique app and without MPI_APPNUM
+         app_color = -1
+         app_comm = world_comm
+         !write(*,*) 'op2 mpi_app_num_flag ',mpi_app_num_flag,'app_color',app_color
       end if
+
+      call MPI_Comm_rank(app_comm, mpi_rank, mpi_err)
+      call MPI_Comm_size(app_comm, mpi_size, mpi_err)
+
       !write(*,982), app_color, mpi_rank, mpi_world_rank, mpi_app_num_flag
       !982 format ('app_color = ',I2,'; mpi_world_rank = ',I4,'; mpi_rank = ',I4,'; mpi_app_num_flag = ',L)
 
