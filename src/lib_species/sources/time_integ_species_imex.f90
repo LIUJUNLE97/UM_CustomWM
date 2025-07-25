@@ -54,47 +54,47 @@ module time_integ_species_imex
 
    end subroutine end_imex_species_solver
  
-         subroutine imex_species_main(ispc,igtime,iltime,save_logFile_next,noBoundaries,isWallModelOn,nelem,nboun,npoin,npoin_w,numBoundsWM,point2elem,lnbn_nodes,dlxigp_ip,xgp,atoIJK,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,&
+         subroutine imex_species_main(ispc,igtime,iltime,save_logFile_next,noBoundaries,isWallModelOn,nelem,nboun,npoin,npoin_w,npoin_o,numBoundsWM,point2elem,lnbn_nodes,dlxigp_ip,xgp,atoIJK,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,&
                          ppow,connec,Ngp,dNgp,coord,wgp,He,Ml,invMl,gpvol,dt,helem,helem_l,Cp,Prt, &
-                         rho,u,Yk,eta_Yk,mu_e_Yk,mu_sgs,lpoin_w,mu_fluid,mue_l, &
+                         rho,u,Yk,eta_Yk,mu_e_Yk,mu_sgs,lpoin_w,lpoin_o,mu_fluid,mue_l, &
                          ndof,nbnodes,ldof,lbnodes,bound,bou_codes,bou_codes_nodes,&               ! Optional args
                          listBoundsWM,wgp_b,bounorm,normalsAtNodes,Yk_buffer,walave_u,walave_t,zo)  ! Optional args
 
             implicit none
 
-            integer(4),           intent(in)    :: ispc
-            logical,              intent(in)    :: noBoundaries,isWallModelOn
-            integer(4),           intent(in)    :: igtime,iltime,save_logFile_next
-            integer(4),           intent(in)    :: nelem, nboun, npoin
-            integer(4),           intent(in)    :: connec(nelem,nnode), npoin_w, lpoin_w(npoin_w),point2elem(npoin),lnbn_nodes(npoin)
-            integer(4),           intent(in)    :: atoIJK(nnode),invAtoIJK(porder+1,porder+1,porder+1),gmshAtoI(nnode),gmshAtoJ(nnode),gmshAtoK(nnode)
-            integer(4),           intent(in)    :: ppow
-            real(rp),             intent(in)    :: Ngp(ngaus,nnode), dNgp(ndime,nnode,ngaus),dlxigp_ip(ngaus,ndime,porder+1)
-            real(rp),             intent(in)    :: He(ndime,ndime,ngaus,nelem),xgp(ngaus,ndime)
-            real(rp),             intent(in)    :: gpvol(1,ngaus,nelem)
-            real(rp),             intent(in)    :: dt, helem(nelem)
-            real(rp),             intent(in)    :: helem_l(nelem,nnode)
-            real(rp),             intent(in)    :: Ml(npoin), invMl(npoin)
-            real(rp),             intent(in)    :: Cp, Prt
-            real(rp),             intent(inout) :: rho(npoin,4)
-            real(rp),             intent(inout) :: u(npoin,ndime,4)
-            real(rp),             intent(inout) :: Yk(npoin,nspecies,4)
-            real(rp),             intent(inout) :: eta_Yk(npoin,nspecies,4)
-            real(rp),             intent(inout) :: mu_fluid(npoin)
-            real(rp),             intent(inout) :: mu_e_Yk(nelem,ngaus,nspecies)
-            real(rp),             intent(inout) :: mu_sgs(nelem,ngaus)
-            real(rp),             intent(inout) :: mue_l(nelem,nnode)
-            real(rp),             intent(in)    :: coord(npoin,ndime)
-            real(rp),             intent(in)  ::  wgp(ngaus)
-            integer(4),            intent(in)    :: numBoundsWM
-            integer(4), optional, intent(in)    :: ndof, nbnodes, ldof(*), lbnodes(*)
-            integer(4), optional, intent(in)    :: bound(nboun,npbou), bou_codes(nboun), bou_codes_nodes(npoin)
-            integer(4), optional, intent(in)    :: listBoundsWM(*)
-            real(rp), optional, intent(in)      :: wgp_b(npbou), bounorm(nboun,ndime*npbou),normalsAtNodes(npoin,ndime)
-            real(rp), optional,   intent(in)    :: Yk_buffer(npoin,nspecies)
-            real(rp), optional, intent(in)      :: walave_u(npoin,ndime),walave_t(npoin)
-            real(rp), optional, intent(in)      :: zo(npoin)
-            integer(4)                          :: istep,ipoin,idime,icode,iPer,ipoin_w
+            integer(4), intent(in)    :: ispc
+            logical,    intent(in)    :: noBoundaries,isWallModelOn
+            integer(4), intent(in)    :: igtime,iltime,save_logFile_next
+            integer(4), intent(in)    :: nelem, nboun, npoin, npoin_w, npoin_o
+            integer(4), intent(in)    :: connec(nelem,nnode),lpoin_w(npoin_w),lpoin_o(npoin_o),point2elem(npoin),lnbn_nodes(npoin)
+            integer(4), intent(in)    :: atoIJK(nnode),invAtoIJK(porder+1,porder+1,porder+1),gmshAtoI(nnode),gmshAtoJ(nnode),gmshAtoK(nnode)
+            integer(4), intent(in)    :: ppow
+            real(rp),   intent(in)    :: Ngp(ngaus,nnode), dNgp(ndime,nnode,ngaus),dlxigp_ip(ngaus,ndime,porder+1)
+            real(rp),   intent(in)    :: He(ndime,ndime,ngaus,nelem),xgp(ngaus,ndime)
+            real(rp),   intent(in)    :: gpvol(1,ngaus,nelem)
+            real(rp),   intent(in)    :: dt, helem(nelem)
+            real(rp),   intent(in)    :: helem_l(nelem,nnode)
+            real(rp),   intent(in)    :: Ml(npoin), invMl(npoin)
+            real(rp),   intent(in)    :: Cp, Prt
+            real(rp),   intent(inout) :: rho(npoin,4)
+            real(rp),   intent(inout) :: u(npoin,ndime,4)
+            real(rp),   intent(inout) :: Yk(npoin,nspecies,4)
+            real(rp),   intent(inout) :: eta_Yk(npoin,nspecies,4)
+            real(rp),   intent(inout) :: mu_fluid(npoin)
+            real(rp),   intent(inout) :: mu_e_Yk(nelem,ngaus,nspecies)
+            real(rp),   intent(inout) :: mu_sgs(nelem,ngaus)
+            real(rp),   intent(inout) :: mue_l(nelem,nnode)
+            real(rp),   intent(in)    :: coord(npoin,ndime)
+            real(rp),   intent(in)    :: wgp(ngaus)
+            integer(4), intent(in)    :: numBoundsWM
+            integer(4), optional, intent(in) :: ndof, nbnodes, ldof(*), lbnodes(*)
+            integer(4), optional, intent(in) :: bound(nboun,npbou), bou_codes(nboun), bou_codes_nodes(npoin)
+            integer(4), optional, intent(in) :: listBoundsWM(*)
+            real(rp),   optional, intent(in) :: wgp_b(npbou), bounorm(nboun,ndime*npbou),normalsAtNodes(npoin,ndime)
+            real(rp),   optional, intent(in) :: Yk_buffer(npoin,nspecies)
+            real(rp),   optional, intent(in) :: walave_u(npoin,ndime),walave_t(npoin)
+            real(rp),   optional, intent(in) :: zo(npoin)
+            integer(4) :: istep,ipoin,idime,icode,iPer,ipoin_w
             
             call nvtxStartRange("AB2 init")
             if(iltime .eq. 1) then
@@ -211,9 +211,9 @@ module time_integ_species_imex
 
             call nvtxEndRange
             
-            call conjGrad_species(ispc,igtime,1.0_rp/gamma0,dt,save_logFile_next,noBoundaries,nelem,npoin,npoin_w,nboun,connec,lpoin_w,invAtoIJK,&
-                             gmshAtoI,gmshAtoJ,gmshAtoK,dlxigp_ip,He,gpvol,Ngp,Ml,invMl,mu_fluid,mu_e_Yk(:,:,ispc),mu_sgs,tau,Cp,Prt,rho(:,1),u(:,:,1),Yk(:,ispc,1),Yk(:,ispc,2),&
-                             bou_codes,bound,nbnodes,lbnodes,lnbn_nodes,bou_codes_nodes,normalsAtNodes,Yk_buffer)
+            call conjGrad_species(ispc,igtime,1.0_rp/gamma0,dt,save_logFile_next,noBoundaries,nelem,npoin,npoin_w,npoin_o,nboun,connec,lpoin_w,lpoin_o,&
+                           invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,dlxigp_ip,He,gpvol,Ngp,Ml,invMl,mu_fluid,mu_e_Yk(:,:,ispc),mu_sgs,tau,Cp,Prt,rho(:,1),u(:,:,1),Yk(:,ispc,1),Yk(:,ispc,2),&
+                           bou_codes,bound,nbnodes,lbnodes,lnbn_nodes,bou_codes_nodes,normalsAtNodes,Yk_buffer)
 
             if (noBoundaries .eqv. .false.) then
                call temporary_bc_routine_dirichlet_species(npoin,nboun,bou_codes,bou_codes_nodes,bound,nbnodes,lbnodes,lnbn_nodes,normalsAtNodes,Yk(:,ispc,2),Yk_buffer(:,ispc))
