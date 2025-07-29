@@ -36,8 +36,8 @@ module mod_mpi
 
       ! Get the app number (color)
       call MPI_Comm_get_attr(world_comm, MPI_APPNUM, color_ptr, mpi_app_num_flag, mpi_err)
-
-      if (mpi_app_num_flag) then
+      
+      if (mpi_app_num_flag .and. color_ptr >= 0_mpi_address_kind) then
          !sod2d launched as multi-component MPI application and MPI_APPNUM
          app_color = color_ptr ! necessary to get integer from pointer
          call MPI_Comm_split(world_comm, app_color, mpi_world_rank, app_comm, mpi_err)
