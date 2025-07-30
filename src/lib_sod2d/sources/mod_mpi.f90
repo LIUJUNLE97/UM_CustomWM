@@ -36,20 +36,22 @@ module mod_mpi
 
       ! Get the app number (color)
       call MPI_Comm_get_attr(world_comm, MPI_APPNUM, color_ptr, mpi_app_num_flag, mpi_err)
-      app_color = color_ptr ! necessary to get integer from pointer
-
-      ! Split world_comm and create a communicator for this app only (color must be unique for each application)
-      if (mpi_app_num_flag) then
+      
+      if (mpi_app_num_flag .and. color_ptr >= 0_mpi_address_kind) then
+         ! SOD2D launched as multi-component MPI application and MPI_APPNUM
+         app_color = color_ptr ! necessary to get integer from pointer
          call MPI_Comm_split(world_comm, app_color, mpi_world_rank, app_comm, mpi_err)
-         call MPI_Comm_rank(app_comm, mpi_rank, mpi_err)
-         call MPI_Comm_size(app_comm, mpi_size, mpi_err)
       else
-         write(*,*) 'Fatal error in init_mpi()! Cannot find MPI_APPNUM.'
-         call MPI_Abort(world_comm,-1,mpi_err)
+         ! SOD2D launched as unique app and without MPI_APPNUM
+         app_color = -1
+         app_comm = world_comm
       end if
-      !write(*,982), app_color, mpi_rank, mpi_world_rank, mpi_app_num_flag
-      !982 format ('app_color = ',I2,'; mpi_world_rank = ',I4,'; mpi_rank = ',I4,'; mpi_app_num_flag = ',L)
 
+      call MPI_Comm_rank(app_comm, mpi_rank, mpi_err)
+      call MPI_Comm_size(app_comm, mpi_size, mpi_err)
+
+      ! Get the size of the custom types
+      !-----------------------------------------------------------------------
       mpi_datatype_int = MPI_INTEGER
       mpi_datatype_int4 = MPI_INTEGER4
       mpi_datatype_int8 = MPI_INTEGER8
@@ -72,6 +74,8 @@ module mod_mpi
       call MPI_Type_size(mpi_datatype_real,mpi_real_size,mpi_err)
       call MPI_Type_size(mpi_datatype_real4,mpi_real4_size,mpi_err)
       call MPI_Type_size(mpi_datatype_real8,mpi_real8_size,mpi_err)
+
+      !-----------------------------------------------------------------------
 
       call init_sharedMemoryNode_comm()
 
