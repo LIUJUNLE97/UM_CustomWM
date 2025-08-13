@@ -75,10 +75,21 @@ elseif(CMAKE_C_COMPILER_ID STREQUAL "Intel" OR CMAKE_C_COMPILER_ID STREQUAL "Int
 elseif(CMAKE_C_COMPILER_ID STREQUAL "NVHPC" OR CMAKE_C_COMPILER_ID STREQUAL "PGI")
 	message("-- NVHPC compiler detected")
 	# Common NVHPC+MPI flags
-	set(CMAKE_C_FLAGS ${CMAKE_C_FLAGS} "-cpp -lstdc++ -D_USE_NVTX -lnvToolsExt -cuda -Minfo=accel")
-	set(CMAKE_CXX_FLAGS ${CMAKE_CXX_FLAGS} "-cpp -lstdc++ -D_USE_NVTX -lnvToolsExt -cuda -Minfo=accel")
-	set(CMAKE_Fortran_FLAGS ${CMAKE_Fortran_FLAGS} "-cpp -lstdc++ -D_USE_NVTX -lnvToolsExt -cuda -Minfo=accel")
+	set(CMAKE_C_FLAGS ${CMAKE_C_FLAGS} "-cpp -lstdc++")
+	set(CMAKE_CXX_FLAGS ${CMAKE_CXX_FLAGS} "-cpp -lstdc++")
+	set(CMAKE_Fortran_FLAGS ${CMAKE_Fortran_FLAGS} "-cpp -lstdc++")
+	# Set NVTX profiling flags
+	if(USE_NVTX)
+		message("-- Enabling NVTX support")
+		set(CMAKE_C_FLAGS ${CMAKE_C_FLAGS} "-D_USE_NVTX -lnvToolsExt")
+		set(CMAKE_CXX_FLAGS ${CMAKE_CXX_FLAGS} "-D_USE_NVTX -lnvToolsExt")
+		set(CMAKE_Fortran_FLAGS ${CMAKE_Fortran_FLAGS} "-D_USE_NVTX -lnvToolsExt")
+	else()
+		message("-- NVTX support not enabled")
+	endif()
+	# Set NCCL flags
 	if(USE_NCCL)
+		message("-- Enabling NCCL support")
 		set(CMAKE_C_FLAGS ${CMAKE_C_FLAGS} "-DNCCL_SUPPORT -cudalib=nccl")
 		set(CMAKE_CXX_FLAGS ${CMAKE_CXX_FLAGS} "-DNCCL_SUPPORT -cudalib=nccl")
 		set(CMAKE_Fortran_FLAGS ${CMAKE_Fortran_FLAGS} "-DNCCL_SUPPORT -cudalib=nccl")
@@ -94,6 +105,9 @@ elseif(CMAKE_C_COMPILER_ID STREQUAL "NVHPC" OR CMAKE_C_COMPILER_ID STREQUAL "PGI
 	# GPU options
 	if(USE_GPU)
 		# Automatically detect compute capability and CUDA version
+		set(CMAKE_C_FLAGS ${CMAKE_C_FLAGS} "-cuda -Minfo=accel")
+		set(CMAKE_CXX_FLAGS ${CMAKE_CXX_FLAGS} "-cuda -Minfo=accel")
+		set(CMAKE_Fortran_FLAGS ${CMAKE_Fortran_FLAGS} "-cuda -Minfo=accel")
 		set_cc()
 		set_cuda()
 		if (USE_MEM_MANAGED)
