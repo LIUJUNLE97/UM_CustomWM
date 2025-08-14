@@ -833,7 +833,6 @@ contains
 
 !-------------------------------------------------------------------------------------
 ! ###  ATOMIC UPDATE INT MIN ---------------------------------------
-   ! Note: in this method interface for the moment we force iSendiRcv comm.scheme
 
    subroutine mpi_halo_atomic_min_update_int(intField)
       implicit none
@@ -861,7 +860,6 @@ contains
 
 !-------------------------------------------------------------------------------------
 ! ###  ATOMIC UPDATE INT MAX ---------------------------------------
-   ! Note: in this method interface for the moment we force iSendiRcv comm.scheme
 
    subroutine mpi_halo_atomic_max_update_int(intField)
       implicit none

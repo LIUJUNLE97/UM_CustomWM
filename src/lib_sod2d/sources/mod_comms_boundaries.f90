@@ -380,6 +380,30 @@ contains
       end do
       !$acc end parallel loop
    end subroutine copy_from_bnd_rcvBuffer_arrays_real
+!-------------------------------------------------------------------------
+   subroutine copy_from_bnd_rcvBuffer_massEnerMom_real(mass,ener,momentum)
+       implicit none
+       real(rp),intent(inout) :: mass(:),ener(:),momentum(:,:)
+       integer(4) :: i,idime,iNodeL
+       integer(4),parameter :: numArrays=5
+
+       !$acc parallel loop
+       do i=1,bnd_numNodesToComm
+           iNodeL = bnd_nodesToComm(i)
+           do idime = 1,ndime
+               !$acc atomic update
+               momentum(iNodeL,idime) = momentum(iNodeL,idime) + aux_bnd_realField_r((i-1)*numArrays+idime)
+               !$acc end atomic
+           end do
+           !$acc atomic update
+           mass(iNodeL) = mass(iNodeL) + aux_bnd_realField_r((i-1)*numArrays+4)
+           !$acc end atomic
+           !$acc atomic update
+           ener(iNodeL) = ener(iNodeL) + aux_bnd_realField_r((i-1)*numArrays+5)
+           !$acc end atomic
+       end do
+       !$acc end parallel loop
+   end subroutine copy_from_bnd_rcvBuffer_massEnerMom_real
 
 !-------------------------------------------------------------------------------------
 !-------------------------------------------------------------------------------------
@@ -491,6 +515,9 @@ contains
 !-----------------------------------------------------------------------------------------------------------------------
 !-----------------------------------------------------------------------------------------------------------------------
 
+!-------------------------------------------------------------------------------------
+! ###  BND ATOMIC UPDATE INT ---------------------------------------
+
    subroutine mpi_halo_bnd_atomic_int(intField)
       implicit none
       integer(4), intent(inout) :: intField(:)
@@ -501,8 +528,10 @@ contains
 #if _NOCUDAAWARE_
       call mpi_halo_bnd_atomic_int_iSendiRcv_noCudaAware(intField)
 #endif
-
    end subroutine mpi_halo_bnd_atomic_int
+
+!-------------------------------------------------------------------------------------
+! ###  BND ATOMIC UPDATE INT MIN ---------------------------------------
 
    subroutine mpi_halo_bnd_atomic_min_int(intField)
       implicit none
@@ -514,8 +543,10 @@ contains
 #if _NOCUDAAWARE_
       call mpi_halo_bnd_atomic_min_int_iSendiRcv_noCudaAware(intField)
 #endif
-
    end subroutine mpi_halo_bnd_atomic_min_int
+
+!-------------------------------------------------------------------------------------
+! ###  BND ATOMIC UPDATE INT MAX ---------------------------------------
 
    subroutine mpi_halo_bnd_atomic_max_int(intField)
       implicit none
@@ -527,8 +558,10 @@ contains
 #if _NOCUDAAWARE_
       call mpi_halo_bnd_atomic_max_int_iSendiRcv_noCudaAware(intField)
 #endif
-
    end subroutine mpi_halo_bnd_atomic_max_int
+
+!-------------------------------------------------------------------------------------
+! ###  BND ATOMIC UPDATE REAL ---------------------------------------
 
    subroutine mpi_halo_bnd_atomic_real(realField)
       implicit none
@@ -540,8 +573,40 @@ contains
 #if _NOCUDAAWARE_
       call mpi_halo_bnd_atomic_real_iSendiRcv_noCudaAware(realField)
 #endif
-
    end subroutine mpi_halo_bnd_atomic_real
+!-------------------------------------------------------------------------------------
+! ###  BND ATOMIC UPDATE REAL MASS-ENER-MOM ---------------------------------------
+
+   subroutine mpi_halo_bnd_atomic_real_massEnerMom(mass,ener,momentum)
+      implicit none
+      real(rp),intent(inout) :: mass(:),ener(:),momentum(:,:)
+
+#if _ISENDIRCV_
+      call mpi_halo_bnd_atomic_real_massEnerMom_iSendiRcv(mass,ener,momentum)
+#endif
+#if _NOCUDAAWARE_
+      call mpi_halo_bnd_atomic_real_massEnerMom_iSendiRcv_noCudaAware(mass,ener,momentum)
+#endif
+    end subroutine mpi_halo_bnd_atomic_real_massEnerMom
+
+!-------------------------------------------------------------------------------------
+! ###  BND ATOMIC UPDATE REAL ARRAYS ---------------------------------------
+
+   subroutine mpi_halo_bnd_atomic_real_arrays(numArrays,arrays2comm)
+      implicit none
+      integer(4),intent(in) :: numArrays
+      real(rp), intent(inout) :: arrays2comm(:,:)
+
+#if _ISENDIRCV_
+      call mpi_halo_bnd_atomic_real_arrays_iSendiRcv(numArrays,arrays2comm)
+#endif
+#if _NOCUDAAWARE_
+      call mpi_halo_bnd_atomic_real_arrays_iSendiRcv_noCudaAware(numArrays,arrays2comm)
+#endif
+   end subroutine mpi_halo_bnd_atomic_real_arrays
+
+!-------------------------------------------------------------------------------------
+! ###  BND ATOMIC UPDATE REAL MIN ---------------------------------------
 
    subroutine mpi_halo_bnd_atomic_min_real(realField)
       implicit none
@@ -553,8 +618,10 @@ contains
 #if _NOCUDAAWARE_
       call mpi_halo_bnd_atomic_min_real_iSendiRcv_noCudaAware(realField)
 #endif
-
    end subroutine mpi_halo_bnd_atomic_min_real
+
+!-------------------------------------------------------------------------------------
+! ###  BND ATOMIC UPDATE REAL MAX ---------------------------------------
 
    subroutine mpi_halo_bnd_atomic_max_real(realField)
       implicit none
@@ -566,7 +633,6 @@ contains
 #if _NOCUDAAWARE_
       call mpi_halo_bnd_atomic_max_real_iSendiRcv_noCudaAware(realField)
 #endif
-
    end subroutine mpi_halo_bnd_atomic_max_real
 
 !-----------------------------------------------------------------------------------------------------------------------
@@ -747,6 +813,21 @@ contains
 
    end subroutine mpi_halo_bnd_atomic_real_iSendiRcv
 
+   ! REAL MASS-ENER-MOM :: iSend/iRecv ---------------------------------------------------
+   subroutine mpi_halo_bnd_atomic_real_massEnerMom_iSendiRcv(mass,ener,momentum)
+      implicit none
+      real(rp),intent(inout) :: mass(:),ener(:),momentum(:,:)
+      integer(4),parameter :: numArrays=5
+      !--------------------------------------------------------
+
+      call fill_bnd_sendBuffer_massEnerMom_real(mass,ener,momentum)
+
+      call mpi_base_bnd_comms_real_iSendiRcv(numArrays)
+
+      call copy_from_bnd_rcvBuffer_massEnerMom_real(mass,ener,momentum)
+
+   end subroutine mpi_halo_bnd_atomic_real_massEnerMom_iSendiRcv
+
    ! REAL N-ARRAYS :: iSend/iRecv ---------------------------------------------------
    subroutine mpi_halo_bnd_atomic_real_arrays_iSendiRcv(numArrays,arrays2comm)
       implicit none
@@ -887,6 +968,36 @@ contains
       call copy_from_bnd_rcvBuffer_real(realField)
 
    end subroutine mpi_halo_bnd_atomic_real_iSendiRcv_noCudaAware
+
+   ! REAL N-ARRAYS :: iSend/iRecv ---------------------------------------------------
+   subroutine mpi_halo_bnd_atomic_real_arrays_iSendiRcv_noCudaAware(numArrays,arrays2comm)
+      implicit none
+      integer(4),intent(in) :: numArrays
+      real(rp), intent(inout) :: arrays2comm(:,:)
+      !-----------------------------------------
+
+      call fill_bnd_sendBuffer_arrays_real(numArrays,arrays2comm)
+
+      call mpi_base_bnd_comms_real_iSendiRcv_noCudaAware(numArrays)
+
+      call copy_from_bnd_rcvBuffer_arrays_real(numArrays,arrays2comm)
+
+   end subroutine mpi_halo_bnd_atomic_real_arrays_iSendiRcv_noCudaAware
+
+   ! REAL MASS-ENER-MOM :: iSend/iRecv ---------------------------------------------------
+   subroutine mpi_halo_bnd_atomic_real_massEnerMom_iSendiRcv_noCudaAware(mass,ener,momentum)
+      implicit none
+      real(rp),intent(inout) :: mass(:),ener(:),momentum(:,:)
+      integer(4),parameter :: numArrays=5
+      !-----------------------------------------
+
+      call fill_bnd_sendBuffer_massEnerMom_real(mass,ener,momentum)
+
+      call mpi_base_bnd_comms_real_iSendiRcv_noCudaAware(numArrays)
+
+      call copy_from_bnd_rcvBuffer_massEnerMom_real(mass,ener,momentum)
+
+   end subroutine mpi_halo_bnd_atomic_real_massEnerMom_iSendiRcv_noCudaAware
 
    ! REAL-MIN :: iSend/iRecv ---------------------------------------------------
    subroutine mpi_halo_bnd_atomic_min_real_iSendiRcv_noCudaAware(realField)

@@ -772,9 +772,9 @@ end subroutine CFDSolverBase_findFixPressure
       call load_hdf5_meshfile(this%meshFile_h5_full_name)
 
       ! init comms
-      call init_comms(this%useIntInComms,this%useRealInComms,ndime,5)
+      call init_comms(this%useIntInComms,this%useRealInComms,1,5)
       ! init comms boundaries
-      call init_comms_bnd(this%useIntInComms,this%useRealInComms,ndime,5)
+      call init_comms_bnd(this%useIntInComms,this%useRealInComms,1,5)
 
       if (isMeshBoundaries .and. this%saveSurfaceResults) then
          call set_hdf5_surface_meshFile_name(this%mesh_h5_file_path,this%mesh_h5_file_name,mpi_size,this%surface_meshFile_h5_full_name)
@@ -949,10 +949,7 @@ end subroutine CFDSolverBase_findFixPressure
       !$acc end parallel loop
 
       if(mpi_size.ge.2) then
-         !call mpi_halo_boundary_atomic_update_real(normalsAtNodes(:,1))
-         !call mpi_halo_boundary_atomic_update_real(normalsAtNodes(:,2))
-         !call mpi_halo_boundary_atomic_update_real(normalsAtNodes(:,3))
-         call mpi_halo_bnd_atomic_real_arrays_iSendiRcv(ndime,normalsAtNodes)
+         call mpi_halo_bnd_atomic_real_arrays(ndime,normalsAtNodes)
       end if
 
       !$acc parallel loop  private(aux)
