@@ -166,6 +166,11 @@ contains
          !$acc enter data create(aux_intField_s(:))
          !$acc enter data create(aux_intField_r(:))
 
+         !$acc kernels
+         aux_intField_s(:)=0
+         aux_intField_r(:)=0
+         !$acc end kernels
+
          if(initWindowPut) then
             isIntWindow = .true.
             if(isWinCudaAware) then
@@ -194,6 +199,11 @@ contains
          allocate(aux_realField_r(realBufferArraySize))
          !$acc enter data create(aux_realField_s(:))
          !$acc enter data create(aux_realField_r(:))
+
+         !$acc kernels
+         aux_realField_s(:)=0
+         aux_realField_r(:)=0
+         !$acc end kernels
 
          if(initWindowPut) then
             isRealWindow = .true.
@@ -433,10 +443,6 @@ contains
       integer(4), intent(inout) :: intField(:)
       integer(4) :: i,iNodeL
 
-#ifdef AUTOCOMP
-      !$acc update host(intField(:))
-#endif
-
       !$acc parallel loop async(1)
       do i=1,numNodesToComm
          iNodeL = nodesToComm(i)
@@ -454,10 +460,6 @@ contains
       implicit none
       real(rp),intent(inout) :: realField(:)
       integer(4) :: i,iNodeL
-
-#ifdef AUTOCOMP
-      !$acc update host(realField(:))
-#endif
 
       !$acc parallel loop async(1)
       do i=1,numNodesToComm
@@ -477,10 +479,6 @@ contains
       integer(4),intent(in) :: numArrays
       real(rp),intent(inout) :: arrays2comm(:,:)
       integer(4) :: i,iArray,iNodeL
-
-#ifdef AUTOCOMP
-      !$acc update host(arrays2comm(:,:))
-#endif
 
       call nvtxStartRange("fillBuffer_arrays")
       !$acc parallel loop async(1)
@@ -504,10 +502,6 @@ contains
       real(rp),intent(in) :: mass(:),ener(:),momentum(:,:)
       integer(4) :: i,idime,iNodeL
       integer(4),parameter :: nArrays=5
-
-#ifdef AUTOCOMP
-      !$acc update host(momentum(:,:),mass(:),ener(:))
-#endif
 
       call nvtxStartRange("fillBuffer_async")
       !$acc parallel loop async(1)
