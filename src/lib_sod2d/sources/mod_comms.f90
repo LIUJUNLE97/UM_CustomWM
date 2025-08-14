@@ -9,10 +9,10 @@ module mod_comms
 
 !-- Select type of communication for mpi_atomic_updates
 #define _SENDRCV_ 0
-#define _ISENDIRCV_ 1
+#define _ISENDIRCV_ 0
 #define _PUTFENCE_ 0
 #define _GETFENCE_ 0
-#define _NOCUDAAWARE_ 0
+#define _NOCUDAAWARE_ 1
 #define _NCCL_ 0
 
 #ifdef AUTOCOMP
@@ -1752,6 +1752,21 @@ contains
 
    end subroutine mpi_halo_atomic_update_int_get_lock
 
+   !INTEGER :: NoCudaAware ---------------------------------------------------------
+   subroutine mpi_halo_atomic_update_int_iSendiRcv_noCudaAware(intField)
+      implicit none
+      integer(4), intent(inout) :: intField(:)
+      integer(4),parameter :: numArrays=1
+      !-----------------------------------------
+
+      call fill_sendBuffer_int(intField)
+
+      call mpi_base_comms_int_iSendiRcv_noCudaAware(numArrays)
+
+      call copy_from_rcvBuffer_int(intField)
+
+   end subroutine mpi_halo_atomic_update_int_iSendiRcv_noCudaAware
+
 !####################################################################################
 !---------------------------- INTEGER MIN -------------------------------------------
 
@@ -1890,6 +1905,21 @@ contains
 
    end subroutine mpi_halo_atomic_min_update_int_get_lock
 
+   !INTEGER-MIN :: NoCudaAware ---------------------------------------------------------
+   subroutine mpi_halo_atomic_min_update_int_iSendiRcv_noCudaAware(intField)
+      implicit none
+      integer(4), intent(inout) :: intField(:)
+      integer(4),parameter :: numArrays=1
+      !-----------------------------------------
+
+      call fill_sendBuffer_int(intField)
+
+      call mpi_base_comms_int_iSendiRcv_noCudaAware(numArrays)
+
+      call copy_from_min_rcvBuffer_int(intField)
+
+   end subroutine mpi_halo_atomic_min_update_int_iSendiRcv_noCudaAware
+
 !####################################################################################
 !---------------------------- INTEGER MAX -------------------------------------------
 
@@ -2027,6 +2057,21 @@ contains
       call copy_from_max_rcvBuffer_int(intField)
 
    end subroutine mpi_halo_atomic_max_update_int_get_lock
+
+   !INTEGER-max :: NoCudaAware ---------------------------------------------------------
+   subroutine mpi_halo_atomic_max_update_int_iSendiRcv_noCudaAware(intField)
+      implicit none
+      integer(4), intent(inout) :: intField(:)
+      integer(4),parameter :: numArrays=1
+      !-----------------------------------------
+
+      call fill_sendBuffer_int(intField)
+
+      call mpi_base_comms_int_iSendiRcv_noCudaAware(numArrays)
+
+      call copy_from_max_rcvBuffer_int(intField)
+
+   end subroutine mpi_halo_atomic_max_update_int_iSendiRcv_noCudaAware
 
 !####################################################################################
 !---------------------------- REAL -------------------------------------------
@@ -2419,6 +2464,52 @@ contains
 
    end subroutine mpi_halo_atomic_update_real_get_lock
 
+!------------ NoCudaAware -------------------------------------------
+
+   !REAL :: NoCudaAware -------------------------------------------------------
+   subroutine mpi_halo_atomic_update_real_iSendiRcv_noCudaAware(realField)
+      implicit none
+      real(rp), intent(inout) :: realField(:)
+      integer(4),parameter :: numArrays=1
+      !-----------------------------------------
+
+      call fill_sendBuffer_real(realField)
+
+      call mpi_base_comms_real_iSendiRcv_noCudaAware(numArrays)
+
+      call copy_from_rcvBuffer_real(realField)
+
+   end subroutine mpi_halo_atomic_update_real_iSendiRcv_noCudaAware
+
+   ! REAL MASS-ENER-MOM :: NoCudaAware ---------------------------------------------------
+   subroutine mpi_halo_atomic_update_real_massEnerMom_iSendiRcv_noCudaAware(mass,ener,momentum)
+      implicit none
+      real(rp),intent(inout) :: mass(:),ener(:),momentum(:,:)
+      integer(4),parameter :: numArrays=5
+
+      call fill_sendBuffer_massEnerMom_real(mass,ener,momentum)
+
+      call mpi_base_comms_real_iSendiRcv_noCudaAware(numArrays)
+
+      call copy_from_rcvBuffer_massEnerMom_real(mass,ener,momentum)
+
+   end subroutine mpi_halo_atomic_update_real_massEnerMom_iSendiRcv_noCudaAware
+
+   ! REAL N-ARRAYS :: NoCudaAware ---------------------------------------------------
+   subroutine mpi_halo_atomic_update_real_arrays_iSendiRcv_noCudaAware(numArrays,arrays2comm)
+      implicit none
+      integer(4),intent(in) :: numArrays
+      real(rp), intent(inout) :: arrays2comm(:,:)
+      !-----------------------------------------
+
+      call fill_sendBuffer_arrays_real(numArrays,arrays2comm)
+
+      call mpi_base_comms_real_iSendiRcv_noCudaAware(numArrays)
+
+      call copy_from_rcvBuffer_arrays_real(numArrays,arrays2comm)
+
+    end subroutine mpi_halo_atomic_update_real_arrays_iSendiRcv_noCudaAware
+   
 !####################################################################################
 !---------------------------- REAL-MIN -------------------------------------------
 
@@ -2526,6 +2617,21 @@ contains
       call copy_from_min_rcvBuffer_real(realField)
 
    end subroutine mpi_halo_atomic_min_update_real_get_fence
+
+   ! REAL MIN :: NoCudaAware ---------------------------------------------------
+   subroutine mpi_halo_atomic_min_update_real_iSendiRcv_noCudaAware(realField)
+      implicit none
+      real(rp), intent(inout) :: realField(:)
+      integer(4),parameter :: numArrays=1
+      !-----------------------------------------
+
+      call fill_sendBuffer_real(realField)
+
+      call mpi_base_comms_real_iSendiRcv_noCudaAware(numArrays)
+
+      call copy_from_min_rcvBuffer_real(realField)
+
+   end subroutine mpi_halo_atomic_min_update_real_iSendiRcv_noCudaAware
 
 !####################################################################################
 !---------------------------- REAL-MAX -------------------------------------------
@@ -2635,6 +2741,21 @@ contains
 
    end subroutine mpi_halo_atomic_max_update_real_get_fence
 
+   ! REAL MAX :: NoCudaAware ---------------------------------------------------
+   subroutine mpi_halo_atomic_max_update_real_iSendiRcv_noCudaAware(realField)
+      implicit none
+      real(rp), intent(inout) :: realField(:)
+      integer(4),parameter :: numArrays=1
+      !-----------------------------------------
+
+      call fill_sendBuffer_real(realField)
+
+      call mpi_base_comms_real_iSendiRcv_noCudaAware(numArrays)
+
+      call copy_from_max_rcvBuffer_real(realField)
+
+   end subroutine mpi_halo_atomic_max_update_real_iSendiRcv_noCudaAware
+
 !####################################################################################
 !####################################################################################
 !
@@ -2662,47 +2783,6 @@ contains
 
    end subroutine mpi_halo_atomic_update_real_onlybuffers
 !---------------------------------------------------------------------------------
-   subroutine mpi_halo_atomic_update_real_iSendiRcv_noCudaAware(realField)
-      implicit none
-      real(rp), intent(inout) :: realField(:)
-      integer(4),parameter :: numArrays=1
-      !-----------------------------------------
-
-      call fill_sendBuffer_real(realField)
-
-      call mpi_base_comms_real_iSendiRcv_noCudaAware(numArrays)
-
-      call copy_from_rcvBuffer_real(realField)
-
-   end subroutine mpi_halo_atomic_update_real_iSendiRcv_noCudaAware
-
-   subroutine mpi_halo_atomic_min_update_real_iSendiRcv_noCudaAware(realField)
-      implicit none
-      real(rp), intent(inout) :: realField(:)
-      integer(4),parameter :: numArrays=1
-      !-----------------------------------------
-
-      call fill_sendBuffer_real(realField)
-
-      call mpi_base_comms_real_iSendiRcv_noCudaAware(numArrays)
-
-      call copy_from_min_rcvBuffer_real(realField)
-
-   end subroutine mpi_halo_atomic_min_update_real_iSendiRcv_noCudaAware
-
-   subroutine mpi_halo_atomic_max_update_real_iSendiRcv_noCudaAware(realField)
-      implicit none
-      real(rp), intent(inout) :: realField(:)
-      integer(4),parameter :: numArrays=1
-      !-----------------------------------------
-
-      call fill_sendBuffer_real(realField)
-
-      call mpi_base_comms_real_iSendiRcv_noCudaAware(numArrays)
-
-      call copy_from_max_rcvBuffer_real(realField)
-
-   end subroutine mpi_halo_atomic_max_update_real_iSendiRcv_noCudaAware
 
    subroutine mpi_halo_atomic_update_real_sendRcv_noCudaAware(realField)
       implicit none
@@ -2745,47 +2825,6 @@ contains
       call copy_from_rcvBuffer_real(realField)
 
    end subroutine mpi_halo_atomic_update_real_get_fence_noCudaAware
-
-   subroutine mpi_halo_atomic_update_real_massEnerMom_iSendiRcv_noCudaAware(mass,ener,momentum)
-      implicit none
-      real(rp),intent(inout) :: mass(:),ener(:),momentum(:,:)
-      integer(4),parameter :: numArrays=5
-
-      call fill_sendBuffer_massEnerMom_real(mass,ener,momentum)
-
-      call mpi_base_comms_real_iSendiRcv_noCudaAware(numArrays)
-
-      call copy_from_rcvBuffer_massEnerMom_real(mass,ener,momentum)
-
-   end subroutine mpi_halo_atomic_update_real_massEnerMom_iSendiRcv_noCudaAware
-
-   subroutine mpi_halo_atomic_update_real_arrays_iSendiRcv_noCudaAware(numArrays,arrays2comm)
-      implicit none
-      integer(4),intent(in) :: numArrays
-      real(rp), intent(inout) :: arrays2comm(:,:)
-      !-----------------------------------------
-
-      call fill_sendBuffer_arrays_real(numArrays,arrays2comm)
-
-      call mpi_base_comms_real_iSendiRcv_noCudaAware(numArrays)
-
-      call copy_from_rcvBuffer_arrays_real(numArrays,arrays2comm)
-
-    end subroutine mpi_halo_atomic_update_real_arrays_iSendiRcv_noCudaAware
-
-   subroutine mpi_halo_atomic_update_int_iSendiRcv_noCudaAware(intField)
-      implicit none
-      integer(4), intent(inout) :: intField(:)
-      integer(4),parameter :: numArrays=1
-      !-----------------------------------------
-
-      call fill_sendBuffer_int(intField)
-
-      call mpi_base_comms_int_iSendiRcv_noCudaAware(numArrays)
-
-      call copy_from_rcvBuffer_int(intField)
-
-   end subroutine mpi_halo_atomic_update_int_iSendiRcv_noCudaAware
 
 !-----------------------------------------------------------------------------------------------------------------------
 !-----------------------------------------------------------------------------------------------------------------------
