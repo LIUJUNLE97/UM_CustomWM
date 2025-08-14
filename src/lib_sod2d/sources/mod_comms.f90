@@ -433,6 +433,10 @@ contains
       integer(4), intent(inout) :: intField(:)
       integer(4) :: i,iNodeL
 
+#ifdef AUTOCOMP
+      !$acc update host(intField(:))
+#endif
+
       !$acc parallel loop async(1)
       do i=1,numNodesToComm
          iNodeL = nodesToComm(i)
@@ -450,6 +454,10 @@ contains
       implicit none
       real(rp),intent(inout) :: realField(:)
       integer(4) :: i,iNodeL
+
+#ifdef AUTOCOMP
+      !$acc update host(realField(:))
+#endif
 
       !$acc parallel loop async(1)
       do i=1,numNodesToComm
@@ -469,6 +477,10 @@ contains
       integer(4),intent(in) :: numArrays
       real(rp),intent(inout) :: arrays2comm(:,:)
       integer(4) :: i,iArray,iNodeL
+
+#ifdef AUTOCOMP
+      !$acc update host(arrays2comm(:,:))
+#endif
 
       call nvtxStartRange("fillBuffer_arrays")
       !$acc parallel loop async(1)
@@ -492,6 +504,10 @@ contains
       real(rp),intent(in) :: mass(:),ener(:),momentum(:,:)
       integer(4) :: i,idime,iNodeL
       integer(4),parameter :: nArrays=5
+
+#ifdef AUTOCOMP
+      !$acc update host(momentum(:,:),mass(:),ener(:))
+#endif
 
       call nvtxStartRange("fillBuffer_async")
       !$acc parallel loop async(1)
