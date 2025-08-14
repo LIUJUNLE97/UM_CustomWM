@@ -9,10 +9,10 @@ module mod_comms
 
 !-- Select type of communication for mpi_atomic_updates
 #define _SENDRCV_ 0
-#define _ISENDIRCV_ 0
+#define _ISENDIRCV_ 1
 #define _PUTFENCE_ 0
 #define _GETFENCE_ 0
-#define _NOCUDAAWARE_ 1
+#define _NOCUDAAWARE_ 0
 #define _NCCL_ 0
 
 #ifdef AUTOCOMP
