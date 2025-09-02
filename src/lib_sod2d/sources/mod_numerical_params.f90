@@ -57,7 +57,7 @@ module mod_numerical_params
         !
         real(rp) :: nscbc_u_inf     = 1.0_rp
         real(rp) :: nscbc_p_inf     = 0.0_rp
-        real(rp) :: nscbc_gamma_inf = 1.0_rp
+        real(rp) :: nscbc_gamma_inf = 1.4_rp
         real(rp) :: nscbc_c_inf     = 1.0_rp
         real(rp) :: nscbc_rho_inf   = 1.0_rp
         real(rp) :: nscbc_Rgas_inf  = 1.0_rp

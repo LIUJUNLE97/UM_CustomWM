@@ -54,7 +54,7 @@ module mod_bc_routines
 
             if(mpi_size.ge.2) then
                call nvtxStartRange("MPI_comms_tI")
-               call mpi_halo_bnd_atomic_max_real_massEnerMom_iSendiRcv(aux_rho2(:),aux_E2(:),aux_q2(:,:))
+               call mpi_halo_bnd_atomic_real_massEnerMom(aux_rho2(:),aux_E2(:),aux_q2(:,:))
                call nvtxEndRange
             end if
 
