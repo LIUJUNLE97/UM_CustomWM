@@ -772,9 +772,9 @@ end subroutine CFDSolverBase_findFixPressure
       call load_hdf5_meshfile(this%meshFile_h5_full_name)
 
       ! init comms
-      call init_comms(this%useIntInComms,this%useRealInComms,1,5)
+      call init_comms(this%useIntInComms,this%useRealInComms,defaultCommBufferMultInt,defaultCommBufferMultReal)
       ! init comms boundaries
-      call init_comms_bnd(this%useIntInComms,this%useRealInComms,1,5)
+      call init_comms_bnd(this%useIntInComms,this%useRealInComms,defaultCommBndBufferMultInt,defaultCommBndBufferMultReal)
 
       if (isMeshBoundaries .and. this%saveSurfaceResults) then
          call set_hdf5_surface_meshFile_name(this%mesh_h5_file_path,this%mesh_h5_file_name,mpi_size,this%surface_meshFile_h5_full_name)

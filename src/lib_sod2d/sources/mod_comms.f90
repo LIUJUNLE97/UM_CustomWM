@@ -41,6 +41,10 @@ module mod_comms
    logical :: isInt=.false.,isReal=.false.,isIntWindow=.false.,isRealWindow=.false.
    logical :: isLockBarrier,isPSCWBarrier
 
+	! Default mult for array size in comms
+	integer(4), parameter :: defaultCommBufferMultInt = 1
+	integer(4), parameter :: defaultCommBufferMultReal = 5
+
 #ifdef NCCL_SUPPORT
    integer                        :: cuda_stat
    type(ncclResult)               :: nccl_stat
@@ -71,8 +75,8 @@ contains
       ! 5. NCCL
       !-----------------------
 
-      intBufferMult  = 1
-      realBufferMult = 1
+      intBufferMult  = defaultCommBufferMultInt
+      realBufferMult = defaultCommBufferMultReal
       initWindowPut = .false.
       initWindowGet = .false.
       commModeTest = 0

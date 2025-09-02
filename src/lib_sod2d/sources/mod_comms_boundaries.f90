@@ -26,6 +26,10 @@ module mod_comms_boundaries
 
    logical :: bnd_isInt,bnd_isReal
 
+	! Default mult for array size in comms
+	integer(4), parameter :: defaultCommBndBufferMultInt = 1
+	integer(4), parameter :: defaultCommBndBufferMultReal = 5
+
 #ifdef NCCL_SUPPORT
    integer                        :: cuda_bnd_stat
    type(ncclResult)               :: nccl_bnd_stat
@@ -43,8 +47,8 @@ contains
       integer(kind=mpi_address_kind) :: win_buffer_size
       logical :: useFenceFlags,useAssertNoCheckFlags,useLockBarrier
 
-      intBndBufferMult  = 1
-      realBndBufferMult = 1
+      intBndBufferMult  = defaultCommBndBufferMultInt
+      realBndBufferMult = defaultCommBndBufferMultReal
 
       if(present(intBndBufferMultIn)) then
          intBndBufferMult = intBndBufferMultIn

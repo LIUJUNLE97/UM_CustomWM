@@ -34,7 +34,7 @@ module mod_constants
 	integer(4), parameter :: max_num_saved_fields = 50
 
 	! No of max boundaries per elements (used in mesh_conversion_tool)
-	integer(4),parameter :: maxBoundsPerElem = 4
+	integer(4), parameter :: maxBoundsPerElem = 4
 
 	!
 	! Boundary Conditions Types
