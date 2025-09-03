@@ -42,6 +42,9 @@ module mod_arrays
       ! for scalars 
       real(rp), allocatable :: mu_e_Yk(:,:,:), eta_Yk(:,:,:), Yk(:,:,:), Yk_buffer(:,:)
 
+      ! Boundary velocities from custom wall model  ! UMAIR WM
+      real(rp), allocatable :: u_wall_custom(:,:)
+
 end module mod_arrays
 
 module CFDSolverBase_mod
@@ -1297,6 +1300,14 @@ end subroutine CFDSolverBase_findFixPressure
          !$acc kernels
          zo(:) = 0.0_rp
          ad(:) = 0
+         !$acc end kernels
+      end if
+
+      if(flag_type_wmles==wmles_type_custom) then      ! UMAIR WM
+         allocate(u_wall_custom(numNodesRankPar,ndime))
+         !$acc enter data create(u_wall_custom(:,:))
+         !$acc kernels
+         u_wall_custom(:,:) = 0.0_rp
          !$acc end kernels
       end if
 

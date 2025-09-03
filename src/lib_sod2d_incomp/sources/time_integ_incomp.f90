@@ -89,8 +89,8 @@ module time_integ_incomp
                         point2elem,lnbn_nodes,lelpn,dlxigp_ip,xgp,atoIJK,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,maskMapped,leviCivi,&
                         ppow,connec,Ngp,dNgp,coord,wgp,He,HeJ,Ml,invMl,gpvol,dt,helem,helem_l,Rgas,gamma_gas,Cp,Prt, &
                         rho,u,q,pr,E,Tem,csound,machno,e_int,eta,mu_e,mu_sgs,kres,etot,au,ax1,ax2,ax3,lpoin_w,lpoin_o,mu_fluid,mu_factor,mue_l, &
-                        ndof,nbnodes,ldof,lbnodes,bound,bou_codes,bou_codes_nodes,numBouCodes,bouCodes2BCType,&     ! Optional args
-                        listBoundsWM,wgp_b,bounorm,normalsAtNodes,u_buffer,tauw,source_term,walave_u,walave_pr,zo)  ! Optional args
+                        ndof,nbnodes,ldof,lbnodes,bound,bou_codes,bou_codes_nodes,numBouCodes,bouCodes2BCType,&                     ! Optional args
+                        listBoundsWM,wgp_b,bounorm,normalsAtNodes,u_buffer,tauw,source_term,walave_u,walave_pr,zo,u_wall_custom)    ! Optional args ! UMAIR WM
 
             implicit none
 
@@ -142,6 +142,7 @@ module time_integ_incomp
             real(rp), optional,   intent(inout) :: source_term(npoin,ndime)
             real(rp), optional,   intent(in)    :: walave_u(npoin,ndime),walave_pr(npoin)
             real(rp), optional,   intent(in)    :: zo(npoin)
+            real(rp), optional,   intent(inout) :: u_wall_custom(npoin,ndime)   ! UMAIR WM
             integer(4)                          :: istep,ipoin,idime,icode,iPer,ipoin_w
 
             call nvtxStartRange("AB2 init")
@@ -275,10 +276,10 @@ module time_integ_incomp
                         call evalWallModelThinBLFit(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_codes,&
                            bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol, mu_fluid,&
                            rho(:,1),walave_u(:,:),gradP,tauw,Rwmles)
-                     else if(flag_type_wmles == wmles_type_custom) then
-                        call evalWallModelReichardt(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_codes,&
+                     else if(flag_type_wmles == wmles_type_custom) then  ! UMAIR WM                                           
+                        call evalWallModelCustom(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_codes,&
                            bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol, mu_fluid,&
-                           rho(:,1),walave_u(:,:),u_buffer,tauw,Rwmles)      
+                           rho(:,1),walave_u(:,:),u_wall_custom(:,:),tauw,Rwmles)      
                      end if
                   end if
                   call nvtxEndRange
@@ -336,7 +337,7 @@ module time_integ_incomp
 
             if (noBoundaries .eqv. .false.) then
                if(isMappedFaces.and.isMeshPeriodic) call copy_periodicNodes_for_mappedInlet_incomp(u(:,:,2))
-               call temporary_bc_routine_dirichlet_prim_incomp(npoin,nboun,bou_codes_nodes,lnbn_nodes,normalsAtNodes,u(:,:,2),u_buffer) 
+               call temporary_bc_routine_dirichlet_prim_incomp(npoin,nboun,bou_codes_nodes,lnbn_nodes,normalsAtNodes,u(:,:,2),u_buffer,u_wall_custom) ! UMAIR WM 
             end if
             if (flag_buffer_on .eqv. .true.) call updateBuffer_incomp(npoin,npoin_w,coord,lpoin_w,maskMapped,u(:,:,2),u_buffer)
 
@@ -389,16 +390,16 @@ module time_integ_incomp
                         
             if (noBoundaries .eqv. .false.) then
                if(isMappedFaces.and.isMeshPeriodic) call copy_periodicNodes_for_mappedInlet_incomp(u(:,:,2))
-               call temporary_bc_routine_dirichlet_prim_incomp(npoin,nboun,bou_codes_nodes,lnbn_nodes,normalsAtNodes,u(:,:,2),u_buffer) 
+               call temporary_bc_routine_dirichlet_prim_incomp(npoin,nboun,bou_codes_nodes,lnbn_nodes,normalsAtNodes,u(:,:,2),u_buffer,u_wall_custom)  ! UMAIR WM 
             end if
 
             call conjGrad_veloc_incomp(igtime,1.0_rp/gamma0,save_logFile_next,noBoundaries,dt,nelem,npoin,npoin_w,npoin_o,nboun,connec,lpoin_w,lpoin_o,&
                                        invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,dlxigp_ip,He,gpvol,Ngp,dNgp,Ml,helem,mu_fluid,mu_e,mu_sgs,u(:,:,1),u(:,:,2),&
-                                       bou_codes_nodes,normalsAtNodes,u_buffer)
+                                       bou_codes_nodes,normalsAtNodes,u_buffer,u_wall_custom) ! UMAIR WM
 
             if (noBoundaries .eqv. .false.) then
                if(isMappedFaces.and.isMeshPeriodic) call copy_periodicNodes_for_mappedInlet_incomp(u(:,:,2))
-               call temporary_bc_routine_dirichlet_prim_incomp(npoin,nboun,bou_codes_nodes,lnbn_nodes,normalsAtNodes,u(:,:,2),u_buffer)
+               call temporary_bc_routine_dirichlet_prim_incomp(npoin,nboun,bou_codes_nodes,lnbn_nodes,normalsAtNodes,u(:,:,2),u_buffer,u_wall_custom)  ! UMAIR WM 
                !$acc kernels
                aux_omega(:,:,3) = aux_omega(:,:,1)
                aux_omega(:,:,1) = aux_omega(:,:,2)

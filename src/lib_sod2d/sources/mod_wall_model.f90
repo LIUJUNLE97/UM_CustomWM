@@ -676,7 +676,7 @@ contains
 
    ! UMAIR WM
    subroutine evalWallModelCustom(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_code, &
-         bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol,mu_fluid,rho,ui,u_buffer,tauw,Rdiff,fact)
+         bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol,mu_fluid,rho,ui,u_wall_custom,tauw,Rdiff,fact)
 
       implicit none
 
@@ -688,7 +688,8 @@ contains
       real(rp),   intent(in)     :: dlxigp_ip(ngaus,ndime,porder+1), He(ndime,ndime,ngaus,nelem)
       real(rp),   intent(in)     :: rho(npoin),ui(npoin,ndime),mu_fluid(npoin)
       real(rp),   intent(in)     :: coord(npoin,ndime), gpvol(1,ngaus,nelem)
-      real(rp),   intent(inout)  :: tauw(npoin,ndime), Rdiff(npoin,ndime),u_buffer(npoin,ndime)
+      real(rp),   intent(inout)  :: tauw(npoin,ndime), Rdiff(npoin,ndime)
+      real(rp),   intent(inout)  :: u_wall_custom(npoin,ndime)
       real(rp), optional, intent(in)  :: fact
       
       ! Local Variables
@@ -782,28 +783,28 @@ contains
             Uwall_n = auxvn / (1.0_rp + delta / Ls_n) ! This will always blows off as Ls_n is zero
 
             ! If these velocity components are needed in the BC then it would be 
-            ! better to store them in u_buffer, so that they can be used directly
+            ! better to store them in u_wall_custom, so that they can be used directly
             ! in the mod_bc_routines_incomp.f90
 
             !*** Have to verify this part ***!
             if(type_ijk .eq. 1) then
                isoI = iex(iBound,igaus)
                point(1:ndime) = coord(connec(iElem,invAtoIJK(isoI,isoJJ,isoKK)),1:ndime)
-               u_buffer(connec(iElem,invAtoIJK(isoI,isoJJ,isoKK)),1) = Uwall_n
-               u_buffer(connec(iElem,invAtoIJK(isoI,isoJJ,isoKK)),2) = Uwall_t
-               u_buffer(connec(iElem,invAtoIJK(isoI,isoJJ,isoKK)),3) = Uwall_t
+               u_wall_custom(connec(iElem,invAtoIJK(isoI,isoJJ,isoKK)),1) = Uwall_n
+               u_wall_custom(connec(iElem,invAtoIJK(isoI,isoJJ,isoKK)),2) = Uwall_t
+               u_wall_custom(connec(iElem,invAtoIJK(isoI,isoJJ,isoKK)),3) = Uwall_t
             else if(type_ijk .eq. 2) then
                isoJ = iex(iBound,igaus)
                point(1:ndime) = coord(connec(iElem,invAtoIJK(isoII,isoJ,isoKK)),1:ndime)
-               u_buffer(connec(iElem,invAtoIJK(isoII,isoJ,isoKK)),1) = Uwall_t
-               u_buffer(connec(iElem,invAtoIJK(isoII,isoJ,isoKK)),2) = Uwall_n
-               u_buffer(connec(iElem,invAtoIJK(isoII,isoJ,isoKK)),3) = Uwall_t
+               u_wall_custom(connec(iElem,invAtoIJK(isoII,isoJ,isoKK)),1) = Uwall_t
+               u_wall_custom(connec(iElem,invAtoIJK(isoII,isoJ,isoKK)),2) = Uwall_n
+               u_wall_custom(connec(iElem,invAtoIJK(isoII,isoJ,isoKK)),3) = Uwall_t
             else 
                isoK = iex(iBound,igaus)
                point(1:ndime) = coord(connec(iElem,invAtoIJK(isoII,isoJJ,isoK)),1:ndime)
-               u_buffer(connec(iElem,invAtoIJK(isoII,isoJJ,isoK)),1) = Uwall_t
-               u_buffer(connec(iElem,invAtoIJK(isoII,isoJJ,isoK)),2) = Uwall_t
-               u_buffer(connec(iElem,invAtoIJK(isoII,isoJJ,isoK)),3) = Uwall_n
+               u_wall_custom(connec(iElem,invAtoIJK(isoII,isoJJ,isoK)),1) = Uwall_t
+               u_wall_custom(connec(iElem,invAtoIJK(isoII,isoJJ,isoK)),2) = Uwall_t
+               u_wall_custom(connec(iElem,invAtoIJK(isoII,isoJJ,isoK)),3) = Uwall_n
             end if    
 
             tmag = mu_star*Uwall_t/Ls_t
