@@ -773,7 +773,7 @@ contains
             ul = sqrt(tvelo(1)*tvelo(1) + tvelo(2)*tvelo(2) +  tvelo(3)*tvelo(3))
 
             delta = y
-            dVplus = (1.0_rp / kappa) * log(u_star / mu) + Dplus
+            dVplus = (1.0_rp / kappa) * log(mu_star / mu) + Dplus
             Ls = Cs * delta * dVplus
             Ls_t = Cs_t * Ls
             Ls_n = Cs_n * Ls ! Cs_n = 0 *** This needs to change!
