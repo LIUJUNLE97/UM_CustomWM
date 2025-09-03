@@ -676,7 +676,8 @@ contains
 
    ! UMAIR WM
    subroutine evalWallModelCustom(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_code, &
-         bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol,mu_fluid,mu_sgs,rho,ui,u_wall_custom,tauw,Rdiff,fact)
+         bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol,mu_fluid,mu_sgs, &
+         rho,ui,u_wall_custom,tauw,Rdiff,fact)
 
       implicit none
 
@@ -707,7 +708,7 @@ contains
       real(rp) :: delta, dVplus, Ls, Ls_t, Ls_n, Uwall_t, Uwall_n, mu, mu_t, mu_star
 
       ! The ui that is used here is walave_u that is updated in CFDSolverBase as follows:
-      !      dtfact = this%dt/(this%dt+period_walave)            (period_walave=20 by default. Why?)
+      !      dtfact = this%dt/(this%dt+period_walave)  (period_walave=20 by default. Why?)
       !      avwei  = 1.0_rp - dtfact
       !      walave_u(:,:) = dtfact*u(:,:,2) + avwei*walave_u(:,:)
       ! Do we need to use walave_u here? What is the difference?
@@ -739,22 +740,20 @@ contains
             if(type_ijk .eq. 1) then
                isoI = iex(iBound,igaus)
                point(1:ndime) = coord(connec(iElem,invAtoIJK(isoI,isoJJ,isoKK)),1:ndime)
-               uiex(1:ndime) = ui(connec(iElem,invAtoIJK(isoI,isoJJ,isoKK)),1:ndime)
-               mu_t = mu_sgs(iElem,invAtoIJK(isoI,isoJJ,isoKK)) 
+               uiex(1:ndime) = ui(connec(iElem,invAtoIJK(isoI,isoJJ,isoKK)),1:ndime) 
             else if(type_ijk .eq. 2) then
                isoJ = iex(iBound,igaus)
                point(1:ndime) = coord(connec(iElem,invAtoIJK(isoII,isoJ,isoKK)),1:ndime)
                uiex(1:ndime) = ui(connec(iElem,invAtoIJK(isoII,isoJ,isoKK)),1:ndime)
-               mu_t = mu_sgs(iElem,invAtoIJK(isoII,isoJ,isoKK)) 
             else 
                isoK = iex(iBound,igaus)
                point(1:ndime) = coord(connec(iElem,invAtoIJK(isoII,isoJJ,isoK)),1:ndime)
                uiex(1:ndime) = ui(connec(iElem,invAtoIJK(isoII,isoJJ,isoK)),1:ndime)
-               mu_t = mu_sgs(iElem,invAtoIJK(isoII,isoJJ,isoK)) 
             end if          
 
             rhol = rho(bound(iBound,igaus))
             mu   = mu_fluid(bound(iBound,igaus))
+            mu_t = mu_sgs(iElem,jgaus)
             mu_star = mu + mu_t
 
             pointF(1:ndime) = 0.0_rp
@@ -776,41 +775,34 @@ contains
             dVplus = (1.0_rp / kappa) * log(mu_star / mu) + Dplus
             Ls = Cs * delta * dVplus
             Ls_t = Cs_t * Ls
-            Ls_n = Cs_n * Ls ! Cs_n = 0 *** This needs to change!
-
-            tmag = mu_star/Ls_t
-
-            Uwall_n = auxvn*Ls_n / (Ls_n + delta)     
-
-            ! If these velocity components are needed in the BC then it would be 
-            ! better to store them in u_wall_custom, so that they can be used directly
-            ! in the mod_bc_routines_incomp.f90
+            Ls_n = Cs_n * Ls
+            tmag = mu_star / Ls_t
+            Uwall_n = auxvn * Ls_n / (Ls_n + delta)     
 
             !*** Have to verify this part ***!
-            if(type_ijk .eq. 1) then
-               isoI = iex(iBound,igaus)
-               point(1:ndime) = coord(connec(iElem,invAtoIJK(isoI,isoJJ,isoKK)),1:ndime)
-               u_wall_custom(connec(iElem,invAtoIJK(isoI,isoJJ,isoKK)),1) = Uwall_n
-               u_wall_custom(connec(iElem,invAtoIJK(isoI,isoJJ,isoKK)),2) = tvelo(2)
-               u_wall_custom(connec(iElem,invAtoIJK(isoI,isoJJ,isoKK)),3) = tvelo(3)
-            else if(type_ijk .eq. 2) then
-               isoJ = iex(iBound,igaus)
-               point(1:ndime) = coord(connec(iElem,invAtoIJK(isoII,isoJ,isoKK)),1:ndime)
-               u_wall_custom(connec(iElem,invAtoIJK(isoII,isoJ,isoKK)),1) = tvelo(1)
-               u_wall_custom(connec(iElem,invAtoIJK(isoII,isoJ,isoKK)),2) = Uwall_n
-               u_wall_custom(connec(iElem,invAtoIJK(isoII,isoJ,isoKK)),3) = tvelo(3)
-            else 
-               isoK = iex(iBound,igaus)
-               point(1:ndime) = coord(connec(iElem,invAtoIJK(isoII,isoJJ,isoK)),1:ndime)
-               u_wall_custom(connec(iElem,invAtoIJK(isoII,isoJJ,isoK)),1) = tvelo(1)
-               u_wall_custom(connec(iElem,invAtoIJK(isoII,isoJJ,isoK)),2) = tvelo(2)
-               u_wall_custom(connec(iElem,invAtoIJK(isoII,isoJJ,isoK)),3) = Uwall_n
-            end if    
+            ! I am getting segmentation fault here !
+            ! Need to find correct mapping for u_wall_custom !
+            ! if(type_ijk .eq. 1) then
+            !    isoI = iex(iBound,igaus)
+            !    u_wall_custom(connec(iElem,invAtoIJK(isoI,isoJJ,isoKK)),1) = Uwall_n
+            !    u_wall_custom(connec(iElem,invAtoIJK(isoI,isoJJ,isoKK)),2) = tvelo(2)
+            !    u_wall_custom(connec(iElem,invAtoIJK(isoI,isoJJ,isoKK)),3) = tvelo(3)
+            ! else if(type_ijk .eq. 2) then
+            !    isoJ = iex(iBound,igaus)
+            !    u_wall_custom(connec(iElem,invAtoIJK(isoII,isoJ,isoKK)),1) = tvelo(1)
+            !    u_wall_custom(connec(iElem,invAtoIJK(isoII,isoJ,isoKK)),2) = Uwall_n
+            !    u_wall_custom(connec(iElem,invAtoIJK(isoII,isoJ,isoKK)),3) = tvelo(3)
+            ! else 
+            !    isoK = iex(iBound,igaus)
+            !    u_wall_custom(connec(iElem,invAtoIJK(isoII,isoJJ,isoK)),1) = tvelo(1)
+            !    u_wall_custom(connec(iElem,invAtoIJK(isoII,isoJJ,isoK)),2) = tvelo(2)
+            !    u_wall_custom(connec(iElem,invAtoIJK(isoII,isoJJ,isoK)),3) = Uwall_n
+            ! end if    
 
             aux(1) = bnorm((igaus-1)*ndime+1)
             aux(2) = bnorm((igaus-1)*ndime+2)
             aux(3) = bnorm((igaus-1)*ndime+3)
-            auxmag = sqrt(aux(1)*aux(1) + aux(2)*aux(2)  +  aux(3)*aux(3))
+            auxmag = sqrt(aux(1)*aux(1) + aux(2)*aux(2) + aux(3)*aux(3))
             !$acc loop seq
             do idime = 1,ndime
                !$acc atomic update
