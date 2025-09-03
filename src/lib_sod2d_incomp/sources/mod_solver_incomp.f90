@@ -105,7 +105,7 @@ module mod_solver_incomp
             end do
             !$acc end parallel loop            
             if (noBoundaries .eqv. .false.) then
-               call temporary_bc_routine_dirichlet_prim_residual_incomp(npoin,nboun,bou_codes_nodes,normalsAtNodes,r0_u,u_buffer,u_wall_custom)
+               call temporary_bc_routine_dirichlet_prim_residual_incomp(npoin,nboun,bou_codes_nodes,normalsAtNodes,r0_u,u_buffer,u_wall_custom) ! UMAIR WM 
             end if            
             !$acc parallel loop
             do ipoin = 1,npoin_w
@@ -186,7 +186,7 @@ module mod_solver_incomp
                end do
                !$acc end parallel loop
                if (noBoundaries .eqv. .false.) then
-                  call temporary_bc_routine_dirichlet_prim_residual_incomp(npoin,nboun,bou_codes_nodes,normalsAtNodes,r0_u,u_buffer,u_wall_custom)
+                  call temporary_bc_routine_dirichlet_prim_residual_incomp(npoin,nboun,bou_codes_nodes,normalsAtNodes,r0_u,u_buffer,u_wall_custom) ! UMAIR WM
                end if
                !$acc parallel loop
                do ipoin = 1,npoin_w
