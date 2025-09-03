@@ -278,7 +278,7 @@ module time_integ_incomp
                            rho(:,1),walave_u(:,:),gradP,tauw,Rwmles)
                      else if(flag_type_wmles == wmles_type_custom) then  ! UMAIR WM                                           
                         call evalWallModelCustom(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_codes,&
-                           bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol, mu_fluid,&
+                           bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol, mu_fluid, mu_sgs,&
                            rho(:,1),walave_u(:,:),u_wall_custom(:,:),tauw,Rwmles)      
                      end if
                   end if

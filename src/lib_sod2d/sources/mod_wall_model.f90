@@ -676,7 +676,7 @@ contains
 
    ! UMAIR WM
    subroutine evalWallModelCustom(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_code, &
-         bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol,mu_fluid,rho,ui,u_wall_custom,tauw,Rdiff,fact)
+         bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol,mu_fluid,mu_sgs,rho,ui,u_wall_custom,tauw,Rdiff,fact)
 
       implicit none
 
@@ -686,7 +686,7 @@ contains
       real(rp),   intent(in)     :: wgp_b(npbou), bounorm(nboun,ndime*npbou),normalsAtNodes(npoin,ndime)
       integer(4), intent(in)     :: invAtoIJK(porder+1,porder+1,porder+1), gmshAtoI(nnode), gmshAtoJ(nnode), gmshAtoK(nnode)
       real(rp),   intent(in)     :: dlxigp_ip(ngaus,ndime,porder+1), He(ndime,ndime,ngaus,nelem)
-      real(rp),   intent(in)     :: rho(npoin),ui(npoin,ndime),mu_fluid(npoin)
+      real(rp),   intent(in)     :: rho(npoin),ui(npoin,ndime),mu_fluid(npoin),mu_sgs(nelem,ngaus)
       real(rp),   intent(in)     :: coord(npoin,ndime), gpvol(1,ngaus,nelem)
       real(rp),   intent(inout)  :: tauw(npoin,ndime), Rdiff(npoin,ndime)
       real(rp),   intent(inout)  :: u_wall_custom(npoin,ndime)
@@ -740,20 +740,21 @@ contains
                isoI = iex(iBound,igaus)
                point(1:ndime) = coord(connec(iElem,invAtoIJK(isoI,isoJJ,isoKK)),1:ndime)
                uiex(1:ndime) = ui(connec(iElem,invAtoIJK(isoI,isoJJ,isoKK)),1:ndime)
+               mu_t = mu_sgs(iElem,invAtoIJK(isoI,isoJJ,isoKK)) 
             else if(type_ijk .eq. 2) then
                isoJ = iex(iBound,igaus)
                point(1:ndime) = coord(connec(iElem,invAtoIJK(isoII,isoJ,isoKK)),1:ndime)
                uiex(1:ndime) = ui(connec(iElem,invAtoIJK(isoII,isoJ,isoKK)),1:ndime)
+               mu_t = mu_sgs(iElem,invAtoIJK(isoII,isoJ,isoKK)) 
             else 
                isoK = iex(iBound,igaus)
                point(1:ndime) = coord(connec(iElem,invAtoIJK(isoII,isoJJ,isoK)),1:ndime)
                uiex(1:ndime) = ui(connec(iElem,invAtoIJK(isoII,isoJJ,isoK)),1:ndime)
+               mu_t = mu_sgs(iElem,invAtoIJK(isoII,isoJJ,isoK)) 
             end if          
 
             rhol = rho(bound(iBound,igaus))
             mu   = mu_fluid(bound(iBound,igaus))
-            mu_t = mu_fluid(bound(iBound,igaus))
-            ! mu_t = mu_turbulent(bound(iBound,igaus)) ! Where does mu_turbulent comes from? I don't see it anywhere in the code!
             mu_star = mu + mu_t
 
             pointF(1:ndime) = 0.0_rp
@@ -771,16 +772,15 @@ contains
                tvelo(idime) = uiex(idime) - auxvn*normalF(idime)
             end do
 
-            ul = sqrt(tvelo(1)*tvelo(1) + tvelo(2)*tvelo(2) +  tvelo(3)*tvelo(3))
-
             delta = y
             dVplus = (1.0_rp / kappa) * log(mu_star / mu) + Dplus
             Ls = Cs * delta * dVplus
             Ls_t = Cs_t * Ls
             Ls_n = Cs_n * Ls ! Cs_n = 0 *** This needs to change!
 
-            Uwall_t = ul / (1.0_rp + delta / Ls_t)    ! This part is not in the PDF
-            Uwall_n = auxvn / (1.0_rp + delta / Ls_n) ! This will always blows off as Ls_n is zero
+            tmag = mu_star/Ls_t
+
+            Uwall_n = auxvn*Ls_n / (Ls_n + delta)     
 
             ! If these velocity components are needed in the BC then it would be 
             ! better to store them in u_wall_custom, so that they can be used directly
@@ -791,23 +791,21 @@ contains
                isoI = iex(iBound,igaus)
                point(1:ndime) = coord(connec(iElem,invAtoIJK(isoI,isoJJ,isoKK)),1:ndime)
                u_wall_custom(connec(iElem,invAtoIJK(isoI,isoJJ,isoKK)),1) = Uwall_n
-               u_wall_custom(connec(iElem,invAtoIJK(isoI,isoJJ,isoKK)),2) = Uwall_t
-               u_wall_custom(connec(iElem,invAtoIJK(isoI,isoJJ,isoKK)),3) = Uwall_t
+               u_wall_custom(connec(iElem,invAtoIJK(isoI,isoJJ,isoKK)),2) = tvelo(2)
+               u_wall_custom(connec(iElem,invAtoIJK(isoI,isoJJ,isoKK)),3) = tvelo(3)
             else if(type_ijk .eq. 2) then
                isoJ = iex(iBound,igaus)
                point(1:ndime) = coord(connec(iElem,invAtoIJK(isoII,isoJ,isoKK)),1:ndime)
-               u_wall_custom(connec(iElem,invAtoIJK(isoII,isoJ,isoKK)),1) = Uwall_t
+               u_wall_custom(connec(iElem,invAtoIJK(isoII,isoJ,isoKK)),1) = tvelo(1)
                u_wall_custom(connec(iElem,invAtoIJK(isoII,isoJ,isoKK)),2) = Uwall_n
-               u_wall_custom(connec(iElem,invAtoIJK(isoII,isoJ,isoKK)),3) = Uwall_t
+               u_wall_custom(connec(iElem,invAtoIJK(isoII,isoJ,isoKK)),3) = tvelo(3)
             else 
                isoK = iex(iBound,igaus)
                point(1:ndime) = coord(connec(iElem,invAtoIJK(isoII,isoJJ,isoK)),1:ndime)
-               u_wall_custom(connec(iElem,invAtoIJK(isoII,isoJJ,isoK)),1) = Uwall_t
-               u_wall_custom(connec(iElem,invAtoIJK(isoII,isoJJ,isoK)),2) = Uwall_t
+               u_wall_custom(connec(iElem,invAtoIJK(isoII,isoJJ,isoK)),1) = tvelo(1)
+               u_wall_custom(connec(iElem,invAtoIJK(isoII,isoJJ,isoK)),2) = tvelo(2)
                u_wall_custom(connec(iElem,invAtoIJK(isoII,isoJJ,isoK)),3) = Uwall_n
             end if    
-
-            tmag = mu_star*Uwall_t/Ls_t
 
             aux(1) = bnorm((igaus-1)*ndime+1)
             aux(2) = bnorm((igaus-1)*ndime+2)
