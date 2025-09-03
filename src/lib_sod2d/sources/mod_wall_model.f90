@@ -703,7 +703,7 @@ contains
       real(rp)      :: aux_fact = 1.0_rp
 
       ! Wall Model Stuff
-      real(rp) :: delta, dVplus, Ls, Ls_t, Ls_n, Uwall_t, Uwall_n
+      real(rp) :: delta, dVplus, Ls, Ls_t, Ls_n, Uwall_t, Uwall_n, mu, mu_t, mu_star
 
       ! The ui that is used here is walave_u that is updated in CFDSolverBase as follows:
       !      dtfact = this%dt/(this%dt+period_walave)            (period_walave=20 by default. Why?)
@@ -751,7 +751,9 @@ contains
 
             rhol = rho(bound(iBound,igaus))
             mu   = mu_fluid(bound(iBound,igaus))
-            mu_t = mu_turbulent(bound(iBound,igaus)) ! Where does mu_t comes from? I don't see it anywhere in the code!
+            mu_t = mu_fluid(bound(iBound,igaus))
+            ! mu_t = mu_turbulent(bound(iBound,igaus)) ! Where does mu_turbulent comes from? I don't see it anywhere in the code!
+            mu_star = mu + mu_t
 
             pointF(1:ndime) = 0.0_rp
             normalF(1:ndime) = 0.0_rp
@@ -762,7 +764,6 @@ contains
             end do
 
             y = abs(normalF(1)*(point(1)-pointF(1)) + normalF(2)*(point(2)-pointF(2)) + normalF(3)*(point(3)-pointF(3)))
-            delta = y
             auxvn = (normalF(1)*uiex(1) + normalF(2)*uiex(2) + normalF(3)*uiex(3))
             !$acc loop seq
             do idime = 1,ndime     
@@ -770,15 +771,15 @@ contains
             end do
 
             ul = sqrt(tvelo(1)*tvelo(1) + tvelo(2)*tvelo(2) +  tvelo(3)*tvelo(3))
-            mu_star = mu + max(mu_t, 0.0_rp)
 
+            delta = y
             dVplus = (1.0_rp / kappa) * log(u_star / mu) + Dplus
             Ls = Cs * delta * dVplus
             Ls_t = Cs_t * Ls
             Ls_n = Cs_n * Ls ! Cs_n = 0 *** This needs to change!
 
-            Uwall_t = ul / (1.0_rp + y / Ls_t)    ! This part is not in the PDF
-            Uwall_n = auxvn / (1.0_rp + y / Ls_n) ! This will always blows off as Ls_n is zero
+            Uwall_t = ul / (1.0_rp + delta / Ls_t)    ! This part is not in the PDF
+            Uwall_n = auxvn / (1.0_rp + delta / Ls_n) ! This will always blows off as Ls_n is zero
 
             ! If these velocity components are needed in the BC then it would be 
             ! better to store them in u_buffer, so that they can be used directly
