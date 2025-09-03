@@ -39,34 +39,36 @@ module mod_constants
 	!
 	! Boundary Conditions Types
 	!
-	integer(4), parameter :: bc_type_far_field            = 1
-	integer(4), parameter :: bc_type_far_field_supersonic = 2
-	integer(4), parameter :: bc_type_internal_intake      = 3
-	integer(4), parameter :: bc_type_recirculation_inlet  = 4
-	integer(4), parameter :: bc_type_unsteady_inlet       = 5
-	integer(4), parameter :: bc_type_outlet_incomp        = 6
-	integer(4), parameter :: bc_type_outlet_supersonic    = 7
-	integer(4), parameter :: bc_type_non_slip_adiabatic   = 8
-	integer(4), parameter :: bc_type_non_slip_unsteady    = 9
-	integer(4), parameter :: bc_type_non_slip_hot         = 10
-	integer(4), parameter :: bc_type_non_slip_cold        = 11
-	integer(4), parameter :: bc_type_non_slip_isothermal  = 12
-	integer(4), parameter :: bc_type_symmetry			  = 13
-	integer(4), parameter :: bc_type_slip_adiabatic       = 14
-	integer(4), parameter :: bc_type_slip_isothermal      = 15
-	integer(4), parameter :: bc_type_slip_wall_model      = 16
-	integer(4), parameter :: bc_type_slip_wall_model_iso  = 17
-	integer(4), parameter :: bc_type_slip_atmosphere      = 18
-	integer(4), parameter :: bc_type_far_field_SB         = 19
+	integer(4), parameter :: bc_type_far_field            	= 1
+	integer(4), parameter :: bc_type_far_field_supersonic 	= 2
+	integer(4), parameter :: bc_type_internal_intake      	= 3
+	integer(4), parameter :: bc_type_recirculation_inlet  	= 4
+	integer(4), parameter :: bc_type_unsteady_inlet       	= 5
+	integer(4), parameter :: bc_type_outlet_incomp        	= 6
+	integer(4), parameter :: bc_type_outlet_supersonic    	= 7
+	integer(4), parameter :: bc_type_non_slip_adiabatic   	= 8
+	integer(4), parameter :: bc_type_non_slip_unsteady    	= 9
+	integer(4), parameter :: bc_type_non_slip_hot         	= 10
+	integer(4), parameter :: bc_type_non_slip_cold        	= 11
+	integer(4), parameter :: bc_type_non_slip_isothermal  	= 12
+	integer(4), parameter :: bc_type_symmetry			  	= 13
+	integer(4), parameter :: bc_type_slip_adiabatic       	= 14
+	integer(4), parameter :: bc_type_slip_isothermal      	= 15
+	integer(4), parameter :: bc_type_slip_wall_model      	= 16
+	integer(4), parameter :: bc_type_slip_wall_model_iso  	= 17
+	integer(4), parameter :: bc_type_slip_atmosphere      	= 18
+	integer(4), parameter :: bc_type_far_field_SB         	= 19
+	integer(4), parameter :: bc_type_slip_wall_model_custom = 20 ! UMAIR WM
 
 	!
 	! Type of wall models
 	!
-	integer(4), parameter :: wmles_type_reichardt      = 1
-	integer(4), parameter :: wmles_type_abl       	   = 2
-	integer(4), parameter :: wmles_type_reichardt_hwm  = 3
-	integer(4), parameter :: wmles_type_thinBL_fit     = 4
-	integer(4), parameter :: wmles_type_thinBL_fit_hwm = 5
+	integer(4), parameter :: wmles_type_reichardt      	= 1
+	integer(4), parameter :: wmles_type_abl       	   	= 2
+	integer(4), parameter :: wmles_type_reichardt_hwm  	= 3
+	integer(4), parameter :: wmles_type_thinBL_fit     	= 4
+	integer(4), parameter :: wmles_type_thinBL_fit_hwm 	= 5
+	integer(4), parameter :: wmles_type_custom 			= 6 ! UMAIR WM
 
 	!
 	! Types of implicit solvers

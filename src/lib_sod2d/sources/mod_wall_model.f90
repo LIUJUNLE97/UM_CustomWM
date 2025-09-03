@@ -672,6 +672,158 @@ contains
       end do
       !$acc end parallel loop
 
-end subroutine evalWallModelThinBLFit
+   end subroutine evalWallModelThinBLFit
+
+   ! UMAIR WM
+   subroutine evalWallModelCustom(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_code, &
+         bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol,mu_fluid,rho,ui,u_buffer,tauw,Rdiff,fact)
+
+      implicit none
+
+      integer(4), intent(in)     :: numBoundsWM,listBoundsWM(numBoundsWM)
+      integer(4), intent(in)     :: npoin,nboun,bound(nboun,npbou),bou_code(nboun)
+      integer(4), intent(in)     :: nelem,connec(nelem,nnode),point2elem(npoin)
+      real(rp),   intent(in)     :: wgp_b(npbou), bounorm(nboun,ndime*npbou),normalsAtNodes(npoin,ndime)
+      integer(4), intent(in)     :: invAtoIJK(porder+1,porder+1,porder+1), gmshAtoI(nnode), gmshAtoJ(nnode), gmshAtoK(nnode)
+      real(rp),   intent(in)     :: dlxigp_ip(ngaus,ndime,porder+1), He(ndime,ndime,ngaus,nelem)
+      real(rp),   intent(in)     :: rho(npoin),ui(npoin,ndime),mu_fluid(npoin)
+      real(rp),   intent(in)     :: coord(npoin,ndime), gpvol(1,ngaus,nelem)
+      real(rp),   intent(inout)  :: tauw(npoin,ndime), Rdiff(npoin,ndime),u_buffer(npoin,ndime)
+      real(rp), optional, intent(in)  :: fact
+      
+      ! Local Variables
+      real(rp)      :: tau(ndime,ndime)
+      integer(4)    :: iBound,iElem,idime,igaus,iAux
+      real(rp)      :: bnorm(npbou*ndime),rhol,tmag
+      real(rp)      :: aux(ndime)   
+      real(rp)      :: y,ul,tvelo(ndime),uiex(ndime),auxmag,auxvn
+      integer(4)    :: isoI,isoJ,isoK,jgaus,type_ijk,ii,isoII,isoJJ,isoKK
+      real(rp)      :: point(ndime),pointF(ndime),normalF(ndime)
+      integer(4)    :: atoIJ(npbou)
+      real(rp)      :: aux_fact = 1.0_rp
+
+      ! Wall Model Stuff
+      real(rp) :: delta, dVplus, Ls, Ls_t, Ls_n, Uwall_t, Uwall_n
+
+      ! The ui that is used here is walave_u that is updated in CFDSolverBase as follows:
+      !      dtfact = this%dt/(this%dt+period_walave)            (period_walave=20 by default. Why?)
+      !      avwei  = 1.0_rp - dtfact
+      !      walave_u(:,:) = dtfact*u(:,:,2) + avwei*walave_u(:,:)
+      ! Do we need to use walave_u here? What is the difference?
+   
+      atoIJ(:) = mesh_a2ij(:)
+
+      if(present(fact)) then
+         aux_fact = fact
+      end if
+
+      !$acc parallel loop gang private(bnorm)
+      do iAux = 1,numBoundsWM
+         iBound = listBoundsWM(iAux)
+         bnorm(1:npbou*ndime) = bounorm(iBound,1:npbou*ndime)
+         point(1:ndime) = 0.0_rp
+         uiex(1:ndime) = 0.0_rp
+         iElem = point2elem(bound(iBound,atoIJ(npbou))) ! Use internal node to get element ID 
+
+         !$acc loop vector private(aux,pointF,normalF,tvelo,uiex,point)
+         do igaus = 1,npbou
+
+            jgaus = minloc(abs(connec(iElem,:)-bound(iBound,igaus)),1)
+
+            isoII = gmshAtoI(jgaus) 
+            isoJJ = gmshAtoJ(jgaus) 
+            isoKK = gmshAtoK(jgaus)
+            type_ijk = extype(iBound,igaus)
+
+            if(type_ijk .eq. 1) then
+               isoI = iex(iBound,igaus)
+               point(1:ndime) = coord(connec(iElem,invAtoIJK(isoI,isoJJ,isoKK)),1:ndime)
+               uiex(1:ndime) = ui(connec(iElem,invAtoIJK(isoI,isoJJ,isoKK)),1:ndime)
+            else if(type_ijk .eq. 2) then
+               isoJ = iex(iBound,igaus)
+               point(1:ndime) = coord(connec(iElem,invAtoIJK(isoII,isoJ,isoKK)),1:ndime)
+               uiex(1:ndime) = ui(connec(iElem,invAtoIJK(isoII,isoJ,isoKK)),1:ndime)
+            else 
+               isoK = iex(iBound,igaus)
+               point(1:ndime) = coord(connec(iElem,invAtoIJK(isoII,isoJJ,isoK)),1:ndime)
+               uiex(1:ndime) = ui(connec(iElem,invAtoIJK(isoII,isoJJ,isoK)),1:ndime)
+            end if          
+
+            rhol = rho(bound(iBound,igaus))
+            mu   = mu_fluid(bound(iBound,igaus))
+            mu_t = mu_turbulent(bound(iBound,igaus)) ! Where does mu_t comes from? I don't see it anywhere in the code!
+
+            pointF(1:ndime) = 0.0_rp
+            normalF(1:ndime) = 0.0_rp
+            !$acc loop seq
+            do idime=1,ndime
+               pointF(idime) = coord(bound(iBound,igaus),idime)
+               normalF(idime) = normalsAtNodes(bound(iBound,igaus),idime)
+            end do
+
+            y = abs(normalF(1)*(point(1)-pointF(1)) + normalF(2)*(point(2)-pointF(2)) + normalF(3)*(point(3)-pointF(3)))
+            delta = y
+            auxvn = (normalF(1)*uiex(1) + normalF(2)*uiex(2) + normalF(3)*uiex(3))
+            !$acc loop seq
+            do idime = 1,ndime     
+               tvelo(idime) = uiex(idime) - auxvn*normalF(idime)
+            end do
+
+            ul = sqrt(tvelo(1)*tvelo(1) + tvelo(2)*tvelo(2) +  tvelo(3)*tvelo(3))
+            mu_star = mu + max(mu_t, 0.0_rp)
+
+            dVplus = (1.0_rp / kappa) * log(u_star / mu) + Dplus
+            Ls = Cs * delta * dVplus
+            Ls_t = Cs_t * Ls
+            Ls_n = Cs_n * Ls ! Cs_n = 0 *** This needs to change!
+
+            Uwall_t = ul / (1.0_rp + y / Ls_t)    ! This part is not in the PDF
+            Uwall_n = auxvn / (1.0_rp + y / Ls_n) ! This will always blows off as Ls_n is zero
+
+            ! If these velocity components are needed in the BC then it would be 
+            ! better to store them in u_buffer, so that they can be used directly
+            ! in the mod_bc_routines_incomp.f90
+
+            !*** Have to verify this part ***!
+            if(type_ijk .eq. 1) then
+               isoI = iex(iBound,igaus)
+               point(1:ndime) = coord(connec(iElem,invAtoIJK(isoI,isoJJ,isoKK)),1:ndime)
+               u_buffer(connec(iElem,invAtoIJK(isoI,isoJJ,isoKK)),1) = Uwall_n
+               u_buffer(connec(iElem,invAtoIJK(isoI,isoJJ,isoKK)),2) = Uwall_t
+               u_buffer(connec(iElem,invAtoIJK(isoI,isoJJ,isoKK)),3) = Uwall_t
+            else if(type_ijk .eq. 2) then
+               isoJ = iex(iBound,igaus)
+               point(1:ndime) = coord(connec(iElem,invAtoIJK(isoII,isoJ,isoKK)),1:ndime)
+               u_buffer(connec(iElem,invAtoIJK(isoII,isoJ,isoKK)),1) = Uwall_t
+               u_buffer(connec(iElem,invAtoIJK(isoII,isoJ,isoKK)),2) = Uwall_n
+               u_buffer(connec(iElem,invAtoIJK(isoII,isoJ,isoKK)),3) = Uwall_t
+            else 
+               isoK = iex(iBound,igaus)
+               point(1:ndime) = coord(connec(iElem,invAtoIJK(isoII,isoJJ,isoK)),1:ndime)
+               u_buffer(connec(iElem,invAtoIJK(isoII,isoJJ,isoK)),1) = Uwall_t
+               u_buffer(connec(iElem,invAtoIJK(isoII,isoJJ,isoK)),2) = Uwall_t
+               u_buffer(connec(iElem,invAtoIJK(isoII,isoJJ,isoK)),3) = Uwall_n
+            end if    
+
+            tmag = mu_star*Uwall_t/Ls_t
+
+            aux(1) = bnorm((igaus-1)*ndime+1)
+            aux(2) = bnorm((igaus-1)*ndime+2)
+            aux(3) = bnorm((igaus-1)*ndime+3)
+            auxmag = sqrt(aux(1)*aux(1) + aux(2)*aux(2)  +  aux(3)*aux(3))
+            !$acc loop seq
+            do idime = 1,ndime
+               !$acc atomic update
+               Rdiff(bound(iBound,igaus),idime) = Rdiff(bound(iBound,igaus),idime)+aux_fact*auxmag*wgp_b(igaus)*tmag*tvelo(idime)
+               !$acc end atomic
+               !$acc atomic write
+               tauw(bound(iBound,igaus),idime) = tmag*tvelo(idime)
+               !$acc end atomic
+            end do
+         end do
+      end do
+      !$acc end parallel loop
+
+   end subroutine evalWallModelCustom
 
 end module mod_wall_model

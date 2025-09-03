@@ -149,6 +149,12 @@ contains
 
       call json%get("flag_lps_stab",flag_lps_stab, found,.true.); call this%checkFound(found,found_aux)
 
+      ! UMAIR WM
+      call json%get("kappa",kappa, found,0.41_rp); call this%checkFound(found,found_aux)
+      call json%get("Dplus",Dplus, found,5.0_rp); call this%checkFound(found,found_aux)   
+      call json%get("Cs",Cs, found,0.16_rp); call this%checkFound(found,found_aux)
+      call json%get("Cs_t",Cs, found,1.1_rp); call this%checkFound(found,found_aux)
+      call json%get("Cs_n",Cs, found,0.2_rp); call this%checkFound(found,found_aux)
 
       !Witness points parameters
       call json%get("have_witness",this%have_witness, found,.false.)

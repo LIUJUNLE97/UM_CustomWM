@@ -19,6 +19,10 @@ module mod_numerical_params
         real(rp) :: stau   = 0.022_rp
         real(rp) :: T_ilsa = 1.0_rp
 
+        ! Custom Wall Model Parameters ! UMAIR WM
+        real(rp) :: kappa = 0.41_rp, Dplus = 5.0_rp 
+        real(rp) :: Cs = 0.16_rp, Cs_t = 1.0_rp, Cs_n = 0.0_rp
+
         ! Discretization parameters
         logical :: flag_total_enthalpy = .false.
         logical :: flag_high_mach = .true.

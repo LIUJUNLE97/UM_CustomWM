@@ -451,10 +451,12 @@ end subroutine CFDSolverBase_findFixPressure
             flag_type_wmles = wmles_type_thinBL_fit
          else if(value .eq. "wmles_type_thinBL_fit_hwm") then
             flag_type_wmles = wmles_type_thinBL_fit_hwm
+         else if(value .eq. "wmles_type_custom") then  ! UMAIR WM
+            flag_type_wmles = wmles_type_custom    
          end if
       else
          if(mpi_rank .eq. 0) then
-            write(111,*) 'WARRNING! JSON file error on the flag_type_wmles definition, the model does not exist, wmles_type_reichardt fixed'
+            write(111,*) 'WARRNING! JSON file error on the flag_type_wmles definition, the model does not exist. Using wmles_type_reichardt instead.'
          end if
          flag_type_wmles = wmles_type_reichardt
       end if
@@ -462,6 +464,47 @@ end subroutine CFDSolverBase_findFixPressure
       call json%destroy()
 
    end subroutine CFDSolverBase_readJSONWMTypes
+
+   ! subroutine CFDSolverBase_readJSONWMTypes(this)
+   !    use json_module
+   !    implicit none
+   !    class(CFDSolverBase), intent(inout) :: this
+   !    logical :: found
+   !    type(json_file) :: json
+   !    integer :: json_nbouCodes,iBouCodes,id
+   !    TYPE(json_core) :: jCore
+   !    TYPE(json_value), pointer :: bouCodesPointer, testPointer, p
+   !    character(len=:) , allocatable :: value
+
+   !    call json%initialize()
+   !    call json%load_file(json_filename)
+
+   !    call json%get("wmles_type", value, found,"reichardt")
+
+   !    if(found) then
+   !       if(value .eq. "reichardt") then
+   !          flag_type_wmles = wmles_type_reichardt
+   !       else if(value .eq. "abl") then
+   !          flag_type_wmles = wmles_type_abl
+   !       else if(value .eq. "reichardt_hwm") then
+   !          flag_type_wmles = wmles_type_reichardt_hwm
+   !       else if(value .eq. "thinBL_fit") then
+   !          flag_type_wmles = wmles_type_thinBL_fit
+   !       else if(value .eq. "thinBL_fit_hwm") then
+   !          flag_type_wmles = wmles_type_thinBL_fit_hwm
+   !       else if(value .eq. "custom") then  ! UMAIR WM
+   !          flag_type_wmles = wmles_type_custom    
+   !       end if
+   !    else
+   !       if(mpi_rank .eq. 0) then
+   !          write(111,*) 'WARRNING! JSON file error on the flag_type_wmles definition, the model does not exist. Using Reichardt model by default.'
+   !       end if
+   !       flag_type_wmles = wmles_type_reichardt
+   !    end if
+
+   !    call json%destroy()
+
+   ! end subroutine CFDSolverBase_readJSONWMTypes
 
    subroutine CFDSolverBase_readJSONEntropyTypes(this)
       use json_module
@@ -565,7 +608,9 @@ end subroutine CFDSolverBase_findFixPressure
                else if(value .eq. "bc_type_non_slip_unsteady") then
                   bouCodes2BCType(id) = bc_type_non_slip_unsteady
                else if(value .eq. "bc_type_internal_intake") then
-                  bouCodes2BCType(id) = bc_type_internal_intake                  
+                  bouCodes2BCType(id) = bc_type_internal_intake  
+               else if(value .eq. "bc_type_slip_wall_model_custom") then ! UMAIR WM
+                  bouCodes2BCType(id) = bc_type_slip_wall_model_custom                   
                end if
             else
                if(mpi_rank .eq. 0) then
@@ -864,13 +909,18 @@ end subroutine CFDSolverBase_findFixPressure
          else if(bouCodes2BCType(iBound) .eq. bc_type_slip_wall_model_iso) then
             this%isWallModelOn = .true.
             if(mpi_rank.eq.0) write(111,*) "--| Wall-Model activated in Boundary id",iBound
+         else if(bouCodes2BCType(iBound) .eq. bc_type_slip_wall_model_custom) then              ! UMAIR WM
+            this%isWallModelOn = .true.
+            if(mpi_rank.eq.0) write(111,*) "--| Wall-Model activated in Boundary id",iBound   
          end if
       end do
 
       numBoundsWMRankPar = 0
       do iBound = 1,numBoundsRankPar
          bcCode = bouCodes2BCType(bouCodesPar(iBound))
-         if((bcCode .eq. bc_type_slip_wall_model) .or. (bcCode .eq. bc_type_slip_wall_model_iso)) then
+         if((bcCode .eq. bc_type_slip_wall_model) .or. &
+            (bcCode .eq. bc_type_slip_wall_model_iso) .or. &
+            (bcCode .eq. bc_type_slip_wall_model_custom)) then ! UMAIR WM
             numBoundsWMRankPar = numBoundsWMRankPar + 1
          end if
       end do
@@ -881,7 +931,9 @@ end subroutine CFDSolverBase_findFixPressure
       auxBoundCnt = 0
       do iBound = 1,numBoundsRankPar
          bcCode = bouCodes2BCType(bouCodesPar(iBound))
-         if((bcCode .eq. bc_type_slip_wall_model) .or. (bcCode .eq. bc_type_slip_wall_model_iso)) then
+         if((bcCode .eq. bc_type_slip_wall_model) .or. &
+            (bcCode .eq. bc_type_slip_wall_model_iso) .or. &
+            (bcCode .eq. bc_type_slip_wall_model_custom)) then ! UMAIR WM
             auxBoundCnt = auxBoundCnt + 1
             listBoundsWallModel(auxBoundCnt) = iBound
          end if
@@ -925,7 +977,7 @@ end subroutine CFDSolverBase_findFixPressure
          !iBound = listBoundsWallModel(iAux)
          iBound = iAux
          iElem = point2elem(boundPar(iBound,npbou)) ! I use an internal face node to be sure is the correct element
-         innerNodeL = connecParWork(iElem,nnode)         ! internal node
+         innerNodeL = connecParWork(iElem,nnode)    ! internal node
          !$acc loop vector private(aux)
          do ipbou = 1,npbou
             bndNodeL = boundPar(iBound,ipbou) ! node at the boundary

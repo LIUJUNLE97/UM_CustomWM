@@ -43,6 +43,10 @@ module mod_bc_routines_incomp
                      do idime = 1,ndime     
                         aux_u(inode,idime) = aux_u(inode,idime) - norm*normalsAtNodes(inode,idime)
                      end do
+                  else if (bcode == bc_type_slip_wall_model_custom) then ! UMAIR WM
+                     aux_u(inode,1) = u_buffer(inode,1)
+                     aux_u(inode,2) = u_buffer(inode,2)
+                     aux_u(inode,3) = u_buffer(inode,3)     
                   end if
                end if ! This guy
             end do
@@ -84,6 +88,10 @@ module mod_bc_routines_incomp
                      do idime = 1,ndime     
                         aux_u(inode,idime) = aux_u(inode,idime) - norm*normalsAtNodes(inode,idime)
                      end do
+                  else if (bcode == bc_type_slip_wall_model_custom) then ! UMAIR WM
+                     aux_u(inode,1) = u_buffer(inode,1)
+                     aux_u(inode,2) = u_buffer(inode,2)
+                     aux_u(inode,3) = u_buffer(inode,3)    
                   end if
                end if
             end do

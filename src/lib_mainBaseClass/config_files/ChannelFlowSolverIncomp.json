@@ -28,9 +28,17 @@
 
    "saveSurfaceResults":false,
 
-   "flag_les":1,
    "maxIter":20,
    "tol":1e-3,
+
+   "flag_les":1,
+   "flag_type_wmles":"wmles_type_custom",
+   "kappa":0.41,
+   "Dplus":5.0,
+   "Cs":0.16,
+   "Cs_t":1.2,
+   "Cs_n":0.2,
+
    "flag_walave":false,
    "period_walave":200.0,
 
@@ -43,6 +51,6 @@
 
    "bouCodes":
    [
-      {"id":1, "bc_type":"bc_type_non_slip_adiabatic"}
+      {"id":1, "bc_type":"bc_type_slip_wall_model_custom"}
    ]
 }
