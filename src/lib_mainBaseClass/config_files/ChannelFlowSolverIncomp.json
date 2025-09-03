@@ -49,6 +49,10 @@
    "rho0":1.0,
    "Retau":950.0,
 
+   "ampX": 1.0,
+   "ampY": 2.5,
+   "ampZ": 1.5,
+
    "bouCodes":
    [
       {"id":1, "bc_type":"bc_type_slip_wall_model_custom"}

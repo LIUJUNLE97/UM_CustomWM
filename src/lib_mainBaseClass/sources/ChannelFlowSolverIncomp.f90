@@ -28,6 +28,7 @@ module ChannelFlowSolverIncomp_mod
    type, public, extends(CFDSolverPeriodicWithBoundariesIncomp) :: ChannelFlowSolverIncomp
 
       real(rp) , public  :: vo, delta, rho0, Retau, Re, utau, mu
+      real(rp) , public  :: ampX, ampY, ampZ
 
    contains
       procedure, public :: fillBCTypes           => ChannelFlowSolverIncomp_fill_BC_Types
@@ -156,6 +157,10 @@ contains
       call json%get("Cs_t",Cs, found,1.1_rp); call this%checkFound(found,found_aux)
       call json%get("Cs_n",Cs, found,0.2_rp); call this%checkFound(found,found_aux)
 
+      call json%get("ampX",this%ampX, found,1.0_rp); call this%checkFound(found,found_aux)
+      call json%get("ampY",this%ampY, found,2.5_rp); call this%checkFound(found,found_aux)
+      call json%get("ampZ",this%ampZ, found,1.5_rp); call this%checkFound(found,found_aux)
+
       !Witness points parameters
       call json%get("have_witness",this%have_witness, found,.false.)
       if(this%have_witness .eqv. .true.) then
@@ -235,9 +240,10 @@ contains
 
                velo = this%utau*((1.0_rp/0.41_rp)*log(1.0_rp+0.41_rp*yp)+7.8_rp*(1.0_rp-exp(-yp/11.0_rp)-(yp/11.0_rp)*exp(-yp/3.0_rp))) 
 
-               u(iNodeL,1,2) = velo*(1.0_rp + 0.1_rp*(rti(1) -0.5_rp))
-               u(iNodeL,2,2) = velo*(0.1_rp*(rti(2) -0.5_rp))
-               u(iNodeL,3,2) = velo*(0.1_rp*(rti(3) -0.5_rp))
+               u(iNodeL,1,2) = velo*(1.0_rp + this%ampX*(rti(1) - 0.5_rp))
+               u(iNodeL,2,2) = velo*(this%ampY*(rti(2) -0.5_rp))
+               u(iNodeL,3,2) = velo*(this%ampZ*(rti(3) -0.5_rp))
+
             end if
             if(auxCnt.gt.numNodesRankPar) then
                exit serialLoop
