@@ -702,7 +702,7 @@ contains
       integer(4)    :: isoI,isoJ,isoK,jgaus,type_ijk,ii,isoII,isoJJ,isoKK,isoIw,isoJw,isoKw
       real(rp)      :: point(ndime),pointF(ndime),normalF(ndime)
       integer(4)    :: atoIJ(npbou)
-      real(rp)      :: aux_fact = 1.0_rp
+      real(rp)      :: aux_fact = 1.0_rp,auxnormF
 
       ! Wall Model Stuff
       real(rp) :: delta, dVplus, Ls, Ls_t, Ls_n, Uw_n1, mu, mu_t, mu_star
@@ -764,8 +764,11 @@ contains
             !$acc loop seq
             do idime=1,ndime
                pointF(idime) = coord(bound(iBound,igaus),idime)           ! Coordinates of node at wall
-               normalF(idime) = normalsAtNodes(bound(iBound,igaus),idime) ! Normals at node at wall
+               normalF(idime) = normalsAtNodes(bound(iBound,igaus),idime) ! Normal of node at wall
             end do
+
+            auxnormF = sqrt(normalF(1)*normalF(1) + normalF(2)*normalF(2) + normalF(3)*normalF(3))
+            normalF(:) = normalF(:)/auxnormF
 
             y = abs(normalF(1)*(point(1)-pointF(1)) + normalF(2)*(point(2)-pointF(2)) + normalF(3)*(point(3)-pointF(3))) ! Absolute wall normal distance
             auxvn = (normalF(1)*uiex(1) + normalF(2)*uiex(2) + normalF(3)*uiex(3)) ! Wall normal velocity of point above wall
@@ -783,13 +786,10 @@ contains
             tmag = mu_star / Ls_t
             Uw_n1 = auxvn * Ls_n / (Ls_n + delta)     
 
-            !*** Have to verify this part ***!
-            ! The is to replace the normal velocity component by that computed by the wall model
-            ! The tangential components will be retained as they are
-            ! Have to see, how to put them vectorially.
-            auxuw_t(1) = tvelo(1)
-            auxuw_t(2) = Uw_n1
-            auxuw_t(3) = tvelo(3) 
+            ! Add the normal velocity component by that computed by the wall model
+            auxuw_t(1) = tvelo(1) + Uw_n1*normalF(1)
+            auxuw_t(2) = tvelo(2) + Uw_n1*normalF(2)
+            auxuw_t(3) = tvelo(3) + Uw_n1*normalF(3)
 
             aux(1) = bnorm((igaus-1)*ndime+1)
             aux(2) = bnorm((igaus-1)*ndime+2)
