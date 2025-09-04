@@ -677,7 +677,7 @@ contains
    ! UMAIR WM
    subroutine evalWallModelCustom(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_code, &
          bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol,mu_fluid,mu_sgs, &
-         rho,ui,u_wall_custom,tauw,Rdiff,fact)
+         rho,ui,uwall,tauw,Rdiff,fact)
 
       implicit none
 
@@ -690,7 +690,7 @@ contains
       real(rp),   intent(in)     :: rho(npoin),ui(npoin,ndime),mu_fluid(npoin),mu_sgs(nelem,ngaus)
       real(rp),   intent(in)     :: coord(npoin,ndime), gpvol(1,ngaus,nelem)
       real(rp),   intent(inout)  :: tauw(npoin,ndime), Rdiff(npoin,ndime)
-      real(rp),   intent(inout)  :: u_wall_custom(npoin,ndime)
+      real(rp),   intent(inout)  :: uwall(npoin,ndime)
       real(rp), optional, intent(in)  :: fact
       
       ! Local Variables
@@ -804,7 +804,7 @@ contains
                tauw(bound(iBound,igaus),idime) = tmag*tvelo(idime)
                !$acc end atomic
                !$acc atomic write
-               u_wall_custom(bound(iBound,igaus),1) = auxuw_t(idime)
+               uwall(bound(iBound,igaus),idime) = auxuw_t(idime)
                !$acc end atomic
             end do
          end do

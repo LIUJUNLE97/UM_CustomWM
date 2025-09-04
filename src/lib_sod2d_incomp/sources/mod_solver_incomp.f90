@@ -26,7 +26,7 @@ module mod_solver_incomp
 
             subroutine conjGrad_veloc_incomp(igtime,fact,save_logFile_next,noBoundaries,dt,nelem,npoin,npoin_w,npoin_o,nboun,connec,lpoin_w,lpoin_o,&
                                              invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,dlxigp_ip,He,gpvol,Ngp,dNgp,Ml,helem_k,mu_fluid,mu_e,mu_sgs,Rp0,R,&
-                                             bou_codes_nodes,normalsAtNodes,u_buffer,u_wall_custom) ! Optional args ! UMAIR WM
+                                             bou_codes_nodes,normalsAtNodes,u_buffer,uwall_wm) ! Optional args ! UMAIR WM
 
             implicit none
 
@@ -42,7 +42,7 @@ module mod_solver_incomp
             integer(4),optional, intent(in) :: bou_codes_nodes(npoin)
             real(rp),optional,   intent(in) :: normalsAtNodes(npoin,ndime)
             real(rp),optional,   intent(in) :: u_buffer(npoin,ndime)
-            real(rp),optional,   intent(in) :: u_wall_custom(npoin,ndime) ! UMAIR WM
+            real(rp),optional,   intent(in) :: uwall_wm(npoin,ndime) ! UMAIR WM
             real(rp), intent(inout) :: R(npoin,ndime)
             integer(4) :: ipoin,iter,ialpha,idime
             real(rp)   :: alphaCG,betaCG
@@ -105,7 +105,7 @@ module mod_solver_incomp
             end do
             !$acc end parallel loop            
             if (noBoundaries .eqv. .false.) then
-               call temporary_bc_routine_dirichlet_prim_residual_incomp(npoin,nboun,bou_codes_nodes,normalsAtNodes,r0_u,u_buffer,u_wall_custom) ! UMAIR WM 
+               call temporary_bc_routine_dirichlet_prim_residual_incomp(npoin,nboun,bou_codes_nodes,normalsAtNodes,r0_u,u_buffer,uwall_wm) ! UMAIR WM 
             end if            
             !$acc parallel loop
             do ipoin = 1,npoin_w
@@ -186,7 +186,7 @@ module mod_solver_incomp
                end do
                !$acc end parallel loop
                if (noBoundaries .eqv. .false.) then
-                  call temporary_bc_routine_dirichlet_prim_residual_incomp(npoin,nboun,bou_codes_nodes,normalsAtNodes,r0_u,u_buffer,u_wall_custom) ! UMAIR WM
+                  call temporary_bc_routine_dirichlet_prim_residual_incomp(npoin,nboun,bou_codes_nodes,normalsAtNodes,r0_u,u_buffer,uwall_wm) ! UMAIR WM
                end if
                !$acc parallel loop
                do ipoin = 1,npoin_w
