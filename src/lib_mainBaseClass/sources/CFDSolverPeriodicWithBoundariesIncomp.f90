@@ -64,7 +64,7 @@ contains
          1,connecParWork,Ngp,dNgp,coordPar,wgp,He,HeJ,Ml,invMl,gpvol,this%dt,helem,helem_l,this%Rgas,this%gamma_gas,this%Cp,this%Prt, &
          rho,u,q,pr,E,Tem,csound,machno,e_int,eta,mu_e,mu_sgs,kres,etot,au,ax1,ax2,ax3,workingNodesPar,ownedNodesPar,mu_fluid,mu_factor,mue_l, &
          ndofRankPar,numBoundaryNodesRankPar,ldofPar,lbnodesPar,boundPar,bouCodesPar,bouCodesNodesPar,numBoundCodes,bouCodes2BCType, & ! Optional args
-         listBoundsWallModel,wgp_b,boundNormalPar,normalsAtNodes,u_buffer,tauw,source_term,walave_u,walave_pr,zo)       ! Optional args
+         listBoundsWallModel,wgp_b,boundNormalPar,normalsAtNodes,u_buffer,tauw,source_term,walave_u,walave_pr,zo,uwall_wm)       ! Optional args   ! UMAIR WM
 
    end subroutine CFDSolverPeriodicWithBoundariesIncomp_callTimeIntegration
 
