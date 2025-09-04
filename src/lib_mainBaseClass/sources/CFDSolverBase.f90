@@ -468,47 +468,6 @@ end subroutine CFDSolverBase_findFixPressure
 
    end subroutine CFDSolverBase_readJSONWMTypes
 
-   ! subroutine CFDSolverBase_readJSONWMTypes(this)
-   !    use json_module
-   !    implicit none
-   !    class(CFDSolverBase), intent(inout) :: this
-   !    logical :: found
-   !    type(json_file) :: json
-   !    integer :: json_nbouCodes,iBouCodes,id
-   !    TYPE(json_core) :: jCore
-   !    TYPE(json_value), pointer :: bouCodesPointer, testPointer, p
-   !    character(len=:) , allocatable :: value
-
-   !    call json%initialize()
-   !    call json%load_file(json_filename)
-
-   !    call json%get("wmles_type", value, found,"reichardt")
-
-   !    if(found) then
-   !       if(value .eq. "reichardt") then
-   !          flag_type_wmles = wmles_type_reichardt
-   !       else if(value .eq. "abl") then
-   !          flag_type_wmles = wmles_type_abl
-   !       else if(value .eq. "reichardt_hwm") then
-   !          flag_type_wmles = wmles_type_reichardt_hwm
-   !       else if(value .eq. "thinBL_fit") then
-   !          flag_type_wmles = wmles_type_thinBL_fit
-   !       else if(value .eq. "thinBL_fit_hwm") then
-   !          flag_type_wmles = wmles_type_thinBL_fit_hwm
-   !       else if(value .eq. "custom") then  ! UMAIR WM
-   !          flag_type_wmles = wmles_type_custom    
-   !       end if
-   !    else
-   !       if(mpi_rank .eq. 0) then
-   !          write(111,*) 'WARRNING! JSON file error on the flag_type_wmles definition, the model does not exist. Using Reichardt model by default.'
-   !       end if
-   !       flag_type_wmles = wmles_type_reichardt
-   !    end if
-
-   !    call json%destroy()
-
-   ! end subroutine CFDSolverBase_readJSONWMTypes
-
    subroutine CFDSolverBase_readJSONEntropyTypes(this)
       use json_module
       implicit none

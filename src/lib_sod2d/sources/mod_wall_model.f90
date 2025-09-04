@@ -698,14 +698,14 @@ contains
       integer(4)    :: iBound,iElem,idime,igaus,iAux
       real(rp)      :: bnorm(npbou*ndime),rhol,tmag
       real(rp)      :: aux(ndime)   
-      real(rp)      :: y,ul,tvelo(ndime),uiex(ndime),auxmag,auxvn
-      integer(4)    :: isoI,isoJ,isoK,jgaus,type_ijk,ii,isoII,isoJJ,isoKK
+      real(rp)      :: y,ul,tvelo(ndime),uiex(ndime),uiw(ndime),auxmag,auxvn,auxvnw
+      integer(4)    :: isoI,isoJ,isoK,jgaus,type_ijk,ii,isoII,isoJJ,isoKK,isoIw,isoJw,isoKw
       real(rp)      :: point(ndime),pointF(ndime),normalF(ndime)
       integer(4)    :: atoIJ(npbou)
       real(rp)      :: aux_fact = 1.0_rp
 
       ! Wall Model Stuff
-      real(rp) :: delta, dVplus, Ls, Ls_t, Ls_n, Uwall_t, Uwall_n, mu, mu_t, mu_star
+      real(rp) :: delta, dVplus, Ls, Ls_t, Ls_n, Uw_n1, mu, mu_t, mu_star
 
       ! The ui that is used here is walave_u that is updated in CFDSolverBase as follows:
       !      dtfact = this%dt/(this%dt+period_walave)  (period_walave=20 by default. Why?)
@@ -737,10 +737,11 @@ contains
             isoKK = gmshAtoK(jgaus)
             type_ijk = extype(iBound,igaus)
 
+            ! Velocities and coordinates of point above the wall
             if(type_ijk .eq. 1) then
                isoI = iex(iBound,igaus)
                point(1:ndime) = coord(connec(iElem,invAtoIJK(isoI,isoJJ,isoKK)),1:ndime)
-               uiex(1:ndime) = ui(connec(iElem,invAtoIJK(isoI,isoJJ,isoKK)),1:ndime) 
+               uiex(1:ndime) = ui(connec(iElem,invAtoIJK(isoI,isoJJ,isoKK)),1:ndime)   
             else if(type_ijk .eq. 2) then
                isoJ = iex(iBound,igaus)
                point(1:ndime) = coord(connec(iElem,invAtoIJK(isoII,isoJ,isoKK)),1:ndime)
@@ -751,24 +752,26 @@ contains
                uiex(1:ndime) = ui(connec(iElem,invAtoIJK(isoII,isoJJ,isoK)),1:ndime)
             end if          
 
-            rhol = rho(bound(iBound,igaus))
-            mu   = mu_fluid(bound(iBound,igaus))
-            mu_t = mu_sgs(iElem,jgaus)
+            uiw(1:ndime) = ui(iElem,jgaus),1:ndime)  ! Velocity at wall
+            rhol = rho(bound(iBound,igaus))          ! Density at wall
+            mu   = mu_fluid(bound(iBound,igaus))     ! mu_fluid at wall
+            mu_t = mu_sgs(iElem,jgaus)               ! mu_sgs at wall
             mu_star = mu + mu_t
 
-            pointF(1:ndime) = 0.0_rp
-            normalF(1:ndime) = 0.0_rp
+            pointF(1:ndime) = 0.0_rp    
+            normalF(1:ndime) = 0.0_rp   
             !$acc loop seq
             do idime=1,ndime
-               pointF(idime) = coord(bound(iBound,igaus),idime)
-               normalF(idime) = normalsAtNodes(bound(iBound,igaus),idime)
+               pointF(idime) = coord(bound(iBound,igaus),idime)           ! Coordinates of node at wall
+               normalF(idime) = normalsAtNodes(bound(iBound,igaus),idime) ! Normals at node at wall
             end do
 
-            y = abs(normalF(1)*(point(1)-pointF(1)) + normalF(2)*(point(2)-pointF(2)) + normalF(3)*(point(3)-pointF(3)))
-            auxvn = (normalF(1)*uiex(1) + normalF(2)*uiex(2) + normalF(3)*uiex(3))
+            y = abs(normalF(1)*(point(1)-pointF(1)) + normalF(2)*(point(2)-pointF(2)) + normalF(3)*(point(3)-pointF(3))) ! Absolute wall normal distance
+            auxvn = (normalF(1)*uiex(1) + normalF(2)*uiex(2) + normalF(3)*uiex(3)) ! Wall normal velocity of point above wall
+            auxvnw = (normalF(1)*uiw(1) + normalF(2)*uiw(2) + normalF(3)*uiw(3))   ! Wall normal velocity of point at wall
             !$acc loop seq
             do idime = 1,ndime     
-               tvelo(idime) = uiex(idime) - auxvn*normalF(idime)
+               tvelo(idime) = uiw(idime) - auxvnw*normalF(idime) ! Tangential velocity at the wall
             end do
 
             delta = y
@@ -777,28 +780,16 @@ contains
             Ls_t = Cs_t * Ls
             Ls_n = Cs_n * Ls
             tmag = mu_star / Ls_t
-            Uwall_n = auxvn * Ls_n / (Ls_n + delta)     
+            Uw_n1 = auxvn * Ls_n / (Ls_n + delta)     
 
             !*** Have to verify this part ***!
-            ! I am getting segmentation fault here !
-            ! Need to find correct mapping for u_wall_custom !
-            ! if(type_ijk .eq. 1) then
-            !    isoI = iex(iBound,igaus)
-            !    u_wall_custom(connec(iElem,invAtoIJK(isoI,isoJJ,isoKK)),1) = Uwall_n
-            !    u_wall_custom(connec(iElem,invAtoIJK(isoI,isoJJ,isoKK)),2) = tvelo(2)
-            !    u_wall_custom(connec(iElem,invAtoIJK(isoI,isoJJ,isoKK)),3) = tvelo(3)
-            ! else if(type_ijk .eq. 2) then
-            !    isoJ = iex(iBound,igaus)
-            !    u_wall_custom(connec(iElem,invAtoIJK(isoII,isoJ,isoKK)),1) = tvelo(1)
-            !    u_wall_custom(connec(iElem,invAtoIJK(isoII,isoJ,isoKK)),2) = Uwall_n
-            !    u_wall_custom(connec(iElem,invAtoIJK(isoII,isoJ,isoKK)),3) = tvelo(3)
-            ! else 
-            !    isoK = iex(iBound,igaus)
-            !    u_wall_custom(connec(iElem,invAtoIJK(isoII,isoJJ,isoK)),1) = tvelo(1)
-            !    u_wall_custom(connec(iElem,invAtoIJK(isoII,isoJJ,isoK)),2) = tvelo(2)
-            !    u_wall_custom(connec(iElem,invAtoIJK(isoII,isoJJ,isoK)),3) = Uwall_n
-            ! end if    
-
+            ! The is to replace the normal velocity component by that computed by the wall model
+            ! The tangential components will be retained as they are
+            ! Have to see, how to put them vectorially.
+            u_wall_custom(iElem,jgaus,1) = tvelo(1)
+            u_wall_custom(iElem,jgaus,2) = Uw_n1
+            u_wall_custom(iElem,jgaus,3) = tvelo(3)
+            
             aux(1) = bnorm((igaus-1)*ndime+1)
             aux(2) = bnorm((igaus-1)*ndime+2)
             aux(3) = bnorm((igaus-1)*ndime+3)
