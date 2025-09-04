@@ -727,7 +727,7 @@ contains
          uiex(1:ndime) = 0.0_rp
          iElem = point2elem(bound(iBound,atoIJ(npbou))) ! Use internal node to get element ID 
 
-         !$acc loop vector private(aux,pointF,normalF,tvelo,uiex,point)
+         !$acc loop vector private(aux,pointF,normalF,tvelo,uiex,uiw,point)
          do igaus = 1,npbou
 
             jgaus = minloc(abs(connec(iElem,:)-bound(iBound,igaus)),1)
@@ -752,7 +752,7 @@ contains
                uiex(1:ndime) = ui(connec(iElem,invAtoIJK(isoII,isoJJ,isoK)),1:ndime)
             end if          
 
-            uiw(1:ndime) = ui(iElem,jgaus),1:ndime)  ! Velocity at wall
+            uiw(1:ndime) = ui((iElem,jgaus),1:ndime)  ! Velocity at wall
             rhol = rho(bound(iBound,igaus))          ! Density at wall
             mu   = mu_fluid(bound(iBound,igaus))     ! mu_fluid at wall
             mu_t = mu_sgs(iElem,jgaus)               ! mu_sgs at wall
@@ -786,9 +786,9 @@ contains
             ! The is to replace the normal velocity component by that computed by the wall model
             ! The tangential components will be retained as they are
             ! Have to see, how to put them vectorially.
-            u_wall_custom(iElem,jgaus,1) = tvelo(1)
-            u_wall_custom(iElem,jgaus,2) = Uw_n1
-            u_wall_custom(iElem,jgaus,3) = tvelo(3)
+            u_wall_custom(connec(iElem,jgaus),1) = tvelo(1)
+            u_wall_custom(connec(iElem,jgaus),2) = Uw_n1
+            u_wall_custom(connec(iElem,jgaus),3) = tvelo(3)
             
             aux(1) = bnorm((igaus-1)*ndime+1)
             aux(2) = bnorm((igaus-1)*ndime+2)
