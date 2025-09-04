@@ -677,7 +677,7 @@ contains
    ! UMAIR WM
    subroutine evalWallModelCustom(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_code, &
          bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol,mu_fluid,mu_sgs, &
-         rho,ui,uwall,tauw,Rdiff,fact)
+         rho,ui,uwall_wm,tauw,Rdiff,fact)
 
       implicit none
 
@@ -690,14 +690,14 @@ contains
       real(rp),   intent(in)     :: rho(npoin),ui(npoin,ndime),mu_fluid(npoin),mu_sgs(nelem,ngaus)
       real(rp),   intent(in)     :: coord(npoin,ndime), gpvol(1,ngaus,nelem)
       real(rp),   intent(inout)  :: tauw(npoin,ndime), Rdiff(npoin,ndime)
-      real(rp),   intent(inout)  :: uwall(npoin,ndime)
+      real(rp),   intent(inout)  :: uwall_wm(npoin,ndime)
       real(rp), optional, intent(in)  :: fact
       
       ! Local Variables
       real(rp)      :: tau(ndime,ndime)
       integer(4)    :: iBound,iElem,idime,igaus,iAux
       real(rp)      :: bnorm(npbou*ndime),rhol,tmag
-      real(rp)      :: aux(ndime),auxuw_t(ndime)   
+      real(rp)      :: aux(ndime),auxuw(ndime)   
       real(rp)      :: y,ul,tvelo(ndime),uiex(ndime),uiw(ndime),auxmag,auxvn,auxvnw
       integer(4)    :: isoI,isoJ,isoK,jgaus,type_ijk,ii,isoII,isoJJ,isoKK,isoIw,isoJw,isoKw
       real(rp)      :: point(ndime),pointF(ndime),normalF(ndime)
@@ -728,7 +728,7 @@ contains
          uiw(1:ndime) = 0.0_rp
          iElem = point2elem(bound(iBound,atoIJ(npbou))) ! Use internal node to get element ID 
 
-         !$acc loop vector private(aux,auxuw_t,pointF,normalF,tvelo,uiex,uiw,point)
+         !$acc loop vector private(aux,auxuw,pointF,normalF,tvelo,uiex,uiw,point)
          do igaus = 1,npbou
 
             jgaus = minloc(abs(connec(iElem,:)-bound(iBound,igaus)),1)
@@ -770,26 +770,26 @@ contains
             auxnormF = sqrt(normalF(1)*normalF(1) + normalF(2)*normalF(2) + normalF(3)*normalF(3))
             normalF(:) = normalF(:)/auxnormF
 
-            y = abs(normalF(1)*(point(1)-pointF(1)) + normalF(2)*(point(2)-pointF(2)) + normalF(3)*(point(3)-pointF(3))) ! Absolute wall normal distance
+            y = abs(normalF(1)*(point(1)-pointF(1)) + normalF(2)*(point(2)-pointF(2)) + normalF(3)*(point(3)-pointF(3))) ! Wall normal distance
             auxvn = (normalF(1)*uiex(1) + normalF(2)*uiex(2) + normalF(3)*uiex(3)) ! Wall normal velocity of point above wall
             auxvnw = (normalF(1)*uiw(1) + normalF(2)*uiw(2) + normalF(3)*uiw(3))   ! Wall normal velocity of point at wall
             !$acc loop seq
             do idime = 1,ndime     
-               tvelo(idime) = uiw(idime) - auxvnw*normalF(idime) ! Tangential velocity at the wall
+               tvelo(idime) = uiw(idime) - auxvnw*normalF(idime) ! Tangential velocity at wall
             end do
 
-            delta = y
+            delta = y ! WARNING: delta should come from SGS model (filter size ~ grid size)
             dVplus = (1.0_rp / kappa) * log(mu_star / mu) + Dplus
-            Ls = Cs * delta * dVplus
+            Ls = Cs * delta * dVplus   
             Ls_t = Cs_t * Ls
             Ls_n = Cs_n * Ls
             tmag = mu_star / Ls_t
-            Uw_n1 = auxvn * Ls_n / (Ls_n + delta)     
+            Uw_n1 = auxvn * Ls_n / (Ls_n + y)     
 
             ! Add the normal velocity component by that computed by the wall model
-            auxuw_t(1) = tvelo(1) + Uw_n1*normalF(1)
-            auxuw_t(2) = tvelo(2) + Uw_n1*normalF(2)
-            auxuw_t(3) = tvelo(3) + Uw_n1*normalF(3)
+            auxuw(1) = tvelo(1) + Uw_n1*normalF(1)
+            auxuw(2) = tvelo(2) + Uw_n1*normalF(2)
+            auxuw(3) = tvelo(3) + Uw_n1*normalF(3)
 
             aux(1) = bnorm((igaus-1)*ndime+1)
             aux(2) = bnorm((igaus-1)*ndime+2)
@@ -804,7 +804,7 @@ contains
                tauw(bound(iBound,igaus),idime) = tmag*tvelo(idime)
                !$acc end atomic
                !$acc atomic write
-               uwall(bound(iBound,igaus),idime) = auxuw_t(idime)
+               uwall_wm(bound(iBound,igaus),idime) = auxuw(idime)
                !$acc end atomic
             end do
          end do

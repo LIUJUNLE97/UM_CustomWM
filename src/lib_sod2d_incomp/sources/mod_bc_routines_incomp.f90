@@ -15,8 +15,8 @@ module mod_bc_routines_incomp
             implicit none
 
             integer(4), intent(in)     :: npoin, nboun,  bou_codes_nodes(npoin)
-            real(rp), intent(in)     :: normalsAtNodes(npoin,ndime),u_buffer(npoin,ndime), uwall_wm(npoin,ndime) ! UMAIR WM
-            real(rp),    intent(inout) :: aux_u(npoin,ndime)
+            real(rp),   intent(in)     :: normalsAtNodes(npoin,ndime),u_buffer(npoin,ndime),uwall_wm(npoin,ndime) ! UMAIR WM
+            real(rp),   intent(inout)  :: aux_u(npoin,ndime)
             integer(4)                 :: iboun,bcode,ipbou,inode,idime,iBoundNode
             real(rp)                   :: cin,R_plus,R_minus,v_b,c_b,s_b,rho_b,p_b,rl,rr, sl, sr
             real(rp)                   :: q_hll,rho_hll,E_hll,E_inf,norm
