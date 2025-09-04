@@ -697,7 +697,7 @@ contains
       real(rp)      :: tau(ndime,ndime)
       integer(4)    :: iBound,iElem,idime,igaus,iAux
       real(rp)      :: bnorm(npbou*ndime),rhol,tmag
-      real(rp)      :: aux(ndime)   
+      real(rp)      :: aux(ndime),auxuw_t(ndime)   
       real(rp)      :: y,ul,tvelo(ndime),uiex(ndime),uiw(ndime),auxmag,auxvn,auxvnw
       integer(4)    :: isoI,isoJ,isoK,jgaus,type_ijk,ii,isoII,isoJJ,isoKK,isoIw,isoJw,isoKw
       real(rp)      :: point(ndime),pointF(ndime),normalF(ndime)
@@ -728,7 +728,7 @@ contains
          uiw(1:ndime) = 0.0_rp
          iElem = point2elem(bound(iBound,atoIJ(npbou))) ! Use internal node to get element ID 
 
-         !$acc loop vector private(aux,pointF,normalF,tvelo,uiex,uiw,point)
+         !$acc loop vector private(aux,auxuw_t,pointF,normalF,tvelo,uiex,uiw,point)
          do igaus = 1,npbou
 
             jgaus = minloc(abs(connec(iElem,:)-bound(iBound,igaus)),1)
@@ -787,18 +787,9 @@ contains
             ! The is to replace the normal velocity component by that computed by the wall model
             ! The tangential components will be retained as they are
             ! Have to see, how to put them vectorially.
-            
-            !$acc atomic write
-            u_wall_custom(bound(iBound,igaus),1) = tvelo(1)
-            !$acc end atomic
-
-            !$acc atomic write
-            u_wall_custom(bound(iBound,igaus),2) = Uw_n1
-            !$acc end atomic
-
-            !$acc atomic write
-            u_wall_custom(bound(iBound,igaus),3) = tvelo(3)
-            !$acc end atomic
+            auxuw_t(1) = tvelo(1)
+            auxuw_t(2) = Uw_n1
+            auxuw_t(3) = tvelo(3) 
 
             aux(1) = bnorm((igaus-1)*ndime+1)
             aux(2) = bnorm((igaus-1)*ndime+2)
@@ -811,6 +802,9 @@ contains
                !$acc end atomic
                !$acc atomic write
                tauw(bound(iBound,igaus),idime) = tmag*tvelo(idime)
+               !$acc end atomic
+               !$acc atomic write
+               u_wall_custom(bound(iBound,igaus),1) = auxuw_t(idime)
                !$acc end atomic
             end do
          end do
