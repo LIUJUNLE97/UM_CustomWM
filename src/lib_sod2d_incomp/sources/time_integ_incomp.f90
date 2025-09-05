@@ -280,14 +280,14 @@ module time_integ_incomp
       !              rho(:,1),walave_u(:,:),uwall_wm(:,:),tauw,Rwmles)      
       !       end if
       !    end if
-         call nvtxEndRange
+      !    call nvtxEndRange
           
-            if(mpi_size.ge.2) then
-               call nvtxStartRange("AB2 halo update")
-               call mpi_halo_atomic_update_real_arrays(ndime,Rwmles(:,:))
-               call nvtxEndRange
-            end if                  
-      end if
+      !       if(mpi_size.ge.2) then
+      !          call nvtxStartRange("AB2 halo update")
+      !          call mpi_halo_atomic_update_real_arrays(ndime,Rwmles(:,:))
+      !          call nvtxEndRange
+      !       end if                  
+      ! end if
 
       call nvtxStartRange("AB2 momentum")
       !$acc parallel loop
