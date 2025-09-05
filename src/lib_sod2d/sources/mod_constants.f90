@@ -54,11 +54,11 @@ module mod_constants
 	integer(4), parameter :: bc_type_symmetry             = 13
 	integer(4), parameter :: bc_type_slip_adiabatic       = 14
 	integer(4), parameter :: bc_type_slip_isothermal      = 15
-	integer(4), parameter :: bc_type_slip_wall_model      = 16
+	integer(4), parameter :: bc_type_slip_wall_model      = 20
 	integer(4), parameter :: bc_type_slip_wall_model_iso  = 17
 	integer(4), parameter :: bc_type_slip_atmosphere      = 18
 	integer(4), parameter :: bc_type_far_field_SB         = 19
-	integer(4), parameter :: bc_type_slip_wall_model_kth  = 20 ! UMAIR WM
+	integer(4), parameter :: bc_type_slip_wall_model_kth  = 16 ! UMAIR WM
 
 	!
 	! Type of wall models

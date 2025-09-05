@@ -40,7 +40,7 @@
    "Cs_n":0.2,
 
    "flag_walave":true,
-   "period_walave":200.0,
+   "period_walave":0.0,
 
    "cfl_conv":0.95,
 

@@ -133,7 +133,7 @@ contains
       call json%get("tol",tol, found,0.001d0); call this%checkFound(found,found_aux)
 
       call json%get("flag_walave",flag_walave, found,.true.); call this%checkFound(found,found_aux)
-      call json%get("period_walave",period_walave, found,20.0_rp); call this%checkFound(found,found_aux)
+      call json%get("period_walave",period_walave, found,0.0_rp); call this%checkFound(found,found_aux)
       call json%get("wmles_walex",wmles_walex, found,0.1_rp); !optional depending of the model
 
       call json%get("flag_les_ilsa",flag_les_ilsa, found,0); call this%checkFound(found,found_aux)
@@ -155,8 +155,8 @@ contains
       call json%get("kappa",kappa, found,0.41_rp); call this%checkFound(found,found_aux)
       call json%get("Dplus",Dplus, found,5.0_rp); call this%checkFound(found,found_aux)   
       call json%get("Cs",Cs, found,0.16_rp); call this%checkFound(found,found_aux)
-      call json%get("Cs_t",Cs, found,1.1_rp); call this%checkFound(found,found_aux)
-      call json%get("Cs_n",Cs, found,0.2_rp); call this%checkFound(found,found_aux)
+      call json%get("Cs_t",Cs_t, found,1.2_rp); call this%checkFound(found,found_aux)
+      call json%get("Cs_n",Cs_n, found,0.2_rp); call this%checkFound(found,found_aux)
 
       call json%get("ampX",this%ampX, found,1.0_rp); call this%checkFound(found,found_aux)
       call json%get("ampY",this%ampY, found,2.5_rp); call this%checkFound(found,found_aux)

@@ -180,27 +180,27 @@ module time_integ_incomp
          !$acc end kernels
 
                
-         ! if((isWallModelOn) ) then
-         !    if(flag_type_wmles == wmles_type_reichardt) then
-         !       call evalEXAtFace(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_codes,&
-         !          bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol)
-         !    else if (flag_type_wmles == wmles_type_abl) then
-         !       call evalEXAtFace(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_codes,&
-         !          bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol)
-         !    else if (flag_type_wmles == wmles_type_reichardt_hwm) then
-         !       call evalEXAtHWM(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_codes,&
-         !          bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol)
-         !    else if (flag_type_wmles == wmles_type_thinBL_fit) then
-         !       call evalEXAt1OffNode(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_codes,&
-         !          bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol)
-         !    else if (flag_type_wmles == wmles_type_thinBL_fit_hwm) then
-         !       call evalEXAtHWM(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_codes,&
-         !          bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol)
-         !    else if(flag_type_wmles == wmles_type_kth) then                                                    ! UMAIR WM
-         !       call evalEXAt1OffNode(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_codes,&
-         !          bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol)         
-         !    end if   
-         ! end if
+         if((isWallModelOn) ) then
+            if(flag_type_wmles == wmles_type_reichardt) then
+               call evalEXAtFace(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_codes,&
+                  bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol)
+            else if (flag_type_wmles == wmles_type_abl) then
+               call evalEXAtFace(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_codes,&
+                  bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol)
+            else if (flag_type_wmles == wmles_type_reichardt_hwm) then
+               call evalEXAtHWM(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_codes,&
+                  bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol)
+            else if (flag_type_wmles == wmles_type_thinBL_fit) then
+               call evalEXAt1OffNode(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_codes,&
+                  bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol)
+            else if (flag_type_wmles == wmles_type_thinBL_fit_hwm) then
+               call evalEXAtHWM(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_codes,&
+                  bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol)
+            else if(flag_type_wmles == wmles_type_kth) then                                                    ! UMAIR WM
+               call evalEXAt1OffNode(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_codes,&
+                  bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol)         
+            end if   
+         end if
 
       else 
          if(iltime .eq. 2) then
@@ -253,41 +253,41 @@ module time_integ_incomp
          end if
       end if
                   
-      ! if((isWallModelOn) ) then
-      !    call nvtxStartRange("AB2 wall model")
-      !    if ((flag_type_wmles == wmles_type_thinBL_fit) .or. (flag_type_wmles == wmles_type_thinBL_fit_hwm)) then
-      !       call eval_gradient(nelem,npoin,npoin_w,connec,lpoin_w,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,dlxigp_ip,He,gpvol,invMl,walave_pr(:),gradP,.true.)
-      !    end if
-      !    if((numBoundsWM .ne. 0)) then
-      !       !$acc kernels
-      !       Rwmles(1:npoin,1:ndime) = 0.0_rp
-      !       !$acc end kernels
-      !       if((flag_type_wmles == wmles_type_reichardt) .or. (flag_type_wmles == wmles_type_reichardt_hwm)) then
-      !          call evalWallModelReichardt(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_codes,&
-      !             bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol, mu_fluid,&
-      !             rho(:,1),walave_u(:,:),tauw,Rwmles)
-      !       else if (flag_type_wmles == wmles_type_abl) then
-      !          call evalWallModelABL(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_codes,&
-      !             bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol, mu_fluid,&
-      !             rho(:,1),walave_u(:,:),zo,tauw,Rwmles)
-      !       else if ((flag_type_wmles == wmles_type_thinBL_fit) .or. (flag_type_wmles == wmles_type_thinBL_fit_hwm)) then
-      !          call evalWallModelThinBLFit(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_codes,&
-      !             bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol, mu_fluid,&
-      !             rho(:,1),walave_u(:,:),gradP,tauw,Rwmles)
-      !       else if(flag_type_wmles == wmles_type_kth) then  ! UMAIR WM                                           
-      !           call evalWallModelCustom(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_codes,&
-      !              bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol, mu_fluid, mu_sgs,&
-      !              rho(:,1),walave_u(:,:),uwall_wm(:,:),tauw,Rwmles)      
-      !       end if
-      !    end if
-      !    call nvtxEndRange
+      if((isWallModelOn) ) then
+         call nvtxStartRange("AB2 wall model")
+         if ((flag_type_wmles == wmles_type_thinBL_fit) .or. (flag_type_wmles == wmles_type_thinBL_fit_hwm)) then
+            call eval_gradient(nelem,npoin,npoin_w,connec,lpoin_w,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,dlxigp_ip,He,gpvol,invMl,walave_pr(:),gradP,.true.)
+         end if
+         if((numBoundsWM .ne. 0)) then
+            !$acc kernels
+            Rwmles(1:npoin,1:ndime) = 0.0_rp
+            !$acc end kernels
+            if((flag_type_wmles == wmles_type_reichardt) .or. (flag_type_wmles == wmles_type_reichardt_hwm)) then
+               call evalWallModelReichardt(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_codes,&
+                  bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol, mu_fluid,&
+                  rho(:,1),walave_u(:,:),tauw,Rwmles)
+            else if (flag_type_wmles == wmles_type_abl) then
+               call evalWallModelABL(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_codes,&
+                  bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol, mu_fluid,&
+                  rho(:,1),walave_u(:,:),zo,tauw,Rwmles)
+            else if ((flag_type_wmles == wmles_type_thinBL_fit) .or. (flag_type_wmles == wmles_type_thinBL_fit_hwm)) then
+               call evalWallModelThinBLFit(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_codes,&
+                  bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol, mu_fluid,&
+                  rho(:,1),walave_u(:,:),gradP,tauw,Rwmles)
+            else if(flag_type_wmles == wmles_type_kth) then  ! UMAIR WM                                           
+                call evalWallModelKTH(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_codes,&
+                   bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol, mu_fluid, mu_sgs,&
+                   rho(:,1),walave_u(:,:),uwall_wm(:,:),tauw,Rwmles)      
+            end if
+         end if
+         call nvtxEndRange
           
-      !       if(mpi_size.ge.2) then
-      !          call nvtxStartRange("AB2 halo update")
-      !          call mpi_halo_atomic_update_real_arrays(ndime,Rwmles(:,:))
-      !          call nvtxEndRange
-      !       end if                  
-      ! end if
+            if(mpi_size.ge.2) then
+               call nvtxStartRange("AB2 halo update")
+               call mpi_halo_atomic_update_real_arrays(ndime,Rwmles(:,:))
+               call nvtxEndRange
+            end if                  
+      end if
 
       call nvtxStartRange("AB2 momentum")
       !$acc parallel loop

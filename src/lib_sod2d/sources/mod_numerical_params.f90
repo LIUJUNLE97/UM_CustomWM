@@ -21,7 +21,7 @@ module mod_numerical_params
 
         ! Custom Wall Model Parameters ! UMAIR WM
         real(rp) :: kappa = 0.41_rp, Dplus = 5.0_rp 
-        real(rp) :: Cs = 0.16_rp, Cs_t = 1.0_rp, Cs_n = 0.0_rp
+        real(rp) :: Cs = 0.16_rp, Cs_t = 1.2_rp, Cs_n = 0.2_rp
 
         ! Discretization parameters
         logical :: flag_total_enthalpy = .false.

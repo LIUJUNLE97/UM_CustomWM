@@ -696,7 +696,7 @@ contains
       ! Local Variables
       real(rp)      :: tau(ndime,ndime)
       integer(4)    :: iBound,iElem,idime,igaus,iAux
-      real(rp)      :: bnorm(npbou*ndime),rhol,tmag
+      real(rp)      :: bnorm(npbou*ndime),rhol,tmag(ndime)
       real(rp)      :: aux(ndime),auxuw(ndime)   
       real(rp)      :: y,ul,tvelo(ndime),uiex(ndime),uiw(ndime),auxmag,auxvn,auxvnw
       integer(4)    :: isoI,isoJ,isoK,jgaus,type_ijk,ii,isoII,isoJJ,isoKK,isoIw,isoJw,isoKw
@@ -729,7 +729,7 @@ contains
          uiw(1:ndime) = 0.0_rp
          iElem = point2elem(bound(iBound,atoIJ(npbou))) ! Use internal node to get element ID 
 
-         !$acc loop vector private(aux,auxuw,pointF,normalF,tvelo,uiex,uiw,point)
+         !$acc loop vector private(aux,auxuw,pointF,normalF,tvelo,uiex,uiw,tmag,point)
          do igaus = 1,npbou
 
             jgaus = minloc(abs(connec(iElem,:)-bound(iBound,igaus)),1)
@@ -779,18 +779,22 @@ contains
                tvelo(idime) = uiw(idime) - auxvnw*normalF(idime) ! Tangential velocity at wall
             end do
 
-            ul = sqrt(tvelo(1)*tvelo(1) + tvelo(2)*tvelo(2) +  tvelo(3)*tvelo(3))
+            ul = sqrt(tvelo(1)*tvelo(1) + tvelo(2)*tvelo(2) + tvelo(3)*tvelo(3))
 
             delta = y ! WARNING: delta should come from SGS model (filter size ~ grid size)
-            dVplus = (1.0_rp / kappa) * log(mu_star / mu) + Dplus
+            dVplus = (1.0_rp/kappa) * log(mu_star/mu) + Dplus
             Ls = Cs * delta * dVplus   
             Ls_t = Cs_t * Ls
             Ls_n = Cs_n * Ls
-            tmag = mu_star * ul / Ls_t
-            
-            Uw_n1 = auxvn * Ls_n / (Ls_n + y)     
 
-            ! Add the normal velocity component by that computed by the wall model
+            !$acc loop seq
+            do idime = 1,ndime     
+               tmag(idime) = mu_star * tvelo(idime) / Ls_t ! Shear stress at wall
+            end do
+             
+            Uw_n1 = auxvn * Ls_n / (Ls_n + y)  ! Wall normal velocity magnitude from model   
+
+            ! Add the normal velocity component by that computed by wall model
             auxuw(1) = tvelo(1) + Uw_n1*normalF(1)
             auxuw(2) = tvelo(2) + Uw_n1*normalF(2)
             auxuw(3) = tvelo(3) + Uw_n1*normalF(3)
@@ -802,10 +806,10 @@ contains
             !$acc loop seq
             do idime = 1,ndime
                !$acc atomic update
-               Rdiff(bound(iBound,igaus),idime) = Rdiff(bound(iBound,igaus),idime)+aux_fact*auxmag*wgp_b(igaus)*tmag*tvelo(idime)
+               Rdiff(bound(iBound,igaus),idime) = Rdiff(bound(iBound,igaus),idime)+aux_fact*auxmag*wgp_b(igaus)*tmag(idime)*tvelo(idime)
                !$acc end atomic
                !$acc atomic write
-               tauw(bound(iBound,igaus),idime) = tmag*tvelo(idime)
+               tauw(bound(iBound,igaus),idime) = tmag(idime)!*tvelo(idime)
                !$acc end atomic
                !$acc atomic write
                uwall_wm(bound(iBound,igaus),idime) = auxuw(idime)
