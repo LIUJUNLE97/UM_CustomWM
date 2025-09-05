@@ -32,14 +32,14 @@
    "tol":1e-3,
 
    "flag_les":1,
-   "flag_type_wmles":"wmles_type_custom",
+   "flag_type_wmles":"wmles_type_kth",
    "kappa":0.41,
    "Dplus":5.0,
    "Cs":0.16,
    "Cs_t":1.2,
    "Cs_n":0.2,
 
-   "flag_walave":false,
+   "flag_walave":true,
    "period_walave":200.0,
 
    "cfl_conv":0.95,

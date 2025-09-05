@@ -132,6 +132,7 @@ contains
       call json%get("maxIter",maxIter, found,20); call this%checkFound(found,found_aux)
       call json%get("tol",tol, found,0.001d0); call this%checkFound(found,found_aux)
 
+      call json%get("flag_walave",flag_walave, found,.true.); call this%checkFound(found,found_aux)
       call json%get("period_walave",period_walave, found,20.0_rp); call this%checkFound(found,found_aux)
       call json%get("wmles_walex",wmles_walex, found,0.1_rp); !optional depending of the model
 
