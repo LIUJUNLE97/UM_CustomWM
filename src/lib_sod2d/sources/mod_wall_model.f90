@@ -778,12 +778,15 @@ contains
                tvelo(idime) = uiw(idime) - auxvnw*normalF(idime) ! Tangential velocity at wall
             end do
 
+            ul = sqrt(tvelo(1)*tvelo(1) + tvelo(2)*tvelo(2) +  tvelo(3)*tvelo(3))
+
             delta = y ! WARNING: delta should come from SGS model (filter size ~ grid size)
             dVplus = (1.0_rp / kappa) * log(mu_star / mu) + Dplus
             Ls = Cs * delta * dVplus   
             Ls_t = Cs_t * Ls
             Ls_n = Cs_n * Ls
-            tmag = mu_star / Ls_t
+            tmag = mu_star * ul / Ls_t    ! Missing 
+            
             Uw_n1 = auxvn * Ls_n / (Ls_n + y)     
 
             ! Add the normal velocity component by that computed by the wall model
