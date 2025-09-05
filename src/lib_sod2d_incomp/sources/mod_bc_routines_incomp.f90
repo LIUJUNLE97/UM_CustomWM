@@ -41,7 +41,7 @@ module mod_bc_routines_incomp
                      norm = (normalsAtNodes(inode,1)*aux_u(inode,1)) + (normalsAtNodes(inode,2)*aux_u(inode,2)) + (normalsAtNodes(inode,3)*aux_u(inode,3))
                      !$acc loop seq
                      do idime = 1,ndime     
-                        aux_u(inode,idime) = aux_u(inode,idime) - norm*normalsAtNodes(inode,idime)
+                        aux_u(inode,idime) = 0.0_rp !aux_u(inode,idime) - norm*normalsAtNodes(inode,idime)
                      end do
                   ! else if (bcode == bc_type_slip_wall_model_kth) then ! UMAIR WM
                   !    aux_u(inode,1) = 0.0_rp !uwall_wm(inode,1)
@@ -86,13 +86,13 @@ module mod_bc_routines_incomp
                      norm = (normalsAtNodes(inode,1)*aux_u(inode,1)) + (normalsAtNodes(inode,2)*aux_u(inode,2)) + (normalsAtNodes(inode,3)*aux_u(inode,3))
                      !$acc loop seq
                      do idime = 1,ndime     
-                        aux_u(inode,idime) = aux_u(inode,idime) - norm*normalsAtNodes(inode,idime)
+                        aux_u(inode,idime) = 0.0_rp !aux_u(inode,idime) - norm*normalsAtNodes(inode,idime)
                      end do
                   ! else if (bcode == bc_type_slip_wall_model_kth) then ! UMAIR WM
                   !    aux_u(inode,1) = 0.0_rp!uwall_wm(inode,1)
                   !    aux_u(inode,2) = 0.0_rp!uwall_wm(inode,2)
                   !    aux_u(inode,3) = 0.0_rp!uwall_wm(inode,3)     
-                  ! end if
+                  end if
                end if
             end do
             !$acc end parallel loop

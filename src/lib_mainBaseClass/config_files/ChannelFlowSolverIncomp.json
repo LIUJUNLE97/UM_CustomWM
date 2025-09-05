@@ -55,6 +55,6 @@
 
    "bouCodes":
    [
-      {"id":1, "bc_type":"bc_type_slip_wall_model_custom"}
+      {"id":1, "bc_type":"bc_type_slip_wall_model_kth"}
    ]
 }

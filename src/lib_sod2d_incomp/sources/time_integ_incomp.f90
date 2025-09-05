@@ -275,9 +275,9 @@ module time_integ_incomp
                   bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol, mu_fluid,&
                   rho(:,1),walave_u(:,:),gradP,tauw,Rwmles)
             else if(flag_type_wmles == wmles_type_kth) then  ! UMAIR WM                                           
-                call evalWallModelCustom(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_codes,&
-                   bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol, mu_fluid, mu_sgs,&
-                   rho(:,1),walave_u(:,:),uwall_wm(:,:),tauw,Rwmles)      
+               !  call evalWallModelCustom(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_codes,&
+               !     bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol, mu_fluid, mu_sgs,&
+               !     rho(:,1),walave_u(:,:),uwall_wm(:,:),tauw,Rwmles)      
             end if
          end if
          call nvtxEndRange
