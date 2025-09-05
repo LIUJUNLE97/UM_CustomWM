@@ -675,7 +675,7 @@ contains
    end subroutine evalWallModelThinBLFit
 
    ! UMAIR WM
-   subroutine evalWallModelCustom(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_code, &
+   subroutine evalWallModelKTH(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_code, &
          bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol,mu_fluid,mu_sgs, &
          rho,ui,uwall_wm,tauw,Rdiff,fact)
 
@@ -712,6 +712,7 @@ contains
       !      avwei  = 1.0_rp - dtfact
       !      walave_u(:,:) = dtfact*u(:,:,2) + avwei*walave_u(:,:)
       ! Do we need to use walave_u here? What is the difference?
+      ! Most of the wall models use the "time-averaged" velocity field: Pedro
    
       atoIJ(:) = mesh_a2ij(:)
 
@@ -785,7 +786,7 @@ contains
             Ls = Cs * delta * dVplus   
             Ls_t = Cs_t * Ls
             Ls_n = Cs_n * Ls
-            tmag = mu_star * ul / Ls_t    ! Missing 
+            tmag = mu_star * ul / Ls_t
             
             Uw_n1 = auxvn * Ls_n / (Ls_n + y)     
 
@@ -814,6 +815,6 @@ contains
       end do
       !$acc end parallel loop
 
-   end subroutine evalWallModelCustom
+   end subroutine evalWallModelKTH
 
 end module mod_wall_model

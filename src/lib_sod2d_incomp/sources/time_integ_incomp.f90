@@ -196,7 +196,7 @@ module time_integ_incomp
             else if (flag_type_wmles == wmles_type_thinBL_fit_hwm) then
                call evalEXAtHWM(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_codes,&
                   bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol)
-            else if(flag_type_wmles == wmles_type_custom) then                                                    ! UMAIR WM
+            else if(flag_type_wmles == wmles_type_kth) then                                                    ! UMAIR WM
                call evalEXAt1OffNode(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_codes,&
                   bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol)         
             end if   
@@ -263,9 +263,9 @@ module time_integ_incomp
             Rwmles(1:npoin,1:ndime) = 0.0_rp
             !$acc end kernels
             if((flag_type_wmles == wmles_type_reichardt) .or. (flag_type_wmles == wmles_type_reichardt_hwm)) then
-               ! call evalWallModelReichardt(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_codes,&
-               !    bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol, mu_fluid,&
-               !    rho(:,1),walave_u(:,:),tauw,Rwmles)
+               call evalWallModelReichardt(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_codes,&
+                  bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol, mu_fluid,&
+                  rho(:,1),walave_u(:,:),tauw,Rwmles)
             else if (flag_type_wmles == wmles_type_abl) then
                call evalWallModelABL(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_codes,&
                   bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol, mu_fluid,&
@@ -274,10 +274,10 @@ module time_integ_incomp
                call evalWallModelThinBLFit(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_codes,&
                   bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol, mu_fluid,&
                   rho(:,1),walave_u(:,:),gradP,tauw,Rwmles)
-            else if(flag_type_wmles == wmles_type_custom) then  ! UMAIR WM                                           
-               !  call evalWallModelCustom(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_codes,&
-               !     bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol, mu_fluid, mu_sgs,&
-               !     rho(:,1),walave_u(:,:),uwall_wm(:,:),tauw,Rwmles)      
+            else if(flag_type_wmles == wmles_type_kth) then  ! UMAIR WM                                           
+                call evalWallModelCustom(numBoundsWM,listBoundsWM,nelem,npoin,nboun,connec,bound,point2elem,bou_codes,&
+                   bounorm,normalsAtNodes,invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,wgp_b,coord,dlxigp_ip,He,gpvol, mu_fluid, mu_sgs,&
+                   rho(:,1),walave_u(:,:),uwall_wm(:,:),tauw,Rwmles)      
             end if
          end if
          call nvtxEndRange

@@ -454,8 +454,8 @@ end subroutine CFDSolverBase_findFixPressure
             flag_type_wmles = wmles_type_thinBL_fit
          else if(value .eq. "wmles_type_thinBL_fit_hwm") then
             flag_type_wmles = wmles_type_thinBL_fit_hwm
-         else if(value .eq. "wmles_type_custom") then  ! UMAIR WM
-            flag_type_wmles = wmles_type_custom    
+         else if(value .eq. "wmles_type_kth") then  ! UMAIR WM
+            flag_type_wmles = wmles_type_kth    
          end if
       else
          if(mpi_rank .eq. 0) then
@@ -571,8 +571,8 @@ end subroutine CFDSolverBase_findFixPressure
                   bouCodes2BCType(id) = bc_type_non_slip_unsteady
                else if(value .eq. "bc_type_internal_intake") then
                   bouCodes2BCType(id) = bc_type_internal_intake  
-               else if(value .eq. "bc_type_slip_wall_model_custom") then ! UMAIR WM
-                  bouCodes2BCType(id) = bc_type_slip_wall_model_custom                   
+               else if(value .eq. "bc_type_slip_wall_model_kth") then ! UMAIR WM
+                  bouCodes2BCType(id) = bc_type_slip_wall_model_kth                   
                end if
             else
                if(mpi_rank .eq. 0) then
@@ -871,7 +871,7 @@ end subroutine CFDSolverBase_findFixPressure
          else if(bouCodes2BCType(iBound) .eq. bc_type_slip_wall_model_iso) then
             this%isWallModelOn = .true.
             if(mpi_rank.eq.0) write(111,*) "--| Wall-Model activated in Boundary id",iBound
-         else if(bouCodes2BCType(iBound) .eq. bc_type_slip_wall_model_custom) then              ! UMAIR WM
+         else if(bouCodes2BCType(iBound) .eq. bc_type_slip_wall_model_kth) then              ! UMAIR WM
             this%isWallModelOn = .true.
             if(mpi_rank.eq.0) write(111,*) "--| Wall-Model activated in Boundary id",iBound   
          end if
@@ -882,7 +882,7 @@ end subroutine CFDSolverBase_findFixPressure
          bcCode = bouCodes2BCType(bouCodesPar(iBound))
          if((bcCode .eq. bc_type_slip_wall_model) .or. &
             (bcCode .eq. bc_type_slip_wall_model_iso) .or. &
-            (bcCode .eq. bc_type_slip_wall_model_custom)) then ! UMAIR WM
+            (bcCode .eq. bc_type_slip_wall_model_kth)) then ! UMAIR WM
             numBoundsWMRankPar = numBoundsWMRankPar + 1
          end if
       end do
@@ -895,7 +895,7 @@ end subroutine CFDSolverBase_findFixPressure
          bcCode = bouCodes2BCType(bouCodesPar(iBound))
          if((bcCode .eq. bc_type_slip_wall_model) .or. &
             (bcCode .eq. bc_type_slip_wall_model_iso) .or. &
-            (bcCode .eq. bc_type_slip_wall_model_custom)) then ! UMAIR WM
+            (bcCode .eq. bc_type_slip_wall_model_kth)) then ! UMAIR WM
             auxBoundCnt = auxBoundCnt + 1
             listBoundsWallModel(auxBoundCnt) = iBound
          end if
@@ -1262,7 +1262,7 @@ end subroutine CFDSolverBase_findFixPressure
          !$acc end kernels
       end if
 
-      if(flag_type_wmles==wmles_type_custom) then      ! UMAIR WM
+      if(flag_type_wmles==wmles_type_kth) then      ! UMAIR WM
          allocate(uwall_wm(numNodesRankPar,ndime))
          !$acc enter data create(uwall_wm(:,:))
          !$acc kernels
