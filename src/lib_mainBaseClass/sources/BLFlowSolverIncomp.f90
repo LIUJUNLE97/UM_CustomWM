@@ -74,7 +74,7 @@ contains
       real(rp), dimension(porder+1) :: dlxi_ip, dleta_ip, dlzeta_ip
 
       ! Tripping transition
-      cd = 1.0_rp
+      cd = 4.0_rp ! put this to 4
 
       lx = this%lx_tripping*this%d0
       ly = this%ly_tripping*this%d0
@@ -397,6 +397,12 @@ contains
       call json%get("Red0",this%Red0, found,100.0_rp); call this%checkFound(found,found_aux)
 
       call json%get("flag_lps_stab",flag_lps_stab, found,.true.); call this%checkFound(found,found_aux)
+      ! UMAIR WM
+      call json%get("kappa",kappa, found,0.41_rp); call this%checkFound(found,found_aux)
+      call json%get("Dplus",Dplus, found,5.0_rp); call this%checkFound(found,found_aux)   
+      call json%get("Cs",Cs, found,0.16_rp); call this%checkFound(found,found_aux)
+      call json%get("Cs_t",Cs_t, found,1.2_rp); call this%checkFound(found,found_aux)
+      call json%get("Cs_n",Cs_n, found,0.0_rp); call this%checkFound(found,found_aux)
 
 
       this%mu = this%rho0*this%d0*this%U0/this%Red0
@@ -433,6 +439,7 @@ contains
          call json%get("wit_save_pr",this%wit_save_pr, found,.true.); call this%checkFound(found,found_aux)
          call json%get("wit_save_rho",this%wit_save_rho, found,.true.); call this%checkFound(found,found_aux)
          call json%get("continue_witness",this%continue_witness, found,.false.); call this%checkFound(found,found_aux)
+         
       end if  
 
       call this%readJSONBuffer()

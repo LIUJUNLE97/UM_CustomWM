@@ -1,0 +1,2 @@
+/usr/bin/ar qc libgit_version_module.a CMakeFiles/git_version_module.dir/generated/mod_git.f90.o
+/usr/bin/ranlib libgit_version_module.a

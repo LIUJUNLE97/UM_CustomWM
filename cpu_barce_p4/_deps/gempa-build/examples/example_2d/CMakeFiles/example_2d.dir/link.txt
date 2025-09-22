@@ -1,0 +1,1 @@
+/scratch/muma/libs/nvhpc/Linux_x86_64/24.5/comm_libs/mpi/bin/mpicxx -cpp -lstdc++ -DNOACC -cpp -lstdc++ -fast -DNOACC -fast -O3 CMakeFiles/example_2d.dir/example_2d.cpp.o -o example_2d  -Wl,-rpath,/scratch/junle/UM_Sod2d/sod2d_gitlab/cpu_barce_p4/_deps/gempa-build ../../libgempa.so 

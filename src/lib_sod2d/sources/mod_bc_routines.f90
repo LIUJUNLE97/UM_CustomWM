@@ -14,13 +14,13 @@ module mod_bc_routines
 
       contains
 
-         subroutine temporary_bc_routine_dirichlet_prim(npoin,nboun,bou_codes,bou_codes_nodes,bound,nbnodes,lbnodes,lnbn_nodes,normalsAtNodes,aux_rho,aux_q,aux_u,aux_p,aux_E,u_buffer,rho_buffer,E_buffer,u_mapped)
+         subroutine temporary_bc_routine_dirichlet_prim(npoin,nboun,bou_codes,bou_codes_nodes,bound,nbnodes,lbnodes,lnbn_nodes,normalsAtNodes,aux_rho,aux_q,aux_u,aux_p,aux_E,u_buffer,rho_buffer,E_buffer,u_mapped) 
 
             implicit none
 
             integer(4), intent(in)     :: npoin, nboun, bou_codes(nboun), bou_codes_nodes(npoin), bound(nboun,npbou)
             integer(4), intent(in)     :: nbnodes, lbnodes(nbnodes),lnbn_nodes(npoin)
-            real(rp), intent(in)     :: normalsAtNodes(npoin,ndime),u_buffer(npoin,ndime),u_mapped(npoin,ndime),rho_buffer(npoin),E_buffer(npoin)
+            real(rp), intent(in)     :: normalsAtNodes(npoin,ndime),u_buffer(npoin,ndime),u_mapped(npoin,ndime),rho_buffer(npoin),E_buffer(npoin) 
             real(rp),    intent(inout) :: aux_rho(npoin),aux_q(npoin,ndime),aux_u(npoin,ndime),aux_p(npoin),aux_E(npoin)
             integer(4)                 :: iboun,bcode,ipbou,inode,idime,iBoundNode
             real(rp)                   :: cin,R_plus,R_minus,v_b,c_b,s_b,rho_b,p_b,rl,rr, sl, sr
@@ -261,8 +261,7 @@ module mod_bc_routines
                      aux_u(inode,3) = aux_q(inode,3)/aux_rho(inode)
 
                      aux_E(inode) = aux_E(inode) + &
-                                    aux_rho(inode)*0.5_rp*((aux_u(inode,1)*aux_u(inode,1)) + (aux_u(inode,2)*aux_u(inode,2)) +(aux_u(inode,3)*aux_u(inode,3)))
-                               
+                                    aux_rho(inode)*0.5_rp*((aux_u(inode,1)*aux_u(inode,1)) + (aux_u(inode,2)*aux_u(inode,2)) +(aux_u(inode,3)*aux_u(inode,3)))        
                   end if
                end if
             end do

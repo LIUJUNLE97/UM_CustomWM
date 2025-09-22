@@ -1,0 +1,15 @@
+# This is a generated file and its contents are an internal implementation detail.
+# The download step will be re-executed if anything in this file changes.
+# No other meaning or use of this file is supported.
+
+method=git
+command=/usr/bin/cmake;-P;/scratch/junle/UM_Sod2d/sod2d_gitlab/cpu_build_bi_p4/_deps/json-fortran-subbuild/json-fortran-populate-prefix/tmp/json-fortran-populate-gitclone.cmake
+source_dir=/scratch/junle/UM_Sod2d/sod2d_gitlab/cpu_build_bi_p4/_deps/json-fortran-src
+work_dir=/scratch/junle/UM_Sod2d/sod2d_gitlab/cpu_build_bi_p4/_deps
+repository=https://github.com/jacobwilliams/json-fortran.git
+remote=origin
+init_submodules=TRUE
+recurse_submodules=--recursive
+submodules=
+CMP0097=NEW
+

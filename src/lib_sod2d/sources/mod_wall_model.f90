@@ -783,7 +783,7 @@ contains
 
             delta = y ! WARNING: delta should come from SGS model (filter size ~ grid size)
             dVplus = (1.0_rp/kappa) * log(mu_star/mu) + Dplus
-            Ls = Cs * delta * dVplus   
+            Ls = c_sgs * delta * dVplus   
             Ls_t = Cs_t * Ls
             Ls_n = Cs_n * Ls
 
@@ -793,7 +793,7 @@ contains
             end do
              
             Uw_n1 = auxvn * Ls_n / (Ls_n + y)  ! Wall normal velocity magnitude from model   
-
+            ! Uw_n1 = 0.1 * auxvn 
             ! Add the normal velocity component by that computed by wall model
             auxuw(1) = tvelo(1) + Uw_n1*normalF(1)
             auxuw(2) = tvelo(2) + Uw_n1*normalF(2)
@@ -812,7 +812,8 @@ contains
                tauw(bound(iBound,igaus),idime) = tmag(idime)!*tvelo(idime)
                !$acc end atomic
                !$acc atomic write
-               uwall_wm(bound(iBound,igaus),idime) = auxuw(idime)
+               ! uwall_wm(bound(iBound,igaus),idime) = auxuw(idime) ! put this to 0 with flux Rdifftry to include somehow the normal velocity
+               uwall_wm(bound(iBound,igaus),idime) = 0.0_rp
                !$acc end atomic
             end do
          end do

@@ -1,0 +1,1 @@
+/scratch/muma/libs/nvhpc/Linux_x86_64/24.5/comm_libs/mpi/bin/mpif90 -cpp -lstdc++ -DNOACC -fast -DNOACC CMakeFiles/jf_test_50.dir/src/tests/jf_test_50.F90.o -o bin/jf_test_50  -Wl,-rpath,/scratch/junle/UM_Sod2d/sod2d_gitlab/cpu_build_bi_p4/_deps/json-fortran-build/lib lib/libjsonfortran.so.9.0.5 

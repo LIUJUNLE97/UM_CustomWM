@@ -6,17 +6,48 @@ module mod_bc_routines_incomp
    use mod_comms_boundaries
    use mod_nvtx
 
+
    implicit none
+   real(rp), allocatable :: y_wall(:) ! Jim's changes
 
       contains
+   ! Jim's changes
+   subroutine compute_ywall(npoin, bou_codes_nodes, normalsAtNodes, coord, y_wall)
+      
+      implicit none
+      integer(4), intent(in)  :: npoin
+      integer(4), intent(in)  :: bou_codes_nodes(npoin)
+      real(rp),    intent(in) :: normalsAtNodes(npoin,ndime)
+      real(rp),    intent(in) :: coord(npoin,ndime)
+      real(rp),    intent(out):: y_wall(npoin)
+      integer(4) :: inode, bcode
+      real(rp)    :: n(ndime)
+
+  do inode = 1, npoin
+     bcode = bou_codes_nodes(inode)
+     if (bcode == bc_type_slip_wall_robin) then
+        ! 单位化法向
+        n(:) = normalsAtNodes(inode,:)
+        n(:) = n(:) / sqrt(sum(n(:)**2))
+
+        ! 简单估计：坐标点到壁面的法向投影
+        y_wall(inode) = abs(dot_product(coord(inode,:), n(:)))
+     else
+        y_wall(inode) = 0.0_rp
+     end if
+  end do
+
+end subroutine compute_ywall
+
             
-         subroutine temporary_bc_routine_dirichlet_prim_residual_incomp(npoin,nboun,bou_codes_nodes,normalsAtNodes,aux_u,u_buffer,uwall_wm) ! UMAIR WM
+         subroutine temporary_bc_routine_dirichlet_prim_residual_incomp(npoin,nboun,bou_codes_nodes,normalsAtNodes,aux_u,u_buffer,uwall_wm,coord) ! UMAIR WM
 
             implicit none
 
             integer(4), intent(in)     :: npoin, nboun,  bou_codes_nodes(npoin)
             real(rp),   intent(in)     :: normalsAtNodes(npoin,ndime),u_buffer(npoin,ndime),uwall_wm(npoin,ndime) ! UMAIR WM
             real(rp),   intent(inout)  :: aux_u(npoin,ndime)
+            real(rp),   intent(in)     :: coord(npoin,ndime) ! Jim's changes
             integer(4)                 :: iboun,bcode,ipbou,inode,idime,iBoundNode
             real(rp)                   :: cin,R_plus,R_minus,v_b,c_b,s_b,rho_b,p_b,rl,rr, sl, sr
             real(rp)                   :: q_hll,rho_hll,E_hll,E_inf,norm
@@ -44,9 +75,20 @@ module mod_bc_routines_incomp
                         aux_u(inode,idime) = aux_u(inode,idime) - norm*normalsAtNodes(inode,idime)
                      end do
                   else if (bcode == bc_type_slip_wall_model_kth) then ! UMAIR WM
-                     aux_u(inode,1) = uwall_wm(inode,1)
-                     aux_u(inode,2) = uwall_wm(inode,2)
-                     aux_u(inode,3) = uwall_wm(inode,3) 
+                     !aux_u(inode,1) = uwall_wm(inode,1)
+                     !aux_u(inode,2) = uwall_wm(inode,2)
+                     !aux_u(inode,3) = uwall_wm(inode,3) 
+                     aux_u(inode,1) = 0.0_rp
+                     aux_u(inode,2) = 0.0_rp
+                     aux_u(inode,3) = 0.0_rp
+                  else if (bcode == bc_type_slip_wall_robin) then ! Jim's changes
+                     call compute_ywall(npoin, bou_codes_nodes, normalsAtNodes, coord, y_wall) ! Jim's changes
+                     !$acc loop seq
+                     do idime = 1, ndime
+                        !aux_u(inode,idime) = (0.1_rp /(0.1_rp + y_wall(inode))) * aux_u(inode,idime)
+                        aux_u(inode,idime) = 0.0_rp * aux_u(inode,idime)
+
+                     end do
                   end if
                end if ! This guy
             end do
@@ -54,7 +96,7 @@ module mod_bc_routines_incomp
 
          end subroutine temporary_bc_routine_dirichlet_prim_residual_incomp
 
-         subroutine temporary_bc_routine_dirichlet_prim_incomp(npoin,nboun,bou_codes_nodes,lnbn_nodes,normalsAtNodes,aux_u,u_buffer,uwall_wm) ! UMAIR WM
+         subroutine temporary_bc_routine_dirichlet_prim_incomp(npoin,nboun,bou_codes_nodes,lnbn_nodes,normalsAtNodes,aux_u,u_buffer,uwall_wm,coord) ! UMAIR WM
 
             implicit none
 
@@ -62,6 +104,7 @@ module mod_bc_routines_incomp
             integer(4), intent(in)  :: lnbn_nodes(npoin)
             real(rp), intent(in)    :: normalsAtNodes(npoin,ndime),u_buffer(npoin,ndime),uwall_wm(npoin,ndime)   ! UMAIR WM
             real(rp), intent(inout) :: aux_u(npoin,ndime)
+            real(rp), intent(in)    :: coord(npoin,ndime) ! Jim's changes
             integer(4)              :: iboun,bcode,ipbou,inode,idime,iBoundNode
             real(rp)                :: cin,R_plus,R_minus,v_b,c_b,s_b,rho_b,p_b,rl,rr, sl, sr
             real(rp)                :: q_hll,rho_hll,E_hll,E_inf,norm
@@ -89,9 +132,21 @@ module mod_bc_routines_incomp
                         aux_u(inode,idime) = aux_u(inode,idime) - norm*normalsAtNodes(inode,idime)
                      end do
                   else if (bcode == bc_type_slip_wall_model_kth) then ! UMAIR WM
-                     aux_u(inode,1) = uwall_wm(inode,1)
-                     aux_u(inode,2) = uwall_wm(inode,2)
-                     aux_u(inode,3) = uwall_wm(inode,3)     
+                     !if (mpi_rank == 0) then
+                     !   write(*,*) 'UW BC at node ', uwall_wm(inode,1)
+                     !end if
+                     !aux_u(inode,1) = uwall_wm(inode,1)
+                     !aux_u(inode,2) = uwall_wm(inode,2)
+                     !aux_u(inode,3) = uwall_wm(inode,3)  
+                     aux_u(inode,1)  = 0.0_rp
+                     aux_u(inode,2)  = 0.0_rp
+                     aux_u(inode,3)  = 0.0_rp   
+                  else if (bcode == bc_type_slip_wall_robin) then ! Jim's changes
+                     call compute_ywall(npoin, bou_codes_nodes, normalsAtNodes, coord, y_wall) ! Jim's changes
+                     !$acc loop seq
+                     do idime = 1, ndime
+                        aux_u(inode,idime) = (0.1_rp /(0.1_rp + y_wall(inode))) * aux_u(inode,idime)
+                     end do
                   end if
                end if
             end do

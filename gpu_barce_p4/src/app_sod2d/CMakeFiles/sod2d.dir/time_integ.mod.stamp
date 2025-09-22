@@ -1,0 +1,1777 @@
+V34 :0x24 time_integ
+14 time_integ.f90 S624 0
+09/22/2025  13:41:14
+use elem_convec public 0 direct
+use elem_source public 0 direct
+use mod_time_ops public 0 indirect
+use h5fortran_types public 0 indirect
+use h5global public 0 indirect
+use h5f public 0 indirect
+use h5g public 0 indirect
+use h5e public 0 indirect
+use h5es public 0 indirect
+use h5i public 0 indirect
+use h5l public 0 indirect
+use h5s public 0 indirect
+use h5t public 0 indirect
+use h5o public 0 indirect
+use h5r public 0 indirect
+use h5fortkit public 0 indirect
+use h5vl public 0 indirect
+use h5z public 0 indirect
+use h5a public 0 indirect
+use h5d public 0 indirect
+use h5p public 0 indirect
+use h5_gen public 0 indirect
+use h5lib public 0 indirect
+use hdf5 public 0 indirect
+use elem_hex public 0 indirect
+use mod_ijk_indices public 0 indirect
+use mod_hdf5 public 0 indirect
+use elem_diffu public 0 direct
+use mod_solver public 0 direct
+use mod_entropy_viscosity public 0 direct
+use mod_fluid_viscosity public 0 direct
+use mod_sgs_viscosity public 0 direct
+use mod_sgs_ilsa_viscosity public 0 direct
+use mod_custom_types public 0 indirect
+use mod_comms public 0 indirect
+use mod_bc_routines public 0 direct
+use mod_constants public 0 indirect
+use mod_numerical_params public 0 direct
+use cudafor_lib_la public 0 indirect
+use iso_c_binding public 0 indirect
+use nvf_acc_common public 0 indirect
+use cudafor_la public 0 indirect
+use mod_nvtx public 0 direct
+use mpi public 0 indirect
+use openacc_la public 0 indirect
+use mod_mpi public 0 indirect
+use mod_utils public 0 indirect
+use mod_mpi_mesh public 0 indirect
+use mod_comms_boundaries public 0 indirect
+use mod_maths public 0 indirect
+use elem_qua public 0 indirect
+use mod_wall_model public 0 direct
+use iso_fortran_env private
+enduse
+D 58 26 656 8 655 7
+D 67 26 659 8 658 7
+D 76 26 656 8 655 7
+D 97 26 753 8 752 7
+D 3271 26 14425 48 14424 7
+D 3292 23 6 1 11 5987 0 0 0 0 0
+ 11 5987 11 11 5987 5987
+D 3295 23 6 1 11 5987 0 0 0 0 0
+ 0 5987 11 11 5987 5987
+D 5650 23 6 1 11 11 0 0 0 0 0
+ 0 11 11 11 11 11
+D 5653 23 6 1 11 11 0 0 0 0 0
+ 0 11 11 11 11 11
+D 5656 23 6 1 11 5987 0 0 0 0 0
+ 0 5987 11 11 5987 5987
+D 5659 23 6 1 11 5987 0 0 0 0 0
+ 0 5987 11 11 5987 5987
+D 5662 23 6 1 11 5987 0 0 0 0 0
+ 0 5987 11 11 5987 5987
+D 5665 23 6 1 11 5987 0 0 0 0 0
+ 0 5987 11 11 5987 5987
+D 5668 23 6 1 11 5939 0 0 0 0 0
+ 0 5939 11 11 5939 5939
+D 5671 23 6 1 11 5939 0 0 0 0 0
+ 0 5939 11 11 5939 5939
+D 9664 26 32271 152 32269 7
+D 9676 22 7
+D 9681 26 32280 152 32278 7
+D 9693 22 7
+D 9698 26 32290 200 32287 7
+D 9710 22 7
+D 9715 26 32300 200 32297 7
+D 9727 22 7
+D 9732 26 32309 152 32307 7
+D 9744 22 7
+D 9749 26 32319 200 32316 7
+D 9761 22 7
+D 9766 26 32328 152 32326 7
+D 9778 22 7
+D 9783 26 32338 200 32335 7
+D 9795 22 7
+D 9800 26 32347 152 32345 7
+D 9812 22 7
+D 9817 26 32356 152 32354 7
+D 9829 22 7
+D 9834 26 32365 152 32363 7
+D 9846 22 7
+D 9851 26 32374 152 32372 7
+D 9863 22 7
+D 9868 26 32383 152 32381 7
+D 9880 22 7
+D 9885 26 32392 152 32390 7
+D 9897 22 7
+D 9902 26 32401 152 32399 7
+D 9914 22 7
+D 9919 26 32410 152 32408 7
+D 9931 22 7
+D 15255 23 9 1 16881 16880 0 1 0 0 1
+ 16875 16878 16879 16875 16878 16876
+D 15258 23 7 1 0 179 0 0 0 0 0
+ 0 179 0 11 179 0
+D 15261 23 9 1 16890 16889 0 1 0 0 1
+ 16884 16887 16888 16884 16887 16885
+D 15264 23 7 1 0 179 0 0 0 0 0
+ 0 179 0 11 179 0
+D 15267 23 9 1 16899 16898 0 1 0 0 1
+ 16893 16896 16897 16893 16896 16894
+D 15270 23 7 1 0 179 0 0 0 0 0
+ 0 179 0 11 179 0
+D 15273 23 9 2 16914 16913 0 1 0 0 1
+ 16903 16906 16911 16903 16906 16904
+ 16907 16910 16912 16907 16910 16908
+D 15276 23 7 1 0 233 0 0 0 0 0
+ 0 233 0 11 233 0
+D 15279 23 9 1 16923 16922 0 1 0 0 1
+ 16917 16920 16921 16917 16920 16918
+D 15282 23 7 1 0 179 0 0 0 0 0
+ 0 179 0 11 179 0
+D 15285 23 9 1 16932 16931 0 1 0 0 1
+ 16926 16929 16930 16926 16929 16927
+D 15288 23 7 1 0 179 0 0 0 0 0
+ 0 179 0 11 179 0
+D 15291 23 9 1 16941 16940 0 1 0 0 1
+ 16935 16938 16939 16935 16938 16936
+D 15294 23 7 1 0 179 0 0 0 0 0
+ 0 179 0 11 179 0
+D 15297 23 9 1 16950 16949 0 1 0 0 1
+ 16944 16947 16948 16944 16947 16945
+D 15300 23 7 1 0 179 0 0 0 0 0
+ 0 179 0 11 179 0
+D 15303 23 9 1 16959 16958 0 1 0 0 1
+ 16953 16956 16957 16953 16956 16954
+D 15306 23 7 1 0 179 0 0 0 0 0
+ 0 179 0 11 179 0
+D 15309 23 9 1 16968 16967 0 1 0 0 1
+ 16962 16965 16966 16962 16965 16963
+D 15312 23 7 1 0 179 0 0 0 0 0
+ 0 179 0 11 179 0
+D 15315 23 9 1 16977 16976 0 1 0 0 1
+ 16971 16974 16975 16971 16974 16972
+D 15318 23 7 1 0 179 0 0 0 0 0
+ 0 179 0 11 179 0
+D 15321 23 9 2 16992 16991 0 1 0 0 1
+ 16981 16984 16989 16981 16984 16982
+ 16985 16988 16990 16985 16988 16986
+D 15324 23 7 1 0 233 0 0 0 0 0
+ 0 233 0 11 233 0
+D 15327 23 9 2 17007 17006 0 1 0 0 1
+ 16996 16999 17004 16996 16999 16997
+ 17000 17003 17005 17000 17003 17001
+D 15330 23 7 1 0 233 0 0 0 0 0
+ 0 233 0 11 233 0
+D 15333 23 9 1 17016 17015 0 1 0 0 1
+ 17010 17013 17014 17010 17013 17011
+D 15336 23 7 1 0 179 0 0 0 0 0
+ 0 179 0 11 179 0
+D 15339 23 9 1 17025 17024 0 1 0 0 1
+ 17019 17022 17023 17019 17022 17020
+D 15342 23 7 1 0 179 0 0 0 0 0
+ 0 179 0 11 179 0
+D 15345 23 9 1 17034 17033 0 1 0 0 1
+ 17028 17031 17032 17028 17031 17029
+D 15348 23 7 1 0 179 0 0 0 0 0
+ 0 179 0 11 179 0
+D 15351 23 9 1 17043 17042 0 1 0 0 1
+ 17037 17040 17041 17037 17040 17038
+D 15354 23 7 1 0 179 0 0 0 0 0
+ 0 179 0 11 179 0
+D 15357 23 9 1 17052 17051 0 1 0 0 1
+ 17046 17049 17050 17046 17049 17047
+D 15360 23 7 1 0 179 0 0 0 0 0
+ 0 179 0 11 179 0
+D 15363 23 9 2 17067 17066 0 1 0 0 1
+ 17056 17059 17064 17056 17059 17057
+ 17060 17063 17065 17060 17063 17061
+D 15366 23 7 1 0 233 0 0 0 0 0
+ 0 233 0 11 233 0
+D 15369 23 9 2 17082 17081 0 1 0 0 1
+ 17071 17074 17079 17071 17074 17072
+ 17075 17078 17080 17075 17078 17076
+D 15372 23 7 1 0 233 0 0 0 0 0
+ 0 233 0 11 233 0
+D 15375 23 9 2 17097 17096 0 1 0 0 1
+ 17086 17089 17094 17086 17089 17087
+ 17090 17093 17095 17090 17093 17091
+D 15378 23 7 1 0 233 0 0 0 0 0
+ 0 233 0 11 233 0
+D 15381 23 9 1 17106 17105 0 1 0 0 1
+ 17100 17103 17104 17100 17103 17101
+D 15384 23 7 1 0 179 0 0 0 0 0
+ 0 179 0 11 179 0
+D 15387 23 9 1 17115 17114 0 1 0 0 1
+ 17109 17112 17113 17109 17112 17110
+D 15390 23 7 1 0 179 0 0 0 0 0
+ 0 179 0 11 179 0
+D 15393 23 9 1 17124 17123 0 1 0 0 1
+ 17118 17121 17122 17118 17121 17119
+D 15396 23 7 1 0 179 0 0 0 0 0
+ 0 179 0 11 179 0
+D 15399 23 9 1 17133 17132 0 1 0 0 1
+ 17127 17130 17131 17127 17130 17128
+D 15402 23 7 1 0 179 0 0 0 0 0
+ 0 179 0 11 179 0
+D 15405 23 9 1 17142 17141 0 1 0 0 1
+ 17136 17139 17140 17136 17139 17137
+D 15408 23 7 1 0 179 0 0 0 0 0
+ 0 179 0 11 179 0
+D 15411 23 9 1 17151 17150 0 1 0 0 1
+ 17145 17148 17149 17145 17148 17146
+D 15414 23 7 1 0 179 0 0 0 0 0
+ 0 179 0 11 179 0
+D 15417 23 9 2 17166 17165 0 1 0 0 1
+ 17155 17158 17163 17155 17158 17156
+ 17159 17162 17164 17159 17162 17160
+D 15420 23 7 1 0 233 0 0 0 0 0
+ 0 233 0 11 233 0
+D 15423 23 6 2 17169 17173 0 0 1 0 0
+ 0 17171 11 11 17172 17172
+ 0 16041 17172 11 16041 16041
+D 15426 23 6 1 11 17176 0 0 1 0 0
+ 0 17175 11 11 17176 17176
+D 15429 23 6 1 11 17179 0 0 1 0 0
+ 0 17178 11 11 17179 17179
+D 15432 23 6 1 11 17179 0 0 1 0 0
+ 0 17178 11 11 17179 17179
+D 15435 23 6 1 11 16041 0 0 0 0 0
+ 0 16041 11 11 16041 16041
+D 15438 23 6 3 16054 16041 0 0 0 0 0
+ 0 6020 11 11 6020 6020
+ 0 6020 6020 11 6020 6020
+ 0 6020 16055 11 6020 6020
+D 15441 23 6 1 11 16041 0 0 0 0 0
+ 0 16041 11 11 16041 16041
+D 15444 23 6 1 11 16041 0 0 0 0 0
+ 0 16041 11 11 16041 16041
+D 15447 23 6 1 11 16041 0 0 0 0 0
+ 0 16041 11 11 16041 16041
+D 15450 23 6 1 11 17179 0 0 1 0 0
+ 0 17178 11 11 17179 17179
+D 15453 23 9 2 16043 16044 0 0 0 0 0
+ 0 16041 11 11 16041 16041
+ 0 16041 16041 11 16041 16041
+D 15456 23 9 3 16045 16047 0 0 0 0 0
+ 0 5960 11 11 5960 5960
+ 0 16041 5960 11 16041 16041
+ 0 16041 16046 11 16041 16041
+D 15459 23 9 3 16051 16052 0 0 0 0 0
+ 0 16041 11 11 16041 16041
+ 0 5960 16041 11 5960 5960
+ 0 6020 16046 11 6020 6020
+D 15462 23 9 4 16048 17180 0 0 1 0 0
+ 0 5960 11 11 5960 5960
+ 0 5960 5960 11 5960 5960
+ 0 16041 9058 11 16041 16041
+ 0 17171 16049 11 17172 17172
+D 15465 23 9 4 16048 17180 0 0 1 0 0
+ 0 5960 11 11 5960 5960
+ 0 5960 5960 11 5960 5960
+ 0 16041 9058 11 16041 16041
+ 0 17171 16049 11 17172 17172
+D 15468 23 9 2 16043 16046 0 0 0 0 0
+ 0 16041 11 11 16041 16041
+ 0 5960 16041 11 5960 5960
+D 15471 23 9 3 16053 17173 0 0 1 0 0
+ 0 11 11 11 11 11
+ 0 16041 11 11 16041 16041
+ 0 17171 16041 11 17172 17172
+D 15474 23 9 1 11 17172 0 0 1 0 0
+ 0 17171 11 11 17172 17172
+D 15477 23 9 2 17169 17173 0 0 1 0 0
+ 0 17171 11 11 17172 17172
+ 0 16041 17172 11 16041 16041
+D 15480 23 9 1 11 17179 0 0 1 0 0
+ 0 17178 11 11 17179 17179
+D 15483 23 9 1 11 17179 0 0 1 0 0
+ 0 17178 11 11 17179 17179
+D 15486 23 9 2 17181 17182 0 0 1 0 0
+ 0 17178 11 11 17179 17179
+ 0 5987 17179 11 5987 5987
+D 15489 23 9 3 17183 17185 0 0 1 0 0
+ 0 17178 11 11 17179 17179
+ 0 5960 17179 11 5960 5960
+ 0 5987 17184 11 5987 5987
+D 15492 23 9 3 17183 17185 0 0 1 0 0
+ 0 17178 11 11 17179 17179
+ 0 5960 17179 11 5960 5960
+ 0 5987 17184 11 5987 5987
+D 15495 23 9 2 17181 17182 0 0 1 0 0
+ 0 17178 11 11 17179 17179
+ 0 5987 17179 11 5987 5987
+D 15498 23 9 2 17181 17182 0 0 1 0 0
+ 0 17178 11 11 17179 17179
+ 0 5987 17179 11 5987 5987
+D 15501 23 9 2 17181 17186 0 0 1 0 0
+ 0 17178 11 11 17179 17179
+ 0 5939 17179 11 5939 5939
+D 15504 23 9 2 17181 17186 0 0 1 0 0
+ 0 17178 11 11 17179 17179
+ 0 5939 17179 11 5939 5939
+D 15507 23 9 2 17181 17182 0 0 1 0 0
+ 0 17178 11 11 17179 17179
+ 0 5987 17179 11 5987 5987
+D 15510 23 9 1 11 17179 0 0 1 0 0
+ 0 17178 11 11 17179 17179
+D 15513 23 9 1 11 17179 0 0 1 0 0
+ 0 17178 11 11 17179 17179
+D 15516 23 9 1 11 17179 0 0 1 0 0
+ 0 17178 11 11 17179 17179
+D 15519 23 9 2 17169 17173 0 0 1 0 0
+ 0 17171 11 11 17172 17172
+ 0 16041 17172 11 16041 16041
+D 15522 23 9 2 17169 17173 0 0 1 0 0
+ 0 17171 11 11 17172 17172
+ 0 16041 17172 11 16041 16041
+D 15525 23 9 1 11 17179 0 0 1 0 0
+ 0 17178 11 11 17179 17179
+D 15528 23 9 1 11 17179 0 0 1 0 0
+ 0 17178 11 11 17179 17179
+D 15531 23 9 2 17181 17184 0 0 1 0 0
+ 0 17178 11 11 17179 17179
+ 0 5960 17179 11 5960 5960
+D 15534 23 9 1 11 17179 0 0 1 0 0
+ 0 17178 11 11 17179 17179
+D 15537 23 9 1 11 17179 0 0 1 0 0
+ 0 17178 11 11 17179 17179
+D 15540 23 9 1 11 17179 0 0 1 0 0
+ 0 17178 11 11 17179 17179
+D 15543 23 9 2 17169 17173 0 0 1 0 0
+ 0 17171 11 11 17172 17172
+ 0 16041 17172 11 16041 16041
+D 15546 23 9 2 17181 17184 0 0 1 0 0
+ 0 17178 11 11 17179 17179
+ 0 5960 17179 11 5960 5960
+D 15549 23 9 1 11 16041 0 0 0 0 0
+ 0 16041 11 11 16041 16041
+D 15552 23 6 1 11 0 0 0 0 1 0
+ 0 0 11 11 0 17187
+D 15555 23 6 1 11 0 0 0 0 1 0
+ 0 0 11 11 0 17188
+D 15558 23 6 2 17189 17193 0 0 1 0 0
+ 0 17191 11 11 17192 17192
+ 0 16055 17192 11 16055 16055
+D 15561 23 6 1 11 17192 0 0 1 0 0
+ 0 17191 11 11 17192 17192
+D 15564 23 6 1 11 17179 0 0 1 0 0
+ 0 17178 11 11 17179 17179
+D 15567 23 6 1 11 0 0 0 0 1 0
+ 0 0 11 11 0 17194
+D 15570 23 9 1 11 16055 0 0 0 0 0
+ 0 16055 11 11 16055 16055
+D 15573 23 9 2 17189 17195 0 0 1 0 0
+ 0 17191 11 11 17192 17192
+ 0 16748 17192 11 16748 16748
+D 15576 23 9 2 17181 17184 0 0 1 0 0
+ 0 17178 11 11 17179 17179
+ 0 5960 17179 11 5960 5960
+D 15579 23 9 2 17181 17184 0 0 1 0 0
+ 0 17178 11 11 17179 17179
+ 0 5960 17179 11 5960 5960
+D 15582 23 9 1 11 17179 0 0 1 0 0
+ 0 17178 11 11 17179 17179
+D 15585 23 9 1 11 17179 0 0 1 0 0
+ 0 17178 11 11 17179 17179
+D 15588 23 9 2 17181 17184 0 0 1 0 0
+ 0 17178 11 11 17179 17179
+ 0 5960 17179 11 5960 5960
+D 15591 23 9 2 17181 17196 0 0 1 0 0
+ 0 17178 11 11 17179 17179
+ 0 6020 17179 11 6020 6020
+D 15594 23 9 2 17181 17184 0 0 1 0 0
+ 0 17178 11 11 17179 17179
+ 0 5960 17179 11 5960 5960
+D 15597 23 9 1 11 17179 0 0 1 0 0
+ 0 17178 11 11 17179 17179
+D 15600 23 9 2 17197 17201 0 0 1 0 0
+ 0 17199 11 11 17200 17200
+ 0 5960 17200 11 5960 5960
+D 15603 23 6 1 11 17204 0 0 1 0 0
+ 0 17203 11 11 17204 17204
+D 15606 23 6 1 11 17200 0 0 1 0 0
+ 0 17199 11 11 17200 17200
+D 15609 23 9 1 11 17200 0 0 1 0 0
+ 0 17199 11 11 17200 17200
+D 15612 23 9 1 11 17200 0 0 1 0 0
+ 0 17199 11 11 17200 17200
+D 15615 23 9 2 17197 17201 0 0 1 0 0
+ 0 17199 11 11 17200 17200
+ 0 5960 17200 11 5960 5960
+D 15618 23 9 2 17197 17201 0 0 1 0 0
+ 0 17199 11 11 17200 17200
+ 0 5960 17200 11 5960 5960
+D 15621 23 9 1 11 17200 0 0 1 0 0
+ 0 17199 11 11 17200 17200
+D 15624 23 9 1 11 17200 0 0 1 0 0
+ 0 17199 11 11 17200 17200
+D 15627 23 6 2 17205 17209 0 0 1 0 0
+ 0 17207 11 11 17208 17208
+ 0 16041 17208 11 16041 16041
+D 15630 23 6 1 11 17212 0 0 1 0 0
+ 0 17211 11 11 17212 17212
+D 15633 23 6 1 11 17212 0 0 1 0 0
+ 0 17211 11 11 17212 17212
+D 15636 23 9 1 11 17212 0 0 1 0 0
+ 0 17211 11 11 17212 17212
+D 15639 23 9 2 17213 17214 0 0 1 0 0
+ 0 17211 11 11 17212 17212
+ 0 5960 17212 11 5960 5960
+D 15642 23 9 1 11 17212 0 0 1 0 0
+ 0 17211 11 11 17212 17212
+S 624 24 0 0 0 9 1 0 5012 10005 0 A 0 0 0 0 B 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2 0 0 0 0 0 0 time_integ
+S 638 3 0 0 0 6 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 6
+S 639 3 0 0 0 6 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 6
+S 640 3 0 0 0 6 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 8 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 6
+R 655 25 7 iso_c_binding c_ptr
+R 656 5 8 iso_c_binding val c_ptr
+R 658 25 10 iso_c_binding c_funptr
+R 659 5 11 iso_c_binding val c_funptr
+R 693 6 45 iso_c_binding c_null_ptr$ac
+R 695 6 47 iso_c_binding c_null_funptr$ac
+R 696 26 48 iso_c_binding ==
+R 698 26 50 iso_c_binding !=
+R 752 25 6 nvf_acc_common c_devptr
+R 753 5 7 nvf_acc_common cptr c_devptr
+R 759 6 13 nvf_acc_common c_null_devptr$ac
+R 797 26 51 nvf_acc_common =
+S 857 3 0 0 0 7 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 16 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7
+S 858 3 0 0 0 7 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 11 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7
+S 859 3 0 0 0 7 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 12 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7
+S 860 3 0 0 0 7 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 15 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7
+S 861 3 0 0 0 7 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7
+S 862 3 0 0 0 7 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 8 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7
+S 863 3 0 0 0 7 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 22 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7
+S 864 3 0 0 0 7 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 17 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7
+S 865 3 0 0 0 7 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 18 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7
+S 866 3 0 0 0 7 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 21 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7
+S 868 3 0 0 0 7 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 23 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7
+S 883 3 0 0 0 7 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7
+S 884 3 0 0 0 7 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 3 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7
+S 885 3 0 0 0 7 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7
+S 886 3 0 0 0 7 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 5 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7
+S 8382 3 0 0 0 6 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 48 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 6
+R 14424 25 4 mod_nvtx nvtxeventattributes
+R 14425 5 5 mod_nvtx version nvtxeventattributes
+R 14426 5 6 mod_nvtx size nvtxeventattributes
+R 14427 5 7 mod_nvtx category nvtxeventattributes
+R 14428 5 8 mod_nvtx colortype nvtxeventattributes
+R 14429 5 9 mod_nvtx color nvtxeventattributes
+R 14430 5 10 mod_nvtx payloadtype nvtxeventattributes
+R 14431 5 11 mod_nvtx reserve_rp nvtxeventattributes
+R 14432 5 12 mod_nvtx payload nvtxeventattributes
+R 14433 5 13 mod_nvtx messagetype nvtxeventattributes
+R 14434 5 14 mod_nvtx message nvtxeventattributes
+R 14462 7 10 h5fortran_types fortran_integer_avail_kinds$ac
+R 15896 14 775 h5p h5pset_fill_value_integer
+R 15902 14 781 h5p h5pget_fill_value_integer
+R 15908 14 787 h5p h5pset_fill_value_char
+R 15914 14 793 h5p h5pget_fill_value_char
+R 15920 14 799 h5p h5pset_fill_value_ptr
+R 15926 14 805 h5p h5pget_fill_value_ptr
+R 15932 14 811 h5p h5pset_integer
+R 15938 14 817 h5p h5pset_char
+R 15944 14 823 h5p h5pget_integer
+R 15950 14 829 h5p h5pget_char
+R 15956 14 835 h5p h5pset_ptr
+R 15962 14 841 h5p h5pget_ptr
+R 15969 14 848 h5p h5pregister_integer
+R 15983 14 862 h5p h5pregister_ptr
+R 15990 14 869 h5p h5pinsert_integer
+R 15997 14 876 h5p h5pinsert_char
+R 16004 14 883 h5p h5pinsert_ptr
+R 18278 14 358 h5a h5awrite_char_scalar
+R 18294 14 374 h5a h5awrite_ptr
+R 18301 14 381 h5a h5aread_char_scalar
+R 18315 14 395 h5a h5aread_ptr
+S 18317 3 0 0 0 7 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 9 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7
+R 18751 14 317 h5d h5dwrite_reference_obj
+R 18763 14 329 h5d h5dwrite_reference_dsetreg
+R 18775 14 341 h5d h5dwrite_char_scalar
+R 18798 14 364 h5d h5dread_reference_obj
+R 18810 14 376 h5d h5dread_reference_dsetreg
+R 18822 14 388 h5d h5dread_char_scalar
+R 18842 14 408 h5d h5dwrite_ptr
+R 18851 14 417 h5d h5dread_ptr
+R 19193 14 250 h5_gen h5awrite_rkind_4_rank_0
+R 19201 14 258 h5_gen h5awrite_rkind_4_rank_1
+R 19210 14 267 h5_gen h5awrite_rkind_4_rank_2
+R 19222 14 279 h5_gen h5awrite_rkind_4_rank_3
+R 19236 14 293 h5_gen h5awrite_rkind_4_rank_4
+R 19252 14 309 h5_gen h5awrite_rkind_4_rank_5
+R 19270 14 327 h5_gen h5awrite_rkind_4_rank_6
+R 19290 14 347 h5_gen h5awrite_rkind_4_rank_7
+R 19312 14 369 h5_gen h5awrite_rkind_8_rank_0
+R 19320 14 377 h5_gen h5awrite_rkind_8_rank_1
+R 19329 14 386 h5_gen h5awrite_rkind_8_rank_2
+R 19341 14 398 h5_gen h5awrite_rkind_8_rank_3
+R 19355 14 412 h5_gen h5awrite_rkind_8_rank_4
+R 19371 14 428 h5_gen h5awrite_rkind_8_rank_5
+R 19389 14 446 h5_gen h5awrite_rkind_8_rank_6
+R 19409 14 466 h5_gen h5awrite_rkind_8_rank_7
+R 19431 14 488 h5_gen h5awrite_ikind_1_rank_0
+R 19439 14 496 h5_gen h5awrite_ikind_1_rank_1
+R 19448 14 505 h5_gen h5awrite_ikind_1_rank_2
+R 19460 14 517 h5_gen h5awrite_ikind_1_rank_3
+R 19474 14 531 h5_gen h5awrite_ikind_1_rank_4
+R 19490 14 547 h5_gen h5awrite_ikind_1_rank_5
+R 19508 14 565 h5_gen h5awrite_ikind_1_rank_6
+R 19528 14 585 h5_gen h5awrite_ikind_1_rank_7
+R 19550 14 607 h5_gen h5awrite_ikind_2_rank_0
+R 19558 14 615 h5_gen h5awrite_ikind_2_rank_1
+R 19567 14 624 h5_gen h5awrite_ikind_2_rank_2
+R 19579 14 636 h5_gen h5awrite_ikind_2_rank_3
+R 19593 14 650 h5_gen h5awrite_ikind_2_rank_4
+R 19609 14 666 h5_gen h5awrite_ikind_2_rank_5
+R 19627 14 684 h5_gen h5awrite_ikind_2_rank_6
+R 19647 14 704 h5_gen h5awrite_ikind_2_rank_7
+R 19669 14 726 h5_gen h5awrite_ikind_4_rank_0
+R 19677 14 734 h5_gen h5awrite_ikind_4_rank_1
+R 19686 14 743 h5_gen h5awrite_ikind_4_rank_2
+R 19698 14 755 h5_gen h5awrite_ikind_4_rank_3
+R 19712 14 769 h5_gen h5awrite_ikind_4_rank_4
+R 19728 14 785 h5_gen h5awrite_ikind_4_rank_5
+R 19746 14 803 h5_gen h5awrite_ikind_4_rank_6
+R 19766 14 823 h5_gen h5awrite_ikind_4_rank_7
+R 19788 14 845 h5_gen h5awrite_ikind_8_rank_0
+R 19796 14 853 h5_gen h5awrite_ikind_8_rank_1
+R 19805 14 862 h5_gen h5awrite_ikind_8_rank_2
+R 19817 14 874 h5_gen h5awrite_ikind_8_rank_3
+R 19831 14 888 h5_gen h5awrite_ikind_8_rank_4
+R 19847 14 904 h5_gen h5awrite_ikind_8_rank_5
+R 19865 14 922 h5_gen h5awrite_ikind_8_rank_6
+R 19885 14 942 h5_gen h5awrite_ikind_8_rank_7
+R 19907 14 964 h5_gen h5awrite_ckind_rank_1
+R 19916 14 973 h5_gen h5awrite_ckind_rank_2
+R 19928 14 985 h5_gen h5awrite_ckind_rank_3
+R 19942 14 999 h5_gen h5awrite_ckind_rank_4
+R 19958 14 1015 h5_gen h5awrite_ckind_rank_5
+R 19976 14 1033 h5_gen h5awrite_ckind_rank_6
+R 19996 14 1053 h5_gen h5awrite_ckind_rank_7
+R 20018 14 1075 h5_gen h5aread_rkind_4_rank_0
+R 20026 14 1083 h5_gen h5aread_rkind_4_rank_1
+R 20035 14 1092 h5_gen h5aread_rkind_4_rank_2
+R 20047 14 1104 h5_gen h5aread_rkind_4_rank_3
+R 20061 14 1118 h5_gen h5aread_rkind_4_rank_4
+R 20077 14 1134 h5_gen h5aread_rkind_4_rank_5
+R 20095 14 1152 h5_gen h5aread_rkind_4_rank_6
+R 20115 14 1172 h5_gen h5aread_rkind_4_rank_7
+R 20137 14 1194 h5_gen h5aread_rkind_8_rank_0
+R 20145 14 1202 h5_gen h5aread_rkind_8_rank_1
+R 20154 14 1211 h5_gen h5aread_rkind_8_rank_2
+R 20166 14 1223 h5_gen h5aread_rkind_8_rank_3
+R 20180 14 1237 h5_gen h5aread_rkind_8_rank_4
+R 20196 14 1253 h5_gen h5aread_rkind_8_rank_5
+R 20214 14 1271 h5_gen h5aread_rkind_8_rank_6
+R 20234 14 1291 h5_gen h5aread_rkind_8_rank_7
+R 20256 14 1313 h5_gen h5aread_ikind_1_rank_0
+R 20264 14 1321 h5_gen h5aread_ikind_1_rank_1
+R 20273 14 1330 h5_gen h5aread_ikind_1_rank_2
+R 20285 14 1342 h5_gen h5aread_ikind_1_rank_3
+R 20299 14 1356 h5_gen h5aread_ikind_1_rank_4
+R 20315 14 1372 h5_gen h5aread_ikind_1_rank_5
+R 20333 14 1390 h5_gen h5aread_ikind_1_rank_6
+R 20353 14 1410 h5_gen h5aread_ikind_1_rank_7
+R 20375 14 1432 h5_gen h5aread_ikind_2_rank_0
+R 20383 14 1440 h5_gen h5aread_ikind_2_rank_1
+R 20392 14 1449 h5_gen h5aread_ikind_2_rank_2
+R 20404 14 1461 h5_gen h5aread_ikind_2_rank_3
+R 20418 14 1475 h5_gen h5aread_ikind_2_rank_4
+R 20434 14 1491 h5_gen h5aread_ikind_2_rank_5
+R 20452 14 1509 h5_gen h5aread_ikind_2_rank_6
+R 20472 14 1529 h5_gen h5aread_ikind_2_rank_7
+R 20494 14 1551 h5_gen h5aread_ikind_4_rank_0
+R 20502 14 1559 h5_gen h5aread_ikind_4_rank_1
+R 20511 14 1568 h5_gen h5aread_ikind_4_rank_2
+R 20523 14 1580 h5_gen h5aread_ikind_4_rank_3
+R 20537 14 1594 h5_gen h5aread_ikind_4_rank_4
+R 20553 14 1610 h5_gen h5aread_ikind_4_rank_5
+R 20571 14 1628 h5_gen h5aread_ikind_4_rank_6
+R 20591 14 1648 h5_gen h5aread_ikind_4_rank_7
+R 20613 14 1670 h5_gen h5aread_ikind_8_rank_0
+R 20621 14 1678 h5_gen h5aread_ikind_8_rank_1
+R 20630 14 1687 h5_gen h5aread_ikind_8_rank_2
+R 20642 14 1699 h5_gen h5aread_ikind_8_rank_3
+R 20656 14 1713 h5_gen h5aread_ikind_8_rank_4
+R 20672 14 1729 h5_gen h5aread_ikind_8_rank_5
+R 20690 14 1747 h5_gen h5aread_ikind_8_rank_6
+R 20710 14 1767 h5_gen h5aread_ikind_8_rank_7
+R 20732 14 1789 h5_gen h5aread_ckind_rank_1
+R 20741 14 1798 h5_gen h5aread_ckind_rank_2
+R 20753 14 1810 h5_gen h5aread_ckind_rank_3
+R 20767 14 1824 h5_gen h5aread_ckind_rank_4
+R 20783 14 1840 h5_gen h5aread_ckind_rank_5
+R 20801 14 1858 h5_gen h5aread_ckind_rank_6
+R 20821 14 1878 h5_gen h5aread_ckind_rank_7
+R 20846 14 1903 h5_gen h5dread_rkind_4_rank_0
+R 20857 14 1914 h5_gen h5dread_rkind_4_rank_1
+R 20869 14 1926 h5_gen h5dread_rkind_4_rank_2
+R 20884 14 1941 h5_gen h5dread_rkind_4_rank_3
+R 20901 14 1958 h5_gen h5dread_rkind_4_rank_4
+R 20920 14 1977 h5_gen h5dread_rkind_4_rank_5
+R 20941 14 1998 h5_gen h5dread_rkind_4_rank_6
+R 20964 14 2021 h5_gen h5dread_rkind_4_rank_7
+R 20989 14 2046 h5_gen h5dread_rkind_8_rank_0
+R 21000 14 2057 h5_gen h5dread_rkind_8_rank_1
+R 21012 14 2069 h5_gen h5dread_rkind_8_rank_2
+R 21027 14 2084 h5_gen h5dread_rkind_8_rank_3
+R 21044 14 2101 h5_gen h5dread_rkind_8_rank_4
+R 21063 14 2120 h5_gen h5dread_rkind_8_rank_5
+R 21084 14 2141 h5_gen h5dread_rkind_8_rank_6
+R 21107 14 2164 h5_gen h5dread_rkind_8_rank_7
+R 21132 14 2189 h5_gen h5dread_ikind_1_rank_0
+R 21143 14 2200 h5_gen h5dread_ikind_1_rank_1
+R 21155 14 2212 h5_gen h5dread_ikind_1_rank_2
+R 21170 14 2227 h5_gen h5dread_ikind_1_rank_3
+R 21187 14 2244 h5_gen h5dread_ikind_1_rank_4
+R 21206 14 2263 h5_gen h5dread_ikind_1_rank_5
+R 21227 14 2284 h5_gen h5dread_ikind_1_rank_6
+R 21250 14 2307 h5_gen h5dread_ikind_1_rank_7
+R 21275 14 2332 h5_gen h5dread_ikind_2_rank_0
+R 21286 14 2343 h5_gen h5dread_ikind_2_rank_1
+R 21298 14 2355 h5_gen h5dread_ikind_2_rank_2
+R 21313 14 2370 h5_gen h5dread_ikind_2_rank_3
+R 21330 14 2387 h5_gen h5dread_ikind_2_rank_4
+R 21349 14 2406 h5_gen h5dread_ikind_2_rank_5
+R 21370 14 2427 h5_gen h5dread_ikind_2_rank_6
+R 21393 14 2450 h5_gen h5dread_ikind_2_rank_7
+R 21418 14 2475 h5_gen h5dread_ikind_4_rank_0
+R 21429 14 2486 h5_gen h5dread_ikind_4_rank_1
+R 21441 14 2498 h5_gen h5dread_ikind_4_rank_2
+R 21456 14 2513 h5_gen h5dread_ikind_4_rank_3
+R 21473 14 2530 h5_gen h5dread_ikind_4_rank_4
+R 21492 14 2549 h5_gen h5dread_ikind_4_rank_5
+R 21513 14 2570 h5_gen h5dread_ikind_4_rank_6
+R 21536 14 2593 h5_gen h5dread_ikind_4_rank_7
+R 21561 14 2618 h5_gen h5dread_ikind_8_rank_0
+R 21572 14 2629 h5_gen h5dread_ikind_8_rank_1
+R 21584 14 2641 h5_gen h5dread_ikind_8_rank_2
+R 21599 14 2656 h5_gen h5dread_ikind_8_rank_3
+R 21616 14 2673 h5_gen h5dread_ikind_8_rank_4
+R 21635 14 2692 h5_gen h5dread_ikind_8_rank_5
+R 21656 14 2713 h5_gen h5dread_ikind_8_rank_6
+R 21679 14 2736 h5_gen h5dread_ikind_8_rank_7
+R 21704 14 2761 h5_gen h5dread_ckind_rank_1
+R 21716 14 2773 h5_gen h5dread_ckind_rank_2
+R 21731 14 2788 h5_gen h5dread_ckind_rank_3
+R 21748 14 2805 h5_gen h5dread_ckind_rank_4
+R 21767 14 2824 h5_gen h5dread_ckind_rank_5
+R 21788 14 2845 h5_gen h5dread_ckind_rank_6
+R 21811 14 2868 h5_gen h5dread_ckind_rank_7
+R 21836 14 2893 h5_gen h5dwrite_rkind_4_rank_0
+R 21847 14 2904 h5_gen h5dwrite_rkind_4_rank_1
+R 21859 14 2916 h5_gen h5dwrite_rkind_4_rank_2
+R 21874 14 2931 h5_gen h5dwrite_rkind_4_rank_3
+R 21891 14 2948 h5_gen h5dwrite_rkind_4_rank_4
+R 21910 14 2967 h5_gen h5dwrite_rkind_4_rank_5
+R 21931 14 2988 h5_gen h5dwrite_rkind_4_rank_6
+R 21954 14 3011 h5_gen h5dwrite_rkind_4_rank_7
+R 21979 14 3036 h5_gen h5dwrite_rkind_8_rank_0
+R 21990 14 3047 h5_gen h5dwrite_rkind_8_rank_1
+R 22002 14 3059 h5_gen h5dwrite_rkind_8_rank_2
+R 22017 14 3074 h5_gen h5dwrite_rkind_8_rank_3
+R 22034 14 3091 h5_gen h5dwrite_rkind_8_rank_4
+R 22053 14 3110 h5_gen h5dwrite_rkind_8_rank_5
+R 22074 14 3131 h5_gen h5dwrite_rkind_8_rank_6
+R 22097 14 3154 h5_gen h5dwrite_rkind_8_rank_7
+R 22122 14 3179 h5_gen h5dwrite_ikind_1_rank_0
+R 22133 14 3190 h5_gen h5dwrite_ikind_1_rank_1
+R 22145 14 3202 h5_gen h5dwrite_ikind_1_rank_2
+R 22160 14 3217 h5_gen h5dwrite_ikind_1_rank_3
+R 22177 14 3234 h5_gen h5dwrite_ikind_1_rank_4
+R 22196 14 3253 h5_gen h5dwrite_ikind_1_rank_5
+R 22217 14 3274 h5_gen h5dwrite_ikind_1_rank_6
+R 22240 14 3297 h5_gen h5dwrite_ikind_1_rank_7
+R 22265 14 3322 h5_gen h5dwrite_ikind_2_rank_0
+R 22276 14 3333 h5_gen h5dwrite_ikind_2_rank_1
+R 22288 14 3345 h5_gen h5dwrite_ikind_2_rank_2
+R 22303 14 3360 h5_gen h5dwrite_ikind_2_rank_3
+R 22320 14 3377 h5_gen h5dwrite_ikind_2_rank_4
+R 22339 14 3396 h5_gen h5dwrite_ikind_2_rank_5
+R 22360 14 3417 h5_gen h5dwrite_ikind_2_rank_6
+R 22383 14 3440 h5_gen h5dwrite_ikind_2_rank_7
+R 22408 14 3465 h5_gen h5dwrite_ikind_4_rank_0
+R 22419 14 3476 h5_gen h5dwrite_ikind_4_rank_1
+R 22431 14 3488 h5_gen h5dwrite_ikind_4_rank_2
+R 22446 14 3503 h5_gen h5dwrite_ikind_4_rank_3
+R 22463 14 3520 h5_gen h5dwrite_ikind_4_rank_4
+R 22482 14 3539 h5_gen h5dwrite_ikind_4_rank_5
+R 22503 14 3560 h5_gen h5dwrite_ikind_4_rank_6
+R 22526 14 3583 h5_gen h5dwrite_ikind_4_rank_7
+R 22551 14 3608 h5_gen h5dwrite_ikind_8_rank_0
+R 22562 14 3619 h5_gen h5dwrite_ikind_8_rank_1
+R 22574 14 3631 h5_gen h5dwrite_ikind_8_rank_2
+R 22589 14 3646 h5_gen h5dwrite_ikind_8_rank_3
+R 22606 14 3663 h5_gen h5dwrite_ikind_8_rank_4
+R 22625 14 3682 h5_gen h5dwrite_ikind_8_rank_5
+R 22646 14 3703 h5_gen h5dwrite_ikind_8_rank_6
+R 22669 14 3726 h5_gen h5dwrite_ikind_8_rank_7
+R 22694 14 3751 h5_gen h5dwrite_ckind_rank_1
+R 22706 14 3763 h5_gen h5dwrite_ckind_rank_2
+R 22721 14 3778 h5_gen h5dwrite_ckind_rank_3
+R 22738 14 3795 h5_gen h5dwrite_ckind_rank_4
+R 22757 14 3814 h5_gen h5dwrite_ckind_rank_5
+R 22778 14 3835 h5_gen h5dwrite_ckind_rank_6
+R 22801 14 3858 h5_gen h5dwrite_ckind_rank_7
+R 22822 14 3879 h5_gen h5pset_fill_value_kind_4
+R 22828 14 3885 h5_gen h5pset_fill_value_kind_8
+R 22834 14 3891 h5_gen h5pget_fill_value_kind_4
+R 22840 14 3897 h5_gen h5pget_fill_value_kind_8
+R 22846 14 3903 h5_gen h5pset_kind_4
+R 22853 14 3910 h5_gen h5pset_kind_8
+R 22860 14 3917 h5_gen h5pget_kind_4
+R 22866 14 3923 h5_gen h5pget_kind_8
+R 22873 14 3930 h5_gen h5pregister_kind_4
+R 22880 14 3937 h5_gen h5pregister_kind_8
+R 22887 14 3944 h5_gen h5pinsert_kind_4
+R 22894 14 3951 h5_gen h5pinsert_kind_8
+R 22909 7 3 iso_fortran_env character_kinds$ac
+R 22931 7 25 iso_fortran_env integer_kinds$ac
+R 22933 7 27 iso_fortran_env logical_kinds$ac
+R 22935 7 29 iso_fortran_env real_kinds$ac
+R 32269 25 67 mod_custom_types vector_int4
+R 32271 5 69 mod_custom_types elems vector_int4
+R 32272 5 70 mod_custom_types elems$sd vector_int4
+R 32273 5 71 mod_custom_types elems$p vector_int4
+R 32274 5 72 mod_custom_types elems$o vector_int4
+R 32278 25 76 mod_custom_types vector_int8
+R 32280 5 78 mod_custom_types elems vector_int8
+R 32281 5 79 mod_custom_types elems$sd vector_int8
+R 32282 5 80 mod_custom_types elems$p vector_int8
+R 32283 5 81 mod_custom_types elems$o vector_int8
+R 32287 25 85 mod_custom_types matrix_int4
+R 32290 5 88 mod_custom_types elems matrix_int4
+R 32291 5 89 mod_custom_types elems$sd matrix_int4
+R 32292 5 90 mod_custom_types elems$p matrix_int4
+R 32293 5 91 mod_custom_types elems$o matrix_int4
+R 32297 25 95 mod_custom_types matrix_int8
+R 32300 5 98 mod_custom_types elems matrix_int8
+R 32301 5 99 mod_custom_types elems$sd matrix_int8
+R 32302 5 100 mod_custom_types elems$p matrix_int8
+R 32303 5 101 mod_custom_types elems$o matrix_int8
+R 32307 25 105 mod_custom_types vector_rp
+R 32309 5 107 mod_custom_types elems vector_rp
+R 32310 5 108 mod_custom_types elems$sd vector_rp
+R 32311 5 109 mod_custom_types elems$p vector_rp
+R 32312 5 110 mod_custom_types elems$o vector_rp
+R 32316 25 114 mod_custom_types matrix_rp
+R 32319 5 117 mod_custom_types elems matrix_rp
+R 32320 5 118 mod_custom_types elems$sd matrix_rp
+R 32321 5 119 mod_custom_types elems$p matrix_rp
+R 32322 5 120 mod_custom_types elems$o matrix_rp
+R 32326 25 124 mod_custom_types vector_real8
+R 32328 5 126 mod_custom_types elems vector_real8
+R 32329 5 127 mod_custom_types elems$sd vector_real8
+R 32330 5 128 mod_custom_types elems$p vector_real8
+R 32331 5 129 mod_custom_types elems$o vector_real8
+R 32335 25 133 mod_custom_types matrix_real8
+R 32338 5 136 mod_custom_types elems matrix_real8
+R 32339 5 137 mod_custom_types elems$sd matrix_real8
+R 32340 5 138 mod_custom_types elems$p matrix_real8
+R 32341 5 139 mod_custom_types elems$o matrix_real8
+R 32345 25 143 mod_custom_types jagged_vector_int4
+R 32347 5 145 mod_custom_types vector jagged_vector_int4
+R 32348 5 146 mod_custom_types vector$sd jagged_vector_int4
+R 32349 5 147 mod_custom_types vector$p jagged_vector_int4
+R 32350 5 148 mod_custom_types vector$o jagged_vector_int4
+R 32354 25 152 mod_custom_types jagged_matrix_int4
+R 32356 5 154 mod_custom_types matrix jagged_matrix_int4
+R 32357 5 155 mod_custom_types matrix$sd jagged_matrix_int4
+R 32358 5 156 mod_custom_types matrix$p jagged_matrix_int4
+R 32359 5 157 mod_custom_types matrix$o jagged_matrix_int4
+R 32363 25 161 mod_custom_types jagged_vector_int8
+R 32365 5 163 mod_custom_types vector jagged_vector_int8
+R 32366 5 164 mod_custom_types vector$sd jagged_vector_int8
+R 32367 5 165 mod_custom_types vector$p jagged_vector_int8
+R 32368 5 166 mod_custom_types vector$o jagged_vector_int8
+R 32372 25 170 mod_custom_types jagged_matrix_int8
+R 32374 5 172 mod_custom_types matrix jagged_matrix_int8
+R 32375 5 173 mod_custom_types matrix$sd jagged_matrix_int8
+R 32376 5 174 mod_custom_types matrix$p jagged_matrix_int8
+R 32377 5 175 mod_custom_types matrix$o jagged_matrix_int8
+R 32381 25 179 mod_custom_types jagged_vector_rp
+R 32383 5 181 mod_custom_types vector jagged_vector_rp
+R 32384 5 182 mod_custom_types vector$sd jagged_vector_rp
+R 32385 5 183 mod_custom_types vector$p jagged_vector_rp
+R 32386 5 184 mod_custom_types vector$o jagged_vector_rp
+R 32390 25 188 mod_custom_types jagged_matrix_rp
+R 32392 5 190 mod_custom_types matrix jagged_matrix_rp
+R 32393 5 191 mod_custom_types matrix$sd jagged_matrix_rp
+R 32394 5 192 mod_custom_types matrix$p jagged_matrix_rp
+R 32395 5 193 mod_custom_types matrix$o jagged_matrix_rp
+R 32399 25 197 mod_custom_types jagged_vector_real8
+R 32401 5 199 mod_custom_types vector jagged_vector_real8
+R 32402 5 200 mod_custom_types vector$sd jagged_vector_real8
+R 32403 5 201 mod_custom_types vector$p jagged_vector_real8
+R 32404 5 202 mod_custom_types vector$o jagged_vector_real8
+R 32408 25 206 mod_custom_types jagged_matrix_real8
+R 32410 5 208 mod_custom_types matrix jagged_matrix_real8
+R 32411 5 209 mod_custom_types matrix$sd jagged_matrix_real8
+R 32412 5 210 mod_custom_types matrix$p jagged_matrix_real8
+R 32413 5 211 mod_custom_types matrix$o jagged_matrix_real8
+S 35118 3 0 0 0 7 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 125 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7
+S 35119 3 0 0 0 7 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 15625 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7
+S 35120 3 0 0 0 7 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 126 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7
+S 35121 3 0 0 0 7 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 375 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7
+S 35122 3 0 0 0 7 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 46875 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7
+S 35123 3 0 0 0 7 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 379 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7
+S 35124 3 0 0 0 7 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 1125 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7
+S 35125 3 0 0 0 7 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 1138 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7
+S 35126 3 0 0 0 7 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 1875 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7
+S 35127 3 0 0 0 7 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 501 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7
+S 35128 3 0 0 0 7 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 127 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7
+S 35129 3 0 0 0 7 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 25 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7
+S 35130 3 0 0 0 7 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 31 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7
+S 36362 3 0 0 0 7 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 75 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7
+S 36646 6 4 0 0 7 36653 624 219111 40800006 0 A 0 0 0 0 B 0 19 0 0 0 0 0 0 0 0 0 0 36833 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 z_b_0_5
+S 36647 7 6 0 0 15255 1 624 213242 10a00004 59 A 0 0 0 0 B 0 19 0 0 0 0 36649 0 0 0 36651 0 0 0 0 0 0 0 0 36648 0 0 36650 624 0 0 0 0 rmass
+S 36648 8 4 0 0 15258 36655 624 219119 40822004 1020 A 0 0 0 0 B 0 19 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 rmass$sd
+S 36649 6 4 0 0 7 36650 624 219128 40802001 1020 A 0 0 0 0 B 0 19 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 rmass$p
+S 36650 6 4 0 0 7 36648 624 219136 40802000 1020 A 0 0 0 0 B 0 19 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 rmass$o
+S 36651 22 1 0 0 9 1 624 219144 40000000 1000 A 0 0 0 0 B 0 19 0 0 0 0 0 36647 0 0 0 0 36648 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 rmass$arrdsc
+S 36652 7 6 0 0 15261 1 624 213253 10a00004 59 A 0 0 0 0 B 0 19 0 0 0 0 36655 0 0 0 36657 0 0 0 0 0 0 0 0 36654 0 0 36656 624 0 0 0 0 rener
+S 36653 6 4 0 0 7 36659 624 219157 40800006 0 A 0 0 0 0 B 0 19 0 0 0 8 0 0 0 0 0 0 36833 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 z_b_1_4
+S 36654 8 4 0 0 15264 36661 624 219165 40822004 1020 A 0 0 0 0 B 0 19 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 rener$sd
+S 36655 6 4 0 0 7 36656 624 219174 40802001 1020 A 0 0 0 0 B 0 19 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 rener$p
+S 36656 6 4 0 0 7 36654 624 219182 40802000 1020 A 0 0 0 0 B 0 19 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 rener$o
+S 36657 22 1 0 0 9 1 624 219190 40000000 1000 A 0 0 0 0 B 0 19 0 0 0 0 0 36652 0 0 0 0 36654 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 rener$arrdsc
+S 36658 7 6 0 0 15267 1 624 217509 10a00004 59 A 0 0 0 0 B 0 19 0 0 0 0 36661 0 0 0 36663 0 0 0 0 0 0 0 0 36660 0 0 36662 624 0 0 0 0 reta
+S 36659 6 4 0 0 7 36664 624 219203 40800006 0 A 0 0 0 0 B 0 19 0 0 0 16 0 0 0 0 0 0 36833 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 z_b_2_4
+S 36660 8 4 0 0 15270 36668 624 219211 40822004 1020 A 0 0 0 0 B 0 19 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 reta$sd
+S 36661 6 4 0 0 7 36662 624 219219 40802001 1020 A 0 0 0 0 B 0 19 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 reta$p
+S 36662 6 4 0 0 7 36660 624 219226 40802000 1020 A 0 0 0 0 B 0 19 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 reta$o
+S 36663 22 1 0 0 9 1 624 219233 40000000 1000 A 0 0 0 0 B 0 19 0 0 0 0 0 36658 0 0 0 0 36660 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 reta$arrdsc
+S 36664 6 4 0 0 7 36665 624 219245 40800006 0 A 0 0 0 0 B 0 20 0 0 0 24 0 0 0 0 0 0 36833 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 z_b_3_4
+S 36665 6 4 0 0 7 36671 624 219253 40800006 0 A 0 0 0 0 B 0 20 0 0 0 32 0 0 0 0 0 0 36833 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 z_b_4_3
+S 36666 7 6 0 0 15273 1 624 213248 10a00004 59 A 0 0 0 0 B 0 20 0 0 0 0 36668 0 0 0 36670 0 0 0 0 0 0 0 0 36667 0 0 36669 624 0 0 0 0 rmom
+S 36667 8 4 0 0 15276 36674 624 219261 40822004 1020 A 0 0 0 0 B 0 20 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 rmom$sd
+S 36668 6 4 0 0 7 36669 624 219269 40802001 1020 A 0 0 0 0 B 0 20 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 rmom$p
+S 36669 6 4 0 0 7 36667 624 219276 40802000 1020 A 0 0 0 0 B 0 20 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 rmom$o
+S 36670 22 1 0 0 9 1 624 219283 40000000 1000 A 0 0 0 0 B 0 20 0 0 0 0 0 36666 0 0 0 0 36667 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 rmom$arrdsc
+S 36671 6 4 0 0 7 36678 624 219295 40800006 0 A 0 0 0 0 B 0 21 0 0 0 40 0 0 0 0 0 0 36833 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 z_b_5_3
+S 36672 7 6 0 0 15279 1 624 215072 10a00004 51 A 0 0 0 0 B 0 21 0 0 0 0 36674 0 0 0 36676 0 0 0 0 0 0 0 0 36673 0 0 36675 624 0 0 0 0 aux_rho
+S 36673 8 4 0 0 15282 36680 624 219303 40822004 1020 A 0 0 0 0 B 0 21 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 aux_rho$sd
+S 36674 6 4 0 0 7 36675 624 219314 40802001 1020 A 0 0 0 0 B 0 21 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 aux_rho$p
+S 36675 6 4 0 0 7 36673 624 219324 40802000 1020 A 0 0 0 0 B 0 21 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 aux_rho$o
+S 36676 22 1 0 0 9 1 624 219334 40000000 1000 A 0 0 0 0 B 0 21 0 0 0 0 0 36672 0 0 0 0 36673 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 aux_rho$arrdsc
+S 36677 7 6 0 0 15285 1 624 219349 10a00004 51 A 0 0 0 0 B 0 21 0 0 0 0 36680 0 0 0 36682 0 0 0 0 0 0 0 0 36679 0 0 36681 624 0 0 0 0 aux_pr
+S 36678 6 4 0 0 7 36684 624 219356 40800006 0 A 0 0 0 0 B 0 21 0 0 0 48 0 0 0 0 0 0 36833 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 z_b_6_3
+S 36679 8 4 0 0 15288 36686 624 219364 40822004 1020 A 0 0 0 0 B 0 21 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 aux_pr$sd
+S 36680 6 4 0 0 7 36681 624 219374 40802001 1020 A 0 0 0 0 B 0 21 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 aux_pr$p
+S 36681 6 4 0 0 7 36679 624 219383 40802000 1020 A 0 0 0 0 B 0 21 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 aux_pr$o
+S 36682 22 1 0 0 9 1 624 219392 40000000 1000 A 0 0 0 0 B 0 21 0 0 0 0 0 36677 0 0 0 0 36679 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 aux_pr$arrdsc
+S 36683 7 6 0 0 15291 1 624 215098 10a00004 51 A 0 0 0 0 B 0 21 0 0 0 0 36686 0 0 0 36688 0 0 0 0 0 0 0 0 36685 0 0 36687 624 0 0 0 0 aux_e
+S 36684 6 4 0 0 7 36690 624 219406 40800006 0 A 0 0 0 0 B 0 21 0 0 0 56 0 0 0 0 0 0 36833 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 z_b_7_2
+S 36685 8 4 0 0 15294 36692 624 219414 40822004 1020 A 0 0 0 0 B 0 21 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 aux_e$sd
+S 36686 6 4 0 0 7 36687 624 219423 40802001 1020 A 0 0 0 0 B 0 21 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 aux_e$p
+S 36687 6 4 0 0 7 36685 624 219431 40802000 1020 A 0 0 0 0 B 0 21 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 aux_e$o
+S 36688 22 1 0 0 9 1 624 219439 40000000 1000 A 0 0 0 0 B 0 21 0 0 0 0 0 36683 0 0 0 0 36685 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 aux_e$arrdsc
+S 36689 7 6 0 0 15297 1 624 219452 10a00004 51 A 0 0 0 0 B 0 21 0 0 0 0 36692 0 0 0 36694 0 0 0 0 0 0 0 0 36691 0 0 36693 624 0 0 0 0 aux_tem
+S 36690 6 4 0 0 7 36696 624 219460 40800006 0 A 0 0 0 0 B 0 21 0 0 0 64 0 0 0 0 0 0 36833 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 z_b_8_2
+S 36691 8 4 0 0 15300 36698 624 219468 40822004 1020 A 0 0 0 0 B 0 21 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 aux_tem$sd
+S 36692 6 4 0 0 7 36693 624 219479 40802001 1020 A 0 0 0 0 B 0 21 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 aux_tem$p
+S 36693 6 4 0 0 7 36691 624 219489 40802000 1020 A 0 0 0 0 B 0 21 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 aux_tem$o
+S 36694 22 1 0 0 9 1 624 219499 40000000 1000 A 0 0 0 0 B 0 21 0 0 0 0 0 36689 0 0 0 0 36691 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 aux_tem$arrdsc
+S 36695 7 6 0 0 15303 1 624 219514 10a00004 51 A 0 0 0 0 B 0 21 0 0 0 0 36698 0 0 0 36700 0 0 0 0 0 0 0 0 36697 0 0 36699 624 0 0 0 0 aux_e_int
+S 36696 6 4 0 0 7 36702 624 219524 40800006 0 A 0 0 0 0 B 0 21 0 0 0 72 0 0 0 0 0 0 36833 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 z_b_9_2
+S 36697 8 4 0 0 15306 36704 624 219532 40822004 1020 A 0 0 0 0 B 0 21 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 aux_e_int$sd
+S 36698 6 4 0 0 7 36699 624 219545 40802001 1020 A 0 0 0 0 B 0 21 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 aux_e_int$p
+S 36699 6 4 0 0 7 36697 624 219557 40802000 1020 A 0 0 0 0 B 0 21 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 aux_e_int$o
+S 36700 22 1 0 0 9 1 624 219569 40000000 1000 A 0 0 0 0 B 0 21 0 0 0 0 0 36695 0 0 0 0 36697 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 aux_e_int$arrdsc
+S 36701 7 6 0 0 15309 1 624 219586 10a00004 51 A 0 0 0 0 B 0 21 0 0 0 0 36704 0 0 0 36706 0 0 0 0 0 0 0 0 36703 0 0 36705 624 0 0 0 0 aux_eta
+S 36702 6 4 0 0 7 36708 624 219594 40800006 0 A 0 0 0 0 B 0 21 0 0 0 80 0 0 0 0 0 0 36833 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 z_b_10_2
+S 36703 8 4 0 0 15312 36710 624 219603 40822004 1020 A 0 0 0 0 B 0 21 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 aux_eta$sd
+S 36704 6 4 0 0 7 36705 624 219614 40802001 1020 A 0 0 0 0 B 0 21 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 aux_eta$p
+S 36705 6 4 0 0 7 36703 624 219624 40802000 1020 A 0 0 0 0 B 0 21 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 aux_eta$o
+S 36706 22 1 0 0 9 1 624 219634 40000000 1000 A 0 0 0 0 B 0 21 0 0 0 0 0 36701 0 0 0 0 36703 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 aux_eta$arrdsc
+S 36707 7 6 0 0 15315 1 624 219649 10a00004 51 A 0 0 0 0 B 0 21 0 0 0 0 36710 0 0 0 36712 0 0 0 0 0 0 0 0 36709 0 0 36711 624 0 0 0 0 aux_h
+S 36708 6 4 0 0 7 36713 624 219655 40800006 0 A 0 0 0 0 B 0 21 0 0 0 88 0 0 0 0 0 0 36833 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 z_b_11_2
+S 36709 8 4 0 0 15318 36717 624 219664 40822004 1020 A 0 0 0 0 B 0 21 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 aux_h$sd
+S 36710 6 4 0 0 7 36711 624 219673 40802001 1020 A 0 0 0 0 B 0 21 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 aux_h$p
+S 36711 6 4 0 0 7 36709 624 219681 40802000 1020 A 0 0 0 0 B 0 21 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 aux_h$o
+S 36712 22 1 0 0 9 1 624 219689 40000000 1000 A 0 0 0 0 B 0 21 0 0 0 0 0 36707 0 0 0 0 36709 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 aux_h$arrdsc
+S 36713 6 4 0 0 7 36714 624 219702 40800006 0 A 0 0 0 0 B 0 22 0 0 0 96 0 0 0 0 0 0 36833 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 z_b_12_2
+S 36714 6 4 0 0 7 36721 624 219711 40800006 0 A 0 0 0 0 B 0 22 0 0 0 104 0 0 0 0 0 0 36833 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 z_b_13_2
+S 36715 7 6 0 0 15321 1 624 215086 10a00004 51 A 0 0 0 0 B 0 22 0 0 0 0 36717 0 0 0 36719 0 0 0 0 0 0 0 0 36716 0 0 36718 624 0 0 0 0 aux_u
+S 36716 8 4 0 0 15324 36724 624 219720 40822004 1020 A 0 0 0 0 B 0 22 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 aux_u$sd
+S 36717 6 4 0 0 7 36718 624 219729 40802001 1020 A 0 0 0 0 B 0 22 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 aux_u$p
+S 36718 6 4 0 0 7 36716 624 219737 40802000 1020 A 0 0 0 0 B 0 22 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 aux_u$o
+S 36719 22 1 0 0 9 1 624 219745 40000000 1000 A 0 0 0 0 B 0 22 0 0 0 0 0 36715 0 0 0 0 36716 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 aux_u$arrdsc
+S 36720 7 6 0 0 15327 1 624 215080 10a00004 51 A 0 0 0 0 B 0 22 0 0 0 0 36724 0 0 0 36726 0 0 0 0 0 0 0 0 36723 0 0 36725 624 0 0 0 0 aux_q
+S 36721 6 4 0 0 7 36722 624 219758 40800006 0 A 0 0 0 0 B 0 22 0 0 0 112 0 0 0 0 0 0 36833 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 z_b_14_2
+S 36722 6 4 0 0 7 36727 624 219767 40800006 0 A 0 0 0 0 B 0 22 0 0 0 120 0 0 0 0 0 0 36833 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 z_b_15_2
+S 36723 8 4 0 0 15330 36730 624 219776 40822004 1020 A 0 0 0 0 B 0 22 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 aux_q$sd
+S 36724 6 4 0 0 7 36725 624 219785 40802001 1020 A 0 0 0 0 B 0 22 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 aux_q$p
+S 36725 6 4 0 0 7 36723 624 219793 40802000 1020 A 0 0 0 0 B 0 22 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 aux_q$o
+S 36726 22 1 0 0 9 1 624 219801 40000000 1000 A 0 0 0 0 B 0 22 0 0 0 0 0 36720 0 0 0 0 36723 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 aux_q$arrdsc
+S 36727 6 4 0 0 7 36734 624 219814 40800006 0 A 0 0 0 0 B 0 23 0 0 0 128 0 0 0 0 0 0 36833 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 z_b_16_2
+S 36728 7 6 0 0 15333 1 624 219823 10a00004 51 A 0 0 0 0 B 0 23 0 0 0 0 36730 0 0 0 36732 0 0 0 0 0 0 0 0 36729 0 0 36731 624 0 0 0 0 rmass_sum
+S 36729 8 4 0 0 15336 36736 624 219833 40822004 1020 A 0 0 0 0 B 0 23 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 rmass_sum$sd
+S 36730 6 4 0 0 7 36731 624 219846 40802001 1020 A 0 0 0 0 B 0 23 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 rmass_sum$p
+S 36731 6 4 0 0 7 36729 624 219858 40802000 1020 A 0 0 0 0 B 0 23 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 rmass_sum$o
+S 36732 22 1 0 0 9 1 624 219870 40000000 1000 A 0 0 0 0 B 0 23 0 0 0 0 0 36728 0 0 0 0 36729 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 rmass_sum$arrdsc
+S 36733 7 6 0 0 15339 1 624 219887 10a00004 51 A 0 0 0 0 B 0 23 0 0 0 0 36736 0 0 0 36738 0 0 0 0 0 0 0 0 36735 0 0 36737 624 0 0 0 0 rener_sum
+S 36734 6 4 0 0 7 36740 624 219897 40800006 0 A 0 0 0 0 B 0 23 0 0 0 136 0 0 0 0 0 0 36833 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 z_b_17_2
+S 36735 8 4 0 0 15342 36742 624 219906 40822004 1020 A 0 0 0 0 B 0 23 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 rener_sum$sd
+S 36736 6 4 0 0 7 36737 624 219919 40802001 1020 A 0 0 0 0 B 0 23 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 rener_sum$p
+S 36737 6 4 0 0 7 36735 624 219931 40802000 1020 A 0 0 0 0 B 0 23 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 rener_sum$o
+S 36738 22 1 0 0 9 1 624 219943 40000000 1000 A 0 0 0 0 B 0 23 0 0 0 0 0 36733 0 0 0 0 36735 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 rener_sum$arrdsc
+S 36739 7 6 0 0 15345 1 624 219960 10a00004 51 A 0 0 0 0 B 0 23 0 0 0 0 36742 0 0 0 36744 0 0 0 0 0 0 0 0 36741 0 0 36743 624 0 0 0 0 reta_sum
+S 36740 6 4 0 0 7 36746 624 219969 40800006 0 A 0 0 0 0 B 0 23 0 0 0 144 0 0 0 0 0 0 36833 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 z_b_18_2
+S 36741 8 4 0 0 15348 36748 624 219978 40822004 1020 A 0 0 0 0 B 0 23 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 reta_sum$sd
+S 36742 6 4 0 0 7 36743 624 219990 40802001 1020 A 0 0 0 0 B 0 23 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 reta_sum$p
+S 36743 6 4 0 0 7 36741 624 220001 40802000 1020 A 0 0 0 0 B 0 23 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 reta_sum$o
+S 36744 22 1 0 0 9 1 624 220012 40000000 1000 A 0 0 0 0 B 0 23 0 0 0 0 0 36739 0 0 0 0 36741 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 reta_sum$arrdsc
+S 36745 7 6 0 0 15351 1 624 220028 10a00004 51 A 0 0 0 0 B 0 23 0 0 0 0 36748 0 0 0 36750 0 0 0 0 0 0 0 0 36747 0 0 36749 624 0 0 0 0 rdiff_mass
+S 36746 6 4 0 0 7 36752 624 220039 40800006 0 A 0 0 0 0 B 0 23 0 0 0 152 0 0 0 0 0 0 36833 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 z_b_19_2
+S 36747 8 4 0 0 15354 36754 624 220048 40822004 1020 A 0 0 0 0 B 0 23 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 rdiff_mass$sd
+S 36748 6 4 0 0 7 36749 624 220062 40802001 1020 A 0 0 0 0 B 0 23 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 rdiff_mass$p
+S 36749 6 4 0 0 7 36747 624 220075 40802000 1020 A 0 0 0 0 B 0 23 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 rdiff_mass$o
+S 36750 22 1 0 0 9 1 624 220088 40000000 1000 A 0 0 0 0 B 0 23 0 0 0 0 0 36745 0 0 0 0 36747 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 rdiff_mass$arrdsc
+S 36751 7 6 0 0 15357 1 624 220106 10a00004 51 A 0 0 0 0 B 0 23 0 0 0 0 36754 0 0 0 36756 0 0 0 0 0 0 0 0 36753 0 0 36755 624 0 0 0 0 rdiff_ener
+S 36752 6 4 0 0 7 36757 624 220117 40800006 0 A 0 0 0 0 B 0 23 0 0 0 160 0 0 0 0 0 0 36833 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 z_b_20_2
+S 36753 8 4 0 0 15360 36761 624 220126 40822004 1020 A 0 0 0 0 B 0 23 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 rdiff_ener$sd
+S 36754 6 4 0 0 7 36755 624 220140 40802001 1020 A 0 0 0 0 B 0 23 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 rdiff_ener$p
+S 36755 6 4 0 0 7 36753 624 220153 40802000 1020 A 0 0 0 0 B 0 23 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 rdiff_ener$o
+S 36756 22 1 0 0 9 1 624 220166 40000000 1000 A 0 0 0 0 B 0 23 0 0 0 0 0 36751 0 0 0 0 36753 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 rdiff_ener$arrdsc
+S 36757 6 4 0 0 7 36758 624 220184 40800006 0 A 0 0 0 0 B 0 24 0 0 0 168 0 0 0 0 0 0 36833 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 z_b_21_2
+S 36758 6 4 0 0 7 36765 624 220193 40800006 0 A 0 0 0 0 B 0 24 0 0 0 176 0 0 0 0 0 0 36833 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 z_b_22_2
+S 36759 7 6 0 0 15363 1 624 220202 10a00004 51 A 0 0 0 0 B 0 24 0 0 0 0 36761 0 0 0 36763 0 0 0 0 0 0 0 0 36760 0 0 36762 624 0 0 0 0 rmom_sum
+S 36760 8 4 0 0 15366 36768 624 220211 40822004 1020 A 0 0 0 0 B 0 24 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 rmom_sum$sd
+S 36761 6 4 0 0 7 36762 624 220223 40802001 1020 A 0 0 0 0 B 0 24 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 rmom_sum$p
+S 36762 6 4 0 0 7 36760 624 220234 40802000 1020 A 0 0 0 0 B 0 24 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 rmom_sum$o
+S 36763 22 1 0 0 9 1 624 220245 40000000 1000 A 0 0 0 0 B 0 24 0 0 0 0 0 36759 0 0 0 0 36760 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 rmom_sum$arrdsc
+S 36764 7 6 0 0 15369 1 624 220261 10a00004 51 A 0 0 0 0 B 0 24 0 0 0 0 36768 0 0 0 36770 0 0 0 0 0 0 0 0 36767 0 0 36769 624 0 0 0 0 rdiff_mom
+S 36765 6 4 0 0 7 36766 624 220271 40800006 0 A 0 0 0 0 B 0 24 0 0 0 184 0 0 0 0 0 0 36833 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 z_b_23_2
+S 36766 6 4 0 0 7 36772 624 220280 40800006 0 A 0 0 0 0 B 0 24 0 0 0 192 0 0 0 0 0 0 36833 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 z_b_24_2
+S 36767 8 4 0 0 15372 36775 624 220289 40822004 1020 A 0 0 0 0 B 0 24 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 rdiff_mom$sd
+S 36768 6 4 0 0 7 36769 624 220302 40802001 1020 A 0 0 0 0 B 0 24 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 rdiff_mom$p
+S 36769 6 4 0 0 7 36767 624 220314 40802000 1020 A 0 0 0 0 B 0 24 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 rdiff_mom$o
+S 36770 22 1 0 0 9 1 624 220326 40000000 1000 A 0 0 0 0 B 0 24 0 0 0 0 0 36764 0 0 0 0 36767 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 rdiff_mom$arrdsc
+S 36771 7 6 0 0 15375 1 624 220343 10a00004 51 A 0 0 0 0 B 0 24 0 0 0 0 36775 0 0 0 36777 0 0 0 0 0 0 0 0 36774 0 0 36776 624 0 0 0 0 f_eta
+S 36772 6 4 0 0 7 36773 624 220349 40800006 0 A 0 0 0 0 B 0 24 0 0 0 200 0 0 0 0 0 0 36833 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 z_b_25_2
+S 36773 6 4 0 0 7 36778 624 220358 40800006 0 A 0 0 0 0 B 0 24 0 0 0 208 0 0 0 0 0 0 36833 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 z_b_26_2
+S 36774 8 4 0 0 15378 36781 624 220367 40822004 1020 A 0 0 0 0 B 0 24 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 f_eta$sd
+S 36775 6 4 0 0 7 36776 624 220376 40802001 1020 A 0 0 0 0 B 0 24 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 f_eta$p
+S 36776 6 4 0 0 7 36774 624 220384 40802000 1020 A 0 0 0 0 B 0 24 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 f_eta$o
+S 36777 22 1 0 0 9 1 624 220392 40000000 1000 A 0 0 0 0 B 0 24 0 0 0 0 0 36771 0 0 0 0 36774 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 f_eta$arrdsc
+S 36778 6 4 0 0 7 36785 624 220405 40800006 0 A 0 0 0 0 B 0 25 0 0 0 216 0 0 0 0 0 0 36833 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 z_b_27_2
+S 36779 7 6 0 0 15381 1 624 220414 10a00004 51 A 0 0 0 0 B 0 25 0 0 0 0 36781 0 0 0 36783 0 0 0 0 0 0 0 0 36780 0 0 36782 624 0 0 0 0 rho_l
+S 36780 8 4 0 0 15384 36787 624 220420 40822004 1020 A 0 0 0 0 B 0 25 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 rho_l$sd
+S 36781 6 4 0 0 7 36782 624 220429 40802001 1020 A 0 0 0 0 B 0 25 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 rho_l$p
+S 36782 6 4 0 0 7 36780 624 220437 40802000 1020 A 0 0 0 0 B 0 25 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 rho_l$o
+S 36783 22 1 0 0 9 1 624 220445 40000000 1000 A 0 0 0 0 B 0 25 0 0 0 0 0 36779 0 0 0 0 36780 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 rho_l$arrdsc
+S 36784 7 6 0 0 15387 1 624 220458 10a00004 51 A 0 0 0 0 B 0 25 0 0 0 0 36787 0 0 0 36789 0 0 0 0 0 0 0 0 36786 0 0 36788 624 0 0 0 0 e_l
+S 36785 6 4 0 0 7 36790 624 220462 40800006 0 A 0 0 0 0 B 0 25 0 0 0 224 0 0 0 0 0 0 36833 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 z_b_28_2
+S 36786 8 4 0 0 15390 36793 624 220471 40822004 1020 A 0 0 0 0 B 0 25 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 e_l$sd
+S 36787 6 4 0 0 7 36788 624 220478 40802001 1020 A 0 0 0 0 B 0 25 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 e_l$p
+S 36788 6 4 0 0 7 36786 624 220484 40802000 1020 A 0 0 0 0 B 0 25 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 e_l$o
+S 36789 22 1 0 0 9 1 624 220490 40000000 1000 A 0 0 0 0 B 0 25 0 0 0 0 0 36784 0 0 0 0 36786 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 e_l$arrdsc
+S 36790 6 4 0 0 7 36797 624 220501 40800006 0 A 0 0 0 0 B 0 27 0 0 0 232 0 0 0 0 0 0 36833 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 z_b_29_2
+S 36791 7 6 0 0 15393 1 624 220510 10a00004 51 A 0 0 0 0 B 0 27 0 0 0 0 36793 0 0 0 36795 0 0 0 0 0 0 0 0 36792 0 0 36794 624 0 0 0 0 a_i
+S 36792 8 4 0 0 15396 36799 624 220514 40822004 1020 A 0 0 0 0 B 0 27 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 a_i$sd
+S 36793 6 4 0 0 7 36794 624 220521 40802001 1020 A 0 0 0 0 B 0 27 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 a_i$p
+S 36794 6 4 0 0 7 36792 624 220527 40802000 1020 A 0 0 0 0 B 0 27 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 a_i$o
+S 36795 22 1 0 0 9 1 624 220533 40000000 1000 A 0 0 0 0 B 0 27 0 0 0 0 0 36791 0 0 0 0 36792 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 a_i$arrdsc
+S 36796 7 6 0 0 15399 1 624 220544 10a00004 51 A 0 0 0 0 B 0 27 0 0 0 0 36799 0 0 0 36801 0 0 0 0 0 0 0 0 36798 0 0 36800 624 0 0 0 0 b_i
+S 36797 6 4 0 0 7 36803 624 220548 40800006 0 A 0 0 0 0 B 0 27 0 0 0 240 0 0 0 0 0 0 36833 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 z_b_30_1
+S 36798 8 4 0 0 15402 36805 624 220557 40822004 1020 A 0 0 0 0 B 0 27 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 b_i$sd
+S 36799 6 4 0 0 7 36800 624 220564 40802001 1020 A 0 0 0 0 B 0 27 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 b_i$p
+S 36800 6 4 0 0 7 36798 624 220570 40802000 1020 A 0 0 0 0 B 0 27 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 b_i$o
+S 36801 22 1 0 0 9 1 624 220576 40000000 1000 A 0 0 0 0 B 0 27 0 0 0 0 0 36796 0 0 0 0 36798 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 b_i$arrdsc
+S 36802 7 6 0 0 15405 1 624 220587 10a00004 51 A 0 0 0 0 B 0 27 0 0 0 0 36805 0 0 0 36807 0 0 0 0 0 0 0 0 36804 0 0 36806 624 0 0 0 0 c_i
+S 36803 6 4 0 0 7 36809 624 220591 40800006 0 A 0 0 0 0 B 0 27 0 0 0 248 0 0 0 0 0 0 36833 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 z_b_31_1
+S 36804 8 4 0 0 15408 36811 624 220600 40822004 1020 A 0 0 0 0 B 0 27 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 c_i$sd
+S 36805 6 4 0 0 7 36806 624 220607 40802001 1020 A 0 0 0 0 B 0 27 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 c_i$p
+S 36806 6 4 0 0 7 36804 624 220613 40802000 1020 A 0 0 0 0 B 0 27 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 c_i$o
+S 36807 22 1 0 0 9 1 624 220619 40000000 1000 A 0 0 0 0 B 0 27 0 0 0 0 0 36802 0 0 0 0 36804 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 c_i$arrdsc
+S 36808 7 6 0 0 15411 1 624 220630 10a00004 51 A 0 0 0 0 B 0 27 0 0 0 0 36811 0 0 0 36813 0 0 0 0 0 0 0 0 36810 0 0 36812 624 0 0 0 0 b_i2
+S 36809 6 4 0 0 7 36814 624 220635 40800006 0 A 0 0 0 0 B 0 27 0 0 0 256 0 0 0 0 0 0 36833 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 z_b_32_1
+S 36810 8 4 0 0 15414 36818 624 220644 40822004 1020 A 0 0 0 0 B 0 27 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 b_i2$sd
+S 36811 6 4 0 0 7 36812 624 220652 40802001 1020 A 0 0 0 0 B 0 27 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 b_i2$p
+S 36812 6 4 0 0 7 36810 624 220659 40802000 1020 A 0 0 0 0 B 0 27 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 b_i2$o
+S 36813 22 1 0 0 9 1 624 220666 40000000 1000 A 0 0 0 0 B 0 27 0 0 0 0 0 36808 0 0 0 0 36810 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 b_i2$arrdsc
+S 36814 6 4 0 0 7 36815 624 220678 40800006 0 A 0 0 0 0 B 0 28 0 0 0 264 0 0 0 0 0 0 36833 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 z_b_33_1
+S 36815 6 4 0 0 7 1 624 220687 40800006 0 A 0 0 0 0 B 0 28 0 0 0 272 0 0 0 0 0 0 36833 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 z_b_34_1
+S 36816 7 6 0 0 15417 1 624 220696 10a00004 51 A 0 0 0 0 B 0 28 0 0 0 0 36818 0 0 0 36820 0 0 0 0 0 0 0 0 36817 0 0 36819 624 0 0 0 0 a_ij
+S 36817 8 4 0 0 15420 1 624 220701 40822004 1020 A 0 0 0 0 B 0 28 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 a_ij$sd
+S 36818 6 4 0 0 7 36819 624 220709 40802001 1020 A 0 0 0 0 B 0 28 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 a_ij$p
+S 36819 6 4 0 0 7 36817 624 220716 40802000 1020 A 0 0 0 0 B 0 28 0 0 0 0 0 0 0 0 0 0 36835 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 a_ij$o
+S 36820 22 1 0 0 9 1 624 220723 40000000 1000 A 0 0 0 0 B 0 28 0 0 0 0 0 36816 0 0 0 0 36817 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 a_ij$arrdsc
+S 36821 6 4 0 0 18 36822 624 220735 80000c 0 A 0 0 0 0 B 0 29 0 0 0 0 0 0 0 0 0 0 36834 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 firsttimestep
+S 36822 6 4 0 0 18 1 624 220749 80000c 0 A 0 0 0 0 B 0 30 0 0 0 4 0 0 0 0 0 0 36834 0 0 0 0 0 0 0 0 0 0 624 0 0 0 0 memorylimited
+S 36823 19 0 0 0 9 1 624 113950 4 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 4386 5 0 0 0 0 0 624 0 0 0 0 h5pset_fill_value_f
+O 36823 5 22828 22822 15920 15908 15896
+S 36824 19 0 0 0 9 1 624 113970 4 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 4391 5 0 0 0 0 0 624 0 0 0 0 h5pget_fill_value_f
+O 36824 5 22840 22834 15926 15914 15902
+S 36825 19 0 0 0 9 1 624 113990 4 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 4396 5 0 0 0 0 0 624 0 0 0 0 h5pset_f
+O 36825 5 22853 22846 15956 15938 15932
+S 36826 19 0 0 0 9 1 624 113999 4 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 4401 5 0 0 0 0 0 624 0 0 0 0 h5pget_f
+O 36826 5 22866 22860 15962 15950 15944
+S 36827 19 0 0 0 9 1 624 114008 4 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 4405 4 0 0 0 0 0 624 0 0 0 0 h5pregister_f
+O 36827 4 22880 22873 15983 15969
+S 36828 19 0 0 0 9 1 624 114022 4 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 4410 5 0 0 0 0 0 624 0 0 0 0 h5pinsert_f
+O 36828 5 22894 22887 16004 15997 15990
+S 36829 19 0 0 0 9 1 624 125358 4 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 4467 57 0 0 0 0 0 624 0 0 0 0 h5awrite_f
+O 36829 57 19996 19976 19958 19942 19928 19916 19907 19885 19865 19847 19831 19817 19805 19796 19788 19766 19746 19728 19712 19698 19686 19677 19669 19647 19627 19609 19593 19579 19567 19558 19550 19528 19508 19490 19474 19460 19448 19439 19431 19409 19389 19371 19355 19341 19329 19320 19312 19290 19270 19252 19236 19222 19210 19201 19193 18294 18278
+S 36830 19 0 0 0 9 1 624 125369 4 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 4524 57 0 0 0 0 0 624 0 0 0 0 h5aread_f
+O 36830 57 20821 20801 20783 20767 20753 20741 20732 20710 20690 20672 20656 20642 20630 20621 20613 20591 20571 20553 20537 20523 20511 20502 20494 20472 20452 20434 20418 20404 20392 20383 20375 20353 20333 20315 20299 20285 20273 20264 20256 20234 20214 20196 20180 20166 20154 20145 20137 20115 20095 20077 20061 20047 20035 20026 20018 18315 18301
+S 36831 19 0 0 0 9 1 624 127710 4 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 4583 59 0 0 0 0 0 624 0 0 0 0 h5dwrite_f
+O 36831 59 22801 22778 22757 22738 22721 22706 22694 22669 22646 22625 22606 22589 22574 22562 22551 22526 22503 22482 22463 22446 22431 22419 22408 22383 22360 22339 22320 22303 22288 22276 22265 22240 22217 22196 22177 22160 22145 22133 22122 22097 22074 22053 22034 22017 22002 21990 21979 21954 21931 21910 21891 21874 21859 21847 21836 18842 18775 18763 18751
+S 36832 19 0 0 0 9 1 624 127721 4 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 4642 59 0 0 0 0 0 624 0 0 0 0 h5dread_f
+O 36832 59 21811 21788 21767 21748 21731 21716 21704 21679 21656 21635 21616 21599 21584 21572 21561 21536 21513 21492 21473 21456 21441 21429 21418 21393 21370 21349 21330 21313 21298 21286 21275 21250 21227 21206 21187 21170 21155 21143 21132 21107 21084 21063 21044 21027 21012 21000 20989 20964 20941 20920 20901 20884 20869 20857 20846 18851 18822 18810 18798
+S 36833 11 0 0 0 9 36379 624 220763 40800000 805000 A 0 0 0 0 B 0 32 0 0 0 280 0 0 36646 36815 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 _time_integ$2
+S 36834 11 0 0 0 9 36833 624 220777 40800000 805000 A 0 0 0 0 B 0 32 0 0 0 8 0 0 36821 36822 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 _time_integ$8
+S 36835 11 0 0 0 9 36834 624 220791 40800000 805000 A 0 0 0 0 B 0 32 0 0 0 4368 0 0 36649 36817 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 _time_integ$0
+S 36836 23 5 0 0 0 36838 624 220805 0 0 A 0 0 0 0 B 0 34 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 init_rk4_solver
+S 36837 1 3 1 0 6 1 36836 189127 4 3000 A 0 0 0 0 B 0 34 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 npoin
+S 36838 14 5 0 0 0 1 36836 220805 0 400000 A 0 0 0 0 B 0 34 0 0 0 0 0 18109 1 0 0 0 0 0 0 0 0 0 0 0 0 34 0 624 0 0 0 0 init_rk4_solver init_rk4_solver 
+F 36838 1 36837
+S 36839 23 5 0 0 0 36840 624 220821 0 0 A 0 0 0 0 B 0 102 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 end_rk4_solver
+S 36840 14 5 0 0 0 1 36839 220821 0 400000 A 0 0 0 0 B 0 102 0 0 0 0 0 18111 0 0 0 0 0 0 0 0 0 0 0 0 0 102 0 624 0 0 0 0 end_rk4_solver end_rk4_solver 
+F 36840 0
+S 36841 23 5 0 0 0 36916 624 220836 0 0 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 rk_4_main
+S 36842 1 3 1 0 18 1 36841 220846 4 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 noboundaries
+S 36843 1 3 1 0 18 1 36841 220859 4 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 iswallmodelon
+S 36844 6 3 1 0 6 1 36841 189121 800004 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 nelem
+S 36845 6 3 1 0 6 1 36841 214992 800004 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 nboun
+S 36846 6 3 1 0 6 1 36841 189127 800004 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 npoin
+S 36847 6 3 1 0 6 1 36841 216773 800004 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 npoin_w
+S 36848 1 3 1 0 6 1 36841 218431 4 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 numboundswm
+S 36849 7 3 1 0 15429 1 36841 218456 800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 point2elem
+S 36850 7 3 1 0 15432 1 36841 215046 800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 lnbn_nodes
+S 36851 7 3 1 0 15459 1 36841 186875 800004 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 dlxigp_ip
+S 36852 7 3 1 0 15468 1 36841 186734 800004 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 xgp
+S 36853 7 3 1 0 15435 1 36841 186865 800004 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 atoijk
+S 36854 7 3 1 0 15438 1 36841 213203 800004 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 invatoijk
+S 36855 7 3 1 0 15441 1 36841 213213 800004 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 gmshatoi
+S 36856 7 3 1 0 15444 1 36841 213222 800004 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 gmshatoj
+S 36857 7 3 1 0 15447 1 36841 213231 800004 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 gmshatok
+S 36858 7 3 1 0 15450 1 36841 220873 800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 maskmapped
+S 36859 1 3 1 0 6 1 36841 220884 4 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ppow
+S 36860 7 3 1 0 15423 1 36841 189133 800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 connec
+S 36861 7 3 1 0 15453 1 36841 208139 800004 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ngp
+S 36862 7 3 1 0 15456 1 36841 213189 800004 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 dngp
+S 36863 7 3 1 0 15546 1 36841 121329 800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 coord
+S 36864 7 3 1 0 15549 1 36841 186738 800004 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 wgp
+S 36865 7 3 1 0 15462 1 36841 213194 800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 he
+S 36866 7 3 1 0 15465 1 36841 213360 800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 hej
+S 36867 7 3 1 0 15480 1 36841 214109 800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ml
+S 36868 7 3 1 0 15471 1 36841 213197 800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 gpvol
+S 36869 1 3 1 0 9 1 36841 214369 4 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 dt
+S 36870 7 3 1 0 15474 1 36841 214354 800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 helem
+S 36871 7 3 1 0 15477 1 36841 220889 800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 helem_l
+S 36872 1 3 1 0 9 1 36841 220897 4 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 rgas
+S 36873 1 3 1 0 9 1 36841 217514 4 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 gamma_gas
+S 36874 1 3 1 0 9 1 36841 214080 4 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 cp
+S 36875 1 3 1 0 9 1 36841 220902 4 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 prt
+S 36876 7 3 3 0 15486 1 36841 207729 800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 rho
+S 36877 7 3 3 0 15489 1 36841 120410 800204 3000 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 u
+S 36878 7 3 3 0 15492 1 36841 213240 800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 q
+S 36879 7 3 3 0 15495 1 36841 207733 800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 pr
+S 36880 7 3 3 0 15498 1 36841 207736 800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 e
+S 36881 7 3 3 0 15501 1 36841 214089 800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 tem
+S 36882 7 3 3 0 15513 1 36841 213438 800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 csound
+S 36883 7 3 3 0 15516 1 36841 220906 800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 machno
+S 36884 7 3 3 0 15504 1 36841 220913 800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 e_int
+S 36885 7 3 3 0 15507 1 36841 187182 800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 eta
+S 36886 7 3 3 0 15519 1 36841 207738 800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 mu_e
+S 36887 7 3 3 0 15522 1 36841 214102 800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 mu_sgs
+S 36888 7 3 3 0 15525 1 36841 218220 800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 kres
+S 36889 7 3 3 0 15528 1 36841 218225 800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 etot
+S 36890 7 3 3 0 15531 1 36841 218230 800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 au
+S 36891 7 3 3 0 15534 1 36841 218233 800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ax1
+S 36892 7 3 3 0 15537 1 36841 218237 800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ax2
+S 36893 7 3 3 0 15540 1 36841 218241 800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ax3
+S 36894 7 3 1 0 15426 1 36841 216781 800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 lpoin_w
+S 36895 7 3 3 0 15510 1 36841 214093 800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 mu_fluid
+S 36896 7 3 1 0 15483 1 36841 218085 800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 mu_factor
+S 36897 7 3 3 0 15543 1 36841 217532 800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 mue_l
+S 36898 1 3 1 0 6 1 36841 220919 80000004 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ndof
+S 36899 1 3 1 0 6 1 36841 215030 80000004 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 nbnodes
+S 36900 7 3 1 0 15552 1 36841 220924 80800104 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ldof
+S 36901 7 3 1 0 15555 1 36841 215038 80800104 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 lbnodes
+S 36902 7 3 1 0 15558 1 36841 215024 80800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 bound
+S 36903 7 3 1 0 15561 1 36841 214998 80800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 bou_codes
+S 36904 7 3 1 0 15564 1 36841 215008 80800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 bou_codes_nodes
+S 36905 7 3 1 0 15567 1 36841 218443 80800104 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 listboundswm
+S 36906 7 3 1 0 15570 1 36841 218484 80800004 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 wgp_b
+S 36907 7 3 1 0 15573 1 36841 218476 80800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 bounorm
+S 36908 7 3 1 0 15576 1 36841 215057 80800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 normalsatnodes
+S 36909 7 3 1 0 15579 1 36841 215104 80800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 u_buffer
+S 36910 7 3 1 0 15585 1 36841 215113 80800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 rho_buffer
+S 36911 7 3 1 0 15582 1 36841 215124 80800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 e_buffer
+S 36912 7 3 3 0 15588 1 36841 218765 80800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 tauw
+S 36913 7 3 1 0 15591 1 36841 220929 80800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 source_term
+S 36914 7 3 1 0 15594 1 36841 207748 80800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 walave_u
+S 36915 7 3 1 0 15597 1 36841 218853 80800204 3000 A 0 0 0 0 B 0 142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 zo
+S 36916 14 5 0 0 0 1 36841 220836 300 400000 A 0 0 0 0 B 0 142 0 0 0 0 0 18112 74 0 0 0 0 0 0 0 0 0 0 0 0 142 0 624 0 0 0 0 rk_4_main rk_4_main 
+F 36916 74 36842 36843 36844 36845 36846 36847 36848 36849 36850 36851 36852 36853 36854 36855 36856 36857 36858 36859 36860 36861 36862 36863 36864 36865 36866 36867 36868 36869 36870 36871 36872 36873 36874 36875 36876 36877 36878 36879 36880 36881 36882 36883 36884 36885 36886 36887 36888 36889 36890 36891 36892 36893 36894 36895 36896 36897 36898 36899 36900 36901 36902 36903 36904 36905 36906 36907 36908 36909 36910 36911 36912 36913 36914 36915
+S 36917 6 1 0 0 7 1 36841 220941 40800006 3000 A 0 0 0 0 B 0 152 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 z_e_17170
+S 36918 6 1 0 0 7 1 36841 220951 40800006 3000 A 0 0 0 0 B 0 152 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 z_e_17172
+S 36919 6 1 0 0 7 1 36841 220961 40800006 3000 A 0 0 0 0 B 0 152 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 z_e_17174
+S 36920 6 1 0 0 7 1 36841 220971 40800006 3000 A 0 0 0 0 B 0 152 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 z_e_17177
+S 36921 6 1 0 0 7 1 36841 220981 40800006 3000 A 0 0 0 0 B 0 152 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 z_e_17180
+S 36922 6 1 0 0 7 1 36841 220991 40800006 3000 A 0 0 0 0 B 0 156 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 z_e_17182
+S 36923 6 1 0 0 7 1 36841 221001 40800006 3000 A 0 0 0 0 B 0 163 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 z_e_17184
+S 36924 6 1 0 0 7 1 36841 221011 40800006 3000 A 0 0 0 0 B 0 163 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 z_e_17186
+S 36925 6 1 0 0 7 1 36841 221021 40800006 3000 A 0 0 0 0 B 0 164 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 z_e_17188
+S 36926 6 1 0 0 7 1 36841 221031 40800006 3000 A 0 0 0 0 B 0 164 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 z_e_17190
+S 36927 6 1 0 0 7 1 36841 221041 40800006 3000 A 0 0 0 0 B 0 164 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 z_e_17192
+S 36928 6 1 0 0 7 1 36841 221051 40800006 3000 A 0 0 0 0 B 0 168 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 z_e_17194
+S 36929 6 1 0 0 7 1 36841 221061 40800006 3000 A 0 0 0 0 B 0 186 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 z_b_0_6
+S 36930 6 1 0 0 7 1 36841 221069 40800006 3000 A 0 0 0 0 B 0 186 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 z_b_1_5
+S 36931 6 1 0 0 7 1 36841 221077 40800006 3000 A 0 0 0 0 B 0 187 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 z_e_17199
+S 36932 6 1 0 0 7 1 36841 221087 40800006 3000 A 0 0 0 0 B 0 187 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 z_e_17201
+S 36933 6 1 0 0 7 1 36841 221097 40800006 3000 A 0 0 0 0 B 0 187 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 z_e_17203
+S 36934 6 1 0 0 7 1 36841 221107 40800006 3000 A 0 0 0 0 B 0 188 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 z_b_2_5
+S 36935 6 1 0 0 7 1 36841 221115 40800006 3000 A 0 0 0 0 B 0 189 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 z_e_17206
+S 36936 6 1 0 0 7 1 36841 221125 40800006 3000 A 0 0 0 0 B 0 192 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 z_e_17208
+S 36937 23 5 0 0 0 36949 624 221135 0 0 A 0 0 0 0 B 0 565 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 updatebuffer
+S 36938 6 3 1 0 6 1 36937 189127 800004 3000 A 0 0 0 0 B 0 565 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 npoin
+S 36939 6 3 1 0 6 1 36937 216773 800004 3000 A 0 0 0 0 B 0 565 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 npoin_w
+S 36940 7 3 1 0 15600 1 36937 121329 800204 3000 A 0 0 0 0 B 0 565 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 coord
+S 36941 7 3 1 0 15603 1 36937 216781 800204 3000 A 0 0 0 0 B 0 565 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 lpoin_w
+S 36942 7 3 1 0 15606 1 36937 220873 800204 3000 A 0 0 0 0 B 0 565 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 maskmapped
+S 36943 7 3 3 0 15609 1 36937 207729 800204 3000 A 0 0 0 0 B 0 565 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 rho
+S 36944 7 3 3 0 15615 1 36937 213240 800204 3000 A 0 0 0 0 B 0 565 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 q
+S 36945 7 3 3 0 15612 1 36937 207736 800204 3000 A 0 0 0 0 B 0 565 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 e
+S 36946 7 3 1 0 15618 1 36937 215104 800204 3000 A 0 0 0 0 B 0 565 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 u_buffer
+S 36947 7 3 1 0 15621 1 36937 215113 800204 3000 A 0 0 0 0 B 0 565 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 rho_buffer
+S 36948 7 3 1 0 15624 1 36937 215124 800204 3000 A 0 0 0 0 B 0 565 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 e_buffer
+S 36949 14 5 0 0 0 1 36937 221135 200 400000 A 0 0 0 0 B 0 565 0 0 0 0 0 18187 11 0 0 0 0 0 0 0 0 0 0 0 0 565 0 624 0 0 0 0 updatebuffer updatebuffer 
+F 36949 11 36938 36939 36940 36941 36942 36943 36944 36945 36946 36947 36948
+S 36950 6 1 0 0 7 1 36937 221148 40800006 3000 A 0 0 0 0 B 0 568 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 z_e_17198
+S 36951 6 1 0 0 7 1 36937 221158 40800006 3000 A 0 0 0 0 B 0 568 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 z_e_17200
+S 36952 6 1 0 0 7 1 36937 221168 40800006 3000 A 0 0 0 0 B 0 568 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 z_e_17202
+S 36953 6 1 0 0 7 1 36937 221178 40800006 3000 A 0 0 0 0 B 0 569 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 z_e_17205
+S 36954 23 5 0 0 0 36964 624 221188 0 0 A 0 0 0 0 B 0 649 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 limit_states
+S 36955 6 3 1 0 6 1 36954 189121 800004 3000 A 0 0 0 0 B 0 649 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 nelem
+S 36956 6 3 1 0 6 1 36954 189127 800004 3000 A 0 0 0 0 B 0 649 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 npoin
+S 36957 7 3 1 0 15627 1 36954 189133 800204 3000 A 0 0 0 0 B 0 649 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 connec
+S 36958 7 3 1 0 15630 1 36954 218456 800204 3000 A 0 0 0 0 B 0 649 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 point2elem
+S 36959 7 3 1 0 15633 1 36954 221201 800204 3000 A 0 0 0 0 B 0 649 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 lelpn
+S 36960 7 3 3 0 15642 1 36954 207729 800204 3000 A 0 0 0 0 B 0 649 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 rho
+S 36961 7 3 3 0 15636 1 36954 207736 800204 3000 A 0 0 0 0 B 0 649 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 e
+S 36962 7 3 3 0 15639 1 36954 213240 800204 3000 A 0 0 0 0 B 0 649 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 q
+S 36963 1 3 1 0 9 1 36954 221207 4 3000 A 0 0 0 0 B 0 649 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 eps
+S 36964 14 5 0 0 0 1 36954 221188 200 400000 A 0 0 0 0 B 0 649 0 0 0 0 0 18199 9 0 0 0 0 0 0 0 0 0 0 0 0 649 0 624 0 0 0 0 limit_states limit_states 
+F 36964 9 36955 36956 36957 36958 36959 36960 36961 36962 36963
+S 36965 6 1 0 0 7 1 36954 221115 40800006 3000 A 0 0 0 0 B 0 652 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 z_e_17206
+S 36966 6 1 0 0 7 1 36954 221125 40800006 3000 A 0 0 0 0 B 0 652 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 z_e_17208
+S 36967 6 1 0 0 7 1 36954 221211 40800006 3000 A 0 0 0 0 B 0 652 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 z_e_17210
+S 36968 6 1 0 0 7 1 36954 221221 40800006 3000 A 0 0 0 0 B 0 652 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 z_e_17213
+S 36969 6 1 0 0 7 1 36954 221231 40800006 3000 A 0 0 0 0 B 0 655 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 z_e_17215
+S 36970 6 1 0 0 7 1 36954 221241 40800006 3000 A 0 0 0 0 B 0 655 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 z_e_17217
+A 13 2 0 0 0 6 638 0 0 0 13 0 0 0 0 0 0 0 0 0 0 0
+A 15 2 0 0 0 6 639 0 0 0 15 0 0 0 0 0 0 0 0 0 0 0
+A 17 2 0 0 0 6 640 0 0 0 17 0 0 0 0 0 0 0 0 0 0 0
+A 68 1 0 0 0 58 693 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 71 1 0 0 0 67 695 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 141 1 0 0 0 97 759 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 179 2 0 0 0 7 857 0 0 0 179 0 0 0 0 0 0 0 0 0 0 0
+A 181 2 0 0 0 7 862 0 0 0 181 0 0 0 0 0 0 0 0 0 0 0
+A 183 2 0 0 0 7 858 0 0 0 183 0 0 0 0 0 0 0 0 0 0 0
+A 185 2 0 0 0 7 859 0 0 0 185 0 0 0 0 0 0 0 0 0 0 0
+A 189 2 0 0 0 7 860 0 0 0 189 0 0 0 0 0 0 0 0 0 0 0
+A 191 2 0 0 0 7 861 0 0 0 191 0 0 0 0 0 0 0 0 0 0 0
+A 233 2 0 0 0 7 863 0 0 0 233 0 0 0 0 0 0 0 0 0 0 0
+A 241 2 0 0 0 7 864 0 0 0 241 0 0 0 0 0 0 0 0 0 0 0
+A 243 2 0 0 0 7 865 0 0 0 243 0 0 0 0 0 0 0 0 0 0 0
+A 247 2 0 0 0 7 866 0 0 0 247 0 0 0 0 0 0 0 0 0 0 0
+A 315 2 0 0 0 7 868 0 0 0 315 0 0 0 0 0 0 0 0 0 0 0
+A 5939 2 0 0 4654 7 883 0 0 0 5939 0 0 0 0 0 0 0 0 0 0 0
+A 5960 2 0 0 4653 7 884 0 0 0 5960 0 0 0 0 0 0 0 0 0 0 0
+A 5987 2 0 0 4657 7 885 0 0 0 5987 0 0 0 0 0 0 0 0 0 0 0
+A 6020 2 0 0 4656 7 886 0 0 0 6020 0 0 0 0 0 0 0 0 0 0 0
+A 7756 2 0 0 7413 6 8382 0 0 0 7756 0 0 0 0 0 0 0 0 0 0 0
+A 8930 1 0 13 4550 3292 14462 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 9058 2 0 0 4440 7 18317 0 0 0 9058 0 0 0 0 0 0 0 0 0 0 0
+A 11926 1 0 23 11828 5650 22909 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 11932 1 0 13 7624 5656 22931 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 11938 1 0 13 7628 5662 22933 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 11942 1 0 19 10603 5668 22935 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 16041 2 0 0 13321 7 35118 0 0 0 16041 0 0 0 0 0 0 0 0 0 0 0
+A 16043 2 0 0 11117 7 35120 0 0 0 16043 0 0 0 0 0 0 0 0 0 0 0
+A 16044 2 0 0 11126 7 35119 0 0 0 16044 0 0 0 0 0 0 0 0 0 0 0
+A 16045 2 0 0 13322 7 35123 0 0 0 16045 0 0 0 0 0 0 0 0 0 0 0
+A 16046 2 0 0 7478 7 35121 0 0 0 16046 0 0 0 0 0 0 0 0 0 0 0
+A 16047 2 0 0 9925 7 35122 0 0 0 16047 0 0 0 0 0 0 0 0 0 0 0
+A 16048 2 0 0 7486 7 35125 0 0 0 16048 0 0 0 0 0 0 0 0 0 0 0
+A 16049 2 0 0 7484 7 35124 0 0 0 16049 0 0 0 0 0 0 0 0 0 0 0
+A 16051 2 0 0 12831 7 35127 0 0 0 16051 0 0 0 0 0 0 0 0 0 0 0
+A 16052 2 0 0 12830 7 35126 0 0 0 16052 0 0 0 0 0 0 0 0 0 0 0
+A 16053 2 0 0 15625 7 35128 0 0 0 16053 0 0 0 0 0 0 0 0 0 0 0
+A 16054 2 0 0 7495 7 35130 0 0 0 16054 0 0 0 0 0 0 0 0 0 0 0
+A 16055 2 0 0 12833 7 35129 0 0 0 16055 0 0 0 0 0 0 0 0 0 0 0
+A 16748 2 0 0 16641 7 36362 0 0 0 16748 0 0 0 0 0 0 0 0 0 0 0
+A 16874 1 0 1 7884 15258 36648 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 16875 10 0 0 9717 7 16874 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 183
+A 16876 10 0 0 16875 7 16874 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 185
+A 16877 4 0 0 14229 7 16876 0 11 0 0 0 0 2 0 0 0 0 0 0 0 0
+A 16878 4 0 0 14209 7 16875 0 16877 0 0 0 0 1 0 0 0 0 0 0 0 0
+A 16879 10 0 0 16876 7 16874 10 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 189
+A 16880 10 0 0 16879 7 16874 13 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 191
+A 16881 10 0 0 16880 7 16874 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 181
+A 16883 1 0 1 13634 15264 36654 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 16884 10 0 0 15053 7 16883 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 183
+A 16885 10 0 0 16884 7 16883 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 185
+A 16886 4 0 0 16705 7 16885 0 11 0 0 0 0 2 0 0 0 0 0 0 0 0
+A 16887 4 0 0 6992 7 16884 0 16886 0 0 0 0 1 0 0 0 0 0 0 0 0
+A 16888 10 0 0 16885 7 16883 10 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 189
+A 16889 10 0 0 16888 7 16883 13 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 191
+A 16890 10 0 0 16889 7 16883 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 181
+A 16892 1 0 1 7100 15270 36660 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 16893 10 0 0 15060 7 16892 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 183
+A 16894 10 0 0 16893 7 16892 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 185
+A 16895 4 0 0 14247 7 16894 0 11 0 0 0 0 2 0 0 0 0 0 0 0 0
+A 16896 4 0 0 13950 7 16893 0 16895 0 0 0 0 1 0 0 0 0 0 0 0 0
+A 16897 10 0 0 16894 7 16892 10 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 189
+A 16898 10 0 0 16897 7 16892 13 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 191
+A 16899 10 0 0 16898 7 16892 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 181
+A 16902 1 0 3 7088 15276 36667 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 16903 10 0 0 15068 7 16902 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 183
+A 16904 10 0 0 16903 7 16902 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 185
+A 16905 4 0 0 13909 7 16904 0 11 0 0 0 0 2 0 0 0 0 0 0 0 0
+A 16906 4 0 0 16822 7 16903 0 16905 0 0 0 0 1 0 0 0 0 0 0 0 0
+A 16907 10 0 0 16904 7 16902 16 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 241
+A 16908 10 0 0 16907 7 16902 19 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 243
+A 16909 4 0 0 14688 7 16908 0 11 0 0 0 0 2 0 0 0 0 0 0 0 0
+A 16910 4 0 0 15065 7 16907 0 16909 0 0 0 0 1 0 0 0 0 0 0 0 0
+A 16911 10 0 0 16908 7 16902 10 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 189
+A 16912 10 0 0 16911 7 16902 22 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 247
+A 16913 10 0 0 16912 7 16902 13 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 191
+A 16914 10 0 0 16913 7 16902 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 181
+A 16916 1 0 1 15673 15282 36673 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 16917 10 0 0 15073 7 16916 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 183
+A 16918 10 0 0 16917 7 16916 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 185
+A 16919 4 0 0 16335 7 16918 0 11 0 0 0 0 2 0 0 0 0 0 0 0 0
+A 16920 4 0 0 15818 7 16917 0 16919 0 0 0 0 1 0 0 0 0 0 0 0 0
+A 16921 10 0 0 16918 7 16916 10 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 189
+A 16922 10 0 0 16921 7 16916 13 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 191
+A 16923 10 0 0 16922 7 16916 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 181
+A 16925 1 0 1 13230 15288 36679 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 16926 10 0 0 6231 7 16925 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 183
+A 16927 10 0 0 16926 7 16925 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 185
+A 16928 4 0 0 12971 7 16927 0 11 0 0 0 0 2 0 0 0 0 0 0 0 0
+A 16929 4 0 0 6597 7 16926 0 16928 0 0 0 0 1 0 0 0 0 0 0 0 0
+A 16930 10 0 0 16927 7 16925 10 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 189
+A 16931 10 0 0 16930 7 16925 13 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 191
+A 16932 10 0 0 16931 7 16925 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 181
+A 16934 1 0 1 15676 15294 36685 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 16935 10 0 0 15086 7 16934 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 183
+A 16936 10 0 0 16935 7 16934 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 185
+A 16937 4 0 0 13927 7 16936 0 11 0 0 0 0 2 0 0 0 0 0 0 0 0
+A 16938 4 0 0 13943 7 16935 0 16937 0 0 0 0 1 0 0 0 0 0 0 0 0
+A 16939 10 0 0 16936 7 16934 10 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 189
+A 16940 10 0 0 16939 7 16934 13 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 191
+A 16941 10 0 0 16940 7 16934 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 181
+A 16943 1 0 1 10455 15300 36691 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 16944 10 0 0 6255 7 16943 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 183
+A 16945 10 0 0 16944 7 16943 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 185
+A 16946 4 0 0 11786 7 16945 0 11 0 0 0 0 2 0 0 0 0 0 0 0 0
+A 16947 4 0 0 12519 7 16944 0 16946 0 0 0 0 1 0 0 0 0 0 0 0 0
+A 16948 10 0 0 16945 7 16943 10 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 189
+A 16949 10 0 0 16948 7 16943 13 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 191
+A 16950 10 0 0 16949 7 16943 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 181
+A 16952 1 0 1 15510 15306 36697 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 16953 10 0 0 15100 7 16952 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 183
+A 16954 10 0 0 16953 7 16952 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 185
+A 16955 4 0 0 4554 7 16954 0 11 0 0 0 0 2 0 0 0 0 0 0 0 0
+A 16956 4 0 0 16361 7 16953 0 16955 0 0 0 0 1 0 0 0 0 0 0 0 0
+A 16957 10 0 0 16954 7 16952 10 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 189
+A 16958 10 0 0 16957 7 16952 13 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 191
+A 16959 10 0 0 16958 7 16952 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 181
+A 16961 1 0 1 10571 15312 36703 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 16962 10 0 0 15105 7 16961 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 183
+A 16963 10 0 0 16962 7 16961 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 185
+A 16964 4 0 0 10881 7 16963 0 11 0 0 0 0 2 0 0 0 0 0 0 0 0
+A 16965 4 0 0 16825 7 16962 0 16964 0 0 0 0 1 0 0 0 0 0 0 0 0
+A 16966 10 0 0 16963 7 16961 10 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 189
+A 16967 10 0 0 16966 7 16961 13 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 191
+A 16968 10 0 0 16967 7 16961 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 181
+A 16970 1 0 1 13541 15318 36709 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 16971 10 0 0 15116 7 16970 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 183
+A 16972 10 0 0 16971 7 16970 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 185
+A 16973 4 0 0 11797 7 16972 0 11 0 0 0 0 2 0 0 0 0 0 0 0 0
+A 16974 4 0 0 15667 7 16971 0 16973 0 0 0 0 1 0 0 0 0 0 0 0 0
+A 16975 10 0 0 16972 7 16970 10 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 189
+A 16976 10 0 0 16975 7 16970 13 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 191
+A 16977 10 0 0 16976 7 16970 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 181
+A 16980 1 0 3 13206 15324 36716 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 16981 10 0 0 16729 7 16980 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 183
+A 16982 10 0 0 16981 7 16980 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 185
+A 16983 4 0 0 13951 7 16982 0 11 0 0 0 0 2 0 0 0 0 0 0 0 0
+A 16984 4 0 0 13989 7 16981 0 16983 0 0 0 0 1 0 0 0 0 0 0 0 0
+A 16985 10 0 0 16982 7 16980 16 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 241
+A 16986 10 0 0 16985 7 16980 19 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 243
+A 16987 4 0 0 14551 7 16986 0 11 0 0 0 0 2 0 0 0 0 0 0 0 0
+A 16988 4 0 0 12331 7 16985 0 16987 0 0 0 0 1 0 0 0 0 0 0 0 0
+A 16989 10 0 0 16986 7 16980 10 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 189
+A 16990 10 0 0 16989 7 16980 22 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 247
+A 16991 10 0 0 16990 7 16980 13 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 191
+A 16992 10 0 0 16991 7 16980 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 181
+A 16995 1 0 3 13162 15330 36723 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 16996 10 0 0 15133 7 16995 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 183
+A 16997 10 0 0 16996 7 16995 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 185
+A 16998 4 0 0 13957 7 16997 0 11 0 0 0 0 2 0 0 0 0 0 0 0 0
+A 16999 4 0 0 16112 7 16996 0 16998 0 0 0 0 1 0 0 0 0 0 0 0 0
+A 17000 10 0 0 16997 7 16995 16 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 241
+A 17001 10 0 0 17000 7 16995 19 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 243
+A 17002 4 0 0 13961 7 17001 0 11 0 0 0 0 2 0 0 0 0 0 0 0 0
+A 17003 4 0 0 16790 7 17000 0 17002 0 0 0 0 1 0 0 0 0 0 0 0 0
+A 17004 10 0 0 17001 7 16995 10 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 189
+A 17005 10 0 0 17004 7 16995 22 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 247
+A 17006 10 0 0 17005 7 16995 13 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 191
+A 17007 10 0 0 17006 7 16995 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 181
+A 17009 1 0 1 0 15336 36729 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17010 10 0 0 15136 7 17009 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 183
+A 17011 10 0 0 17010 7 17009 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 185
+A 17012 4 0 0 13969 7 17011 0 11 0 0 0 0 2 0 0 0 0 0 0 0 0
+A 17013 4 0 0 16180 7 17010 0 17012 0 0 0 0 1 0 0 0 0 0 0 0 0
+A 17014 10 0 0 17011 7 17009 10 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 189
+A 17015 10 0 0 17014 7 17009 13 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 191
+A 17016 10 0 0 17015 7 17009 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 181
+A 17018 1 0 1 5195 15342 36735 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17019 10 0 0 15145 7 17018 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 183
+A 17020 10 0 0 17019 7 17018 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 185
+A 17021 4 0 0 13971 7 17020 0 11 0 0 0 0 2 0 0 0 0 0 0 0 0
+A 17022 4 0 0 10097 7 17019 0 17021 0 0 0 0 1 0 0 0 0 0 0 0 0
+A 17023 10 0 0 17020 7 17018 10 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 189
+A 17024 10 0 0 17023 7 17018 13 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 191
+A 17025 10 0 0 17024 7 17018 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 181
+A 17027 1 0 1 13183 15348 36741 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17028 10 0 0 15149 7 17027 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 183
+A 17029 10 0 0 17028 7 17027 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 185
+A 17030 4 0 0 15354 7 17029 0 11 0 0 0 0 2 0 0 0 0 0 0 0 0
+A 17031 4 0 0 5470 7 17028 0 17030 0 0 0 0 1 0 0 0 0 0 0 0 0
+A 17032 10 0 0 17029 7 17027 10 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 189
+A 17033 10 0 0 17032 7 17027 13 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 191
+A 17034 10 0 0 17033 7 17027 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 181
+A 17036 1 0 1 10367 15354 36747 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17037 10 0 0 15155 7 17036 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 183
+A 17038 10 0 0 17037 7 17036 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 185
+A 17039 4 0 0 5960 7 17038 0 11 0 0 0 0 2 0 0 0 0 0 0 0 0
+A 17040 4 0 0 9007 7 17037 0 17039 0 0 0 0 1 0 0 0 0 0 0 0 0
+A 17041 10 0 0 17038 7 17036 10 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 189
+A 17042 10 0 0 17041 7 17036 13 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 191
+A 17043 10 0 0 17042 7 17036 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 181
+A 17045 1 0 1 15268 15360 36753 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17046 10 0 0 15482 7 17045 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 183
+A 17047 10 0 0 17046 7 17045 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 185
+A 17048 4 0 0 16540 7 17047 0 11 0 0 0 0 2 0 0 0 0 0 0 0 0
+A 17049 4 0 0 13151 7 17046 0 17048 0 0 0 0 1 0 0 0 0 0 0 0 0
+A 17050 10 0 0 17047 7 17045 10 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 189
+A 17051 10 0 0 17050 7 17045 13 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 191
+A 17052 10 0 0 17051 7 17045 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 181
+A 17055 1 0 3 15271 15366 36760 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17056 10 0 0 15169 7 17055 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 183
+A 17057 10 0 0 17056 7 17055 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 185
+A 17058 4 0 0 16543 7 17057 0 11 0 0 0 0 2 0 0 0 0 0 0 0 0
+A 17059 4 0 0 11247 7 17056 0 17058 0 0 0 0 1 0 0 0 0 0 0 0 0
+A 17060 10 0 0 17057 7 17055 16 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 241
+A 17061 10 0 0 17060 7 17055 19 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 243
+A 17062 4 0 0 14002 7 17061 0 11 0 0 0 0 2 0 0 0 0 0 0 0 0
+A 17063 4 0 0 16618 7 17060 0 17062 0 0 0 0 1 0 0 0 0 0 0 0 0
+A 17064 10 0 0 17061 7 17055 10 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 189
+A 17065 10 0 0 17064 7 17055 22 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 247
+A 17066 10 0 0 17065 7 17055 13 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 191
+A 17067 10 0 0 17066 7 17055 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 181
+A 17070 1 0 3 5678 15372 36767 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17071 10 0 0 15182 7 17070 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 183
+A 17072 10 0 0 17071 7 17070 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 185
+A 17073 4 0 0 16554 7 17072 0 11 0 0 0 0 2 0 0 0 0 0 0 0 0
+A 17074 4 0 0 13757 7 17071 0 17073 0 0 0 0 1 0 0 0 0 0 0 0 0
+A 17075 10 0 0 17072 7 17070 16 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 241
+A 17076 10 0 0 17075 7 17070 19 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 243
+A 17077 4 0 0 16560 7 17076 0 11 0 0 0 0 2 0 0 0 0 0 0 0 0
+A 17078 4 0 0 16865 7 17075 0 17077 0 0 0 0 1 0 0 0 0 0 0 0 0
+A 17079 10 0 0 17076 7 17070 10 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 189
+A 17080 10 0 0 17079 7 17070 22 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 247
+A 17081 10 0 0 17080 7 17070 13 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 191
+A 17082 10 0 0 17081 7 17070 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 181
+A 17085 1 0 3 13154 15378 36774 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17086 10 0 0 15188 7 17085 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 183
+A 17087 10 0 0 17086 7 17085 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 185
+A 17088 4 0 0 14016 7 17087 0 11 0 0 0 0 2 0 0 0 0 0 0 0 0
+A 17089 4 0 0 15072 7 17086 0 17088 0 0 0 0 1 0 0 0 0 0 0 0 0
+A 17090 10 0 0 17087 7 17085 16 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 241
+A 17091 10 0 0 17090 7 17085 19 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 243
+A 17092 4 0 0 12979 7 17091 0 11 0 0 0 0 2 0 0 0 0 0 0 0 0
+A 17093 4 0 0 12720 7 17090 0 17092 0 0 0 0 1 0 0 0 0 0 0 0 0
+A 17094 10 0 0 17091 7 17085 10 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 189
+A 17095 10 0 0 17094 7 17085 22 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 247
+A 17096 10 0 0 17095 7 17085 13 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 191
+A 17097 10 0 0 17096 7 17085 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 181
+A 17099 1 0 1 10138 15384 36780 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17100 10 0 0 15202 7 17099 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 183
+A 17101 10 0 0 17100 7 17099 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 185
+A 17102 4 0 0 14028 7 17101 0 11 0 0 0 0 2 0 0 0 0 0 0 0 0
+A 17103 4 0 0 16219 7 17100 0 17102 0 0 0 0 1 0 0 0 0 0 0 0 0
+A 17104 10 0 0 17101 7 17099 10 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 189
+A 17105 10 0 0 17104 7 17099 13 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 191
+A 17106 10 0 0 17105 7 17099 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 181
+A 17108 1 0 1 10144 15390 36786 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17109 10 0 0 15205 7 17108 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 183
+A 17110 10 0 0 17109 7 17108 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 185
+A 17111 4 0 0 13764 7 17110 0 11 0 0 0 0 2 0 0 0 0 0 0 0 0
+A 17112 4 0 0 6601 7 17109 0 17111 0 0 0 0 1 0 0 0 0 0 0 0 0
+A 17113 10 0 0 17110 7 17108 10 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 189
+A 17114 10 0 0 17113 7 17108 13 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 191
+A 17115 10 0 0 17114 7 17108 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 181
+A 17117 1 0 1 6245 15396 36792 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17118 10 0 0 16653 7 17117 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 183
+A 17119 10 0 0 17118 7 17117 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 185
+A 17120 4 0 0 14037 7 17119 0 11 0 0 0 0 2 0 0 0 0 0 0 0 0
+A 17121 4 0 0 12261 7 17118 0 17120 0 0 0 0 1 0 0 0 0 0 0 0 0
+A 17122 10 0 0 17119 7 17117 10 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 189
+A 17123 10 0 0 17122 7 17117 13 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 191
+A 17124 10 0 0 17123 7 17117 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 181
+A 17126 1 0 1 15094 15402 36798 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17127 10 0 0 15215 7 17126 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 183
+A 17128 10 0 0 17127 7 17126 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 185
+A 17129 4 0 0 11040 7 17128 0 11 0 0 0 0 2 0 0 0 0 0 0 0 0
+A 17130 4 0 0 15930 7 17127 0 17129 0 0 0 0 1 0 0 0 0 0 0 0 0
+A 17131 10 0 0 17128 7 17126 10 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 189
+A 17132 10 0 0 17131 7 17126 13 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 191
+A 17133 10 0 0 17132 7 17126 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 181
+A 17135 1 0 1 15204 15408 36804 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17136 10 0 0 15225 7 17135 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 183
+A 17137 10 0 0 17136 7 17135 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 185
+A 17138 4 0 0 14051 7 17137 0 11 0 0 0 0 2 0 0 0 0 0 0 0 0
+A 17139 4 0 0 14086 7 17136 0 17138 0 0 0 0 1 0 0 0 0 0 0 0 0
+A 17140 10 0 0 17137 7 17135 10 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 189
+A 17141 10 0 0 17140 7 17135 13 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 191
+A 17142 10 0 0 17141 7 17135 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 181
+A 17144 1 0 1 15203 15414 36810 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17145 10 0 0 15232 7 17144 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 183
+A 17146 10 0 0 17145 7 17144 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 185
+A 17147 4 0 0 14058 7 17146 0 11 0 0 0 0 2 0 0 0 0 0 0 0 0
+A 17148 4 0 0 15535 7 17145 0 17147 0 0 0 0 1 0 0 0 0 0 0 0 0
+A 17149 10 0 0 17146 7 17144 10 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 189
+A 17150 10 0 0 17149 7 17144 13 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 191
+A 17151 10 0 0 17150 7 17144 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 181
+A 17154 1 0 3 15207 15420 36817 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17155 10 0 0 12630 7 17154 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 183
+A 17156 10 0 0 17155 7 17154 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 185
+A 17157 4 0 0 4229 7 17156 0 11 0 0 0 0 2 0 0 0 0 0 0 0 0
+A 17158 4 0 0 7590 7 17155 0 17157 0 0 0 0 1 0 0 0 0 0 0 0 0
+A 17159 10 0 0 17156 7 17154 16 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 241
+A 17160 10 0 0 17159 7 17154 19 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 243
+A 17161 4 0 0 17074 7 17160 0 11 0 0 0 0 2 0 0 0 0 0 0 0 0
+A 17162 4 0 0 16191 7 17159 0 17161 0 0 0 0 1 0 0 0 0 0 0 0 0
+A 17163 10 0 0 17160 7 17154 10 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 189
+A 17164 10 0 0 17163 7 17154 22 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 247
+A 17165 10 0 0 17164 7 17154 13 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 191
+A 17166 10 0 0 17165 7 17154 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+X 1 181
+A 17169 1 0 0 12222 7 36919 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17170 1 0 0 12203 6 36844 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17171 7 0 0 12657 7 17170 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17172 1 0 0 12220 7 36917 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17173 1 0 0 12221 7 36918 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17174 1 0 0 15733 6 36847 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17175 7 0 0 12663 7 17174 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17176 1 0 0 12223 7 36920 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17177 1 0 0 12202 6 36846 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17178 7 0 0 5591 7 17177 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17179 1 0 0 12224 7 36921 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17180 1 0 0 14721 7 36922 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17181 1 0 0 14720 7 36924 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17182 1 0 0 14723 7 36923 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17183 1 0 0 12230 7 36927 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17184 1 0 0 14722 7 36925 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17185 1 0 0 12229 7 36926 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17186 1 0 0 12231 7 36928 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17187 1 0 0 15815 7 36929 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17188 1 0 0 14727 7 36930 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17189 1 0 0 12236 7 36933 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17190 1 0 0 12200 6 36845 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17191 7 0 0 6791 7 17190 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17192 1 0 0 14724 7 36931 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17193 1 0 0 14726 7 36932 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17194 1 0 0 12237 7 36934 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17195 1 0 0 12238 7 36935 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17196 1 0 0 15822 7 36936 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17197 1 0 0 14737 7 36952 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17198 1 0 0 14732 6 36938 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17199 7 0 0 10368 7 17198 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17200 1 0 0 15836 7 36950 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17201 1 0 0 14735 7 36951 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17202 1 0 0 14731 6 36939 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17203 7 0 0 10374 7 17202 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17204 1 0 0 14740 7 36953 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17205 1 0 0 17121 7 36967 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17206 1 0 0 14739 6 36955 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17207 7 0 0 6808 7 17206 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17208 1 0 0 15505 7 36965 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17209 1 0 0 12260 7 36966 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17210 1 0 0 15842 6 36956 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17211 7 0 0 6814 7 17210 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17212 1 0 0 14752 7 36968 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17213 1 0 0 12264 7 36970 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 17214 1 0 0 12263 7 36969 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+Z
+J 133 1 1
+V 68 58 7 0
+S 0 58 0 0 0
+A 0 6 0 0 1 2 0
+J 134 1 1
+V 71 67 7 0
+S 0 67 0 0 0
+A 0 6 0 0 1 2 0
+J 36 1 1
+V 141 97 7 0
+S 0 97 0 0 0
+A 0 76 0 0 1 68 0
+J 29 1 1
+V 8930 3292 7 0
+R 0 3295 0 0
+A 0 6 0 0 1 3 1
+A 0 6 0 0 1 15 1
+A 0 6 0 0 1 13 1
+A 0 6 0 0 1 17 0
+J 29 1 1
+V 11926 5650 7 0
+R 0 5653 0 0
+A 0 6 0 0 1 3 0
+J 75 1 1
+V 11932 5656 7 0
+R 0 5659 0 0
+A 0 6 0 0 1 3 1
+A 0 6 0 0 1 15 1
+A 0 6 0 0 1 13 1
+A 0 6 0 0 1 17 0
+J 77 1 1
+V 11938 5662 7 0
+R 0 5665 0 0
+A 0 6 0 0 1 3 1
+A 0 6 0 0 1 15 1
+A 0 6 0 0 1 13 1
+A 0 6 0 0 1 17 0
+J 80 1 1
+V 11942 5668 7 0
+R 0 5671 0 0
+A 0 6 0 0 1 13 1
+A 0 6 0 0 1 17 0
+T 14424 3271 0 3 0 0
+A 14425 6 0 0 1 3 1
+A 14426 6 0 0 1 7756 1
+A 14427 6 0 0 1 2 1
+A 14428 6 0 0 1 3 1
+A 14430 6 0 0 1 2 1
+A 14433 6 0 0 1 3 0
+T 32269 9664 0 0 0 0
+A 32273 7 9676 0 1 2 1
+A 32272 7 0 241 1 10 0
+T 32278 9681 0 0 0 0
+A 32282 7 9693 0 1 2 1
+A 32281 7 0 241 1 10 0
+T 32287 9698 0 0 0 0
+A 32292 7 9710 0 1 2 1
+A 32291 7 0 315 1 10 0
+T 32297 9715 0 0 0 0
+A 32302 7 9727 0 1 2 1
+A 32301 7 0 315 1 10 0
+T 32307 9732 0 0 0 0
+A 32311 7 9744 0 1 2 1
+A 32310 7 0 241 1 10 0
+T 32316 9749 0 0 0 0
+A 32321 7 9761 0 1 2 1
+A 32320 7 0 315 1 10 0
+T 32326 9766 0 0 0 0
+A 32330 7 9778 0 1 2 1
+A 32329 7 0 241 1 10 0
+T 32335 9783 0 0 0 0
+A 32340 7 9795 0 1 2 1
+A 32339 7 0 315 1 10 0
+T 32345 9800 0 0 0 0
+A 32349 7 9812 0 1 2 1
+A 32348 7 0 241 1 10 0
+T 32354 9817 0 0 0 0
+A 32358 7 9829 0 1 2 1
+A 32357 7 0 241 1 10 0
+T 32363 9834 0 0 0 0
+A 32367 7 9846 0 1 2 1
+A 32366 7 0 241 1 10 0
+T 32372 9851 0 0 0 0
+A 32376 7 9863 0 1 2 1
+A 32375 7 0 241 1 10 0
+T 32381 9868 0 0 0 0
+A 32385 7 9880 0 1 2 1
+A 32384 7 0 241 1 10 0
+T 32390 9885 0 0 0 0
+A 32394 7 9897 0 1 2 1
+A 32393 7 0 241 1 10 0
+T 32399 9902 0 0 0 0
+A 32403 7 9914 0 1 2 1
+A 32402 7 0 241 1 10 0
+T 32408 9919 0 0 0 0
+A 32412 7 9931 0 1 2 1
+A 32411 7 0 241 1 10 0
+Z

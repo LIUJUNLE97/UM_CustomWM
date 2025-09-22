@@ -2,7 +2,7 @@
    "type":"BLFlowSolverIncomp",
 
    "mesh_h5_file_path":"",
-   "mesh_h5_file_name":"bl_les",
+   "mesh_h5_file_name":"bl",
 
    "results_h5_file_path":"",
    "results_h5_file_name":"results",
@@ -14,9 +14,9 @@
    "save_logFile_step":10,
 
    "save_resultsFile_first":1,
-   "save_resultsFile_step":25000,
+   "save_resultsFile_step":1000,
 
-   "save_restartFile_first":1,
+   "save_restartFile_first":2,
    "save_restartFile_step":25000,
 
    "loadRestartFile":false,
@@ -24,7 +24,7 @@
 
    "continue_oldLogs":false,
 
-   "saveAvgFile":true,
+   "saveAvgFile":false,
    "loadAvgFile":false,
    "initial_avgTime":5000,
 

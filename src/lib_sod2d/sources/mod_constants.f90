@@ -44,7 +44,7 @@ module mod_constants
 	integer(4), parameter :: bc_type_internal_intake      = 3
 	integer(4), parameter :: bc_type_recirculation_inlet  = 4
 	integer(4), parameter :: bc_type_unsteady_inlet       = 5
-	integer(4), parameter :: bc_type_outlet_incomp        = 6
+	integer(4), parameter :: bc_type_outlet_incomp        = 16
 	integer(4), parameter :: bc_type_outlet_supersonic    = 7
 	integer(4), parameter :: bc_type_non_slip_adiabatic   = 8
 	integer(4), parameter :: bc_type_non_slip_unsteady    = 9
@@ -58,7 +58,8 @@ module mod_constants
 	integer(4), parameter :: bc_type_slip_wall_model_iso  = 17
 	integer(4), parameter :: bc_type_slip_atmosphere      = 18
 	integer(4), parameter :: bc_type_far_field_SB         = 19
-	integer(4), parameter :: bc_type_slip_wall_model_kth  = 16 ! UMAIR WM
+	integer(4), parameter :: bc_type_slip_wall_model_kth  = 6 ! UMAIR WM
+	integer(4), parameter :: bc_type_slip_wall_robin    = 21 ! UMAIR WM
 
 	!
 	! Type of wall models

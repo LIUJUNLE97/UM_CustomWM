@@ -1,0 +1,1 @@
+/scratch/muma/libs/nvhpc/Linux_x86_64/24.5/comm_libs/mpi/bin/mpif90 -cpp -lstdc++ -cuda -Minfo=accel -gpu=cc86,cuda12.4,lineinfo -cuda -acc -fast CMakeFiles/jf_test_08.dir/src/tests/jf_test_08.F90.o -o bin/jf_test_08  -Wl,-rpath,/scratch/junle/UM_Sod2d/sod2d_gitlab/gpu_barce_p4/_deps/json-fortran-build/lib lib/libjsonfortran.so.9.0.5 

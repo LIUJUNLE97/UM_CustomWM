@@ -1,0 +1,65 @@
+{
+   "type":"ShockTube",
+
+   "mesh_h5_file_path":"",
+   "mesh_h5_file_name":"shock_tube",
+
+   "results_h5_file_path":"",
+   "results_h5_file_name":"results",
+
+   "doGlobalAnalysis":true,
+   "doTimerAnalysis":true,
+
+   "save_logFile_first":1,
+   "save_logFile_step":1,
+
+   "save_resultsFile_first":1,
+   "save_resultsFile_step":1,
+
+   "save_restartFile_first":1,
+   "save_restartFile_step":1000,
+
+   "loadRestartFile":false,
+   "restartFile_to_load":1,
+   "continue_oldLogs":false,
+
+   "saveAvgFile":false,
+   "loadAvgFile":false,
+
+   "saveSurfaceResults":false,
+   "saveInitialField":true,
+
+   "final_istep":500001,
+   "maxPhysTime":0.14,
+
+   "flag_fsp_jacobian":true,
+   "entropy_damping_factor":0.2,
+
+   "cfl_conv":0.9,
+   "cfl_diff":0.9,
+
+   "flag_rk_ls_n":1,
+
+   "flag_lps_stab":true,
+
+   "flag_implicit":0,
+   "maxIter":20,
+   "tol":1e-3,
+
+   "p1":1.0,
+   "p2":0.1,
+   "rho1":1.0,
+   "rho2":0.125,
+
+   "bouCodes":
+   [
+      {"id":2, "bc_type":"bc_type_outlet_supersonic"}, #inlet
+      {"id":1, "bc_type":"bc_type_outlet_supersonic"}  #outlet
+   ],
+
+   "buffer":
+   [
+      {"type":"east","min":0.9,"size":0.1},
+      {"type":"west","min":0.1,"size":0.1}
+   ]
+}

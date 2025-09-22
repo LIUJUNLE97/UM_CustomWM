@@ -1,0 +1,357 @@
+V34 :0x24 mod_bc_routines_meshelasticity
+34 mod_bc_routines_meshElasticity.f90 S624 0
+09/22/2025  13:35:13
+use mod_numerical_params public 0 direct
+use mod_custom_types public 0 indirect
+use mod_comms public 0 direct
+use mpi public 0 indirect
+use mod_constants public 0 indirect
+use openacc_la public 0 indirect
+use mod_mpi public 0 direct
+use mod_utils public 0 indirect
+use mod_mpi_mesh public 0 indirect
+use mod_comms_boundaries public 0 direct
+use iso_c_binding public 0 indirect
+use nvf_acc_common public 0 indirect
+use cudafor_lib_la public 0 indirect
+use cudafor_la public 0 indirect
+use mod_nvtx public 0 direct
+use iso_fortran_env private
+enduse
+D 58 26 649 8 648 7
+D 67 26 652 8 651 7
+D 76 23 6 1 11 11 0 0 0 0 0
+ 0 11 11 11 11 11
+D 79 23 6 1 11 11 0 0 0 0 0
+ 0 11 11 11 11 11
+D 82 23 6 1 11 114 0 0 0 0 0
+ 0 114 11 11 114 114
+D 85 23 6 1 11 114 0 0 0 0 0
+ 0 114 11 11 114 114
+D 88 23 6 1 11 114 0 0 0 0 0
+ 0 114 11 11 114 114
+D 91 23 6 1 11 114 0 0 0 0 0
+ 0 114 11 11 114 114
+D 94 23 6 1 11 115 0 0 0 0 0
+ 0 115 11 11 115 115
+D 97 23 6 1 11 115 0 0 0 0 0
+ 0 115 11 11 115 115
+D 2653 26 649 8 648 7
+D 2674 26 7935 8 7934 7
+D 3641 26 9422 152 9420 7
+D 3653 22 7
+D 3658 26 9431 152 9429 7
+D 3670 22 7
+D 3675 26 9441 200 9438 7
+D 3687 22 7
+D 3692 26 9451 200 9448 7
+D 3704 22 7
+D 3709 26 9460 152 9458 7
+D 3721 22 7
+D 3726 26 9470 200 9467 7
+D 3738 22 7
+D 3743 26 9479 152 9477 7
+D 3755 22 7
+D 3760 26 9489 200 9486 7
+D 3772 22 7
+D 3777 26 9498 152 9496 7
+D 3789 22 7
+D 3794 26 9507 152 9505 7
+D 3806 22 7
+D 3811 26 9516 152 9514 7
+D 3823 22 7
+D 3828 26 9525 152 9523 7
+D 3840 22 7
+D 3845 26 9534 152 9532 7
+D 3857 22 7
+D 3862 26 9543 152 9541 7
+D 3874 22 7
+D 3879 26 9552 152 9550 7
+D 3891 22 7
+D 3896 26 9561 152 9559 7
+D 3908 22 7
+D 7026 26 23067 48 23066 7
+D 7886 23 6 1 11 12078 0 0 1 0 0
+ 0 12077 11 11 12078 12078
+D 7889 23 9 2 12079 12080 0 0 1 0 0
+ 0 12077 11 11 12078 12078
+ 0 709 12078 11 709 709
+D 7892 23 9 2 12079 12080 0 0 1 0 0
+ 0 12077 11 11 12078 12078
+ 0 709 12078 11 709 709
+D 7895 23 9 2 12079 12080 0 0 1 0 0
+ 0 12077 11 11 12078 12078
+ 0 709 12078 11 709 709
+D 7898 23 6 1 11 12083 0 0 1 0 0
+ 0 12082 11 11 12083 12083
+D 7901 23 6 1 11 12083 0 0 1 0 0
+ 0 12082 11 11 12083 12083
+D 7904 23 9 2 12084 12085 0 0 1 0 0
+ 0 12082 11 11 12083 12083
+ 0 709 12083 11 709 709
+D 7907 23 9 2 12084 12085 0 0 1 0 0
+ 0 12082 11 11 12083 12083
+ 0 709 12083 11 709 709
+D 7910 23 9 2 12084 12085 0 0 1 0 0
+ 0 12082 11 11 12083 12083
+ 0 709 12083 11 709 709
+S 624 24 0 0 0 6 1 0 5012 10005 0 A 0 0 0 0 B 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 mod_bc_routines_meshelasticity
+S 631 3 0 0 0 6 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 6
+S 632 3 0 0 0 6 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 6
+S 633 3 0 0 0 6 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 8 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 6
+R 648 25 7 iso_c_binding c_ptr
+R 649 5 8 iso_c_binding val c_ptr
+R 651 25 10 iso_c_binding c_funptr
+R 652 5 11 iso_c_binding val c_funptr
+R 686 6 45 iso_c_binding c_null_ptr$ac
+R 688 6 47 iso_c_binding c_null_funptr$ac
+R 689 26 48 iso_c_binding ==
+R 691 26 50 iso_c_binding !=
+S 723 3 0 0 0 7 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7
+S 724 3 0 0 0 7 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7
+R 727 7 3 iso_fortran_env character_kinds$ac
+R 749 7 25 iso_fortran_env integer_kinds$ac
+R 751 7 27 iso_fortran_env logical_kinds$ac
+R 753 7 29 iso_fortran_env real_kinds$ac
+S 809 3 0 0 0 6 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 48 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 6
+S 836 3 0 0 0 7 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 3 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7
+R 7934 25 6 nvf_acc_common c_devptr
+R 7935 5 7 nvf_acc_common cptr c_devptr
+R 7941 6 13 nvf_acc_common c_null_devptr$ac
+R 7979 26 51 nvf_acc_common =
+S 9030 3 0 0 0 7 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 17 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7
+S 9353 3 0 0 0 7 1 1 0 0 0 A 0 0 0 0 B 0 0 0 0 0 0 0 0 0 23 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7
+R 9420 25 67 mod_custom_types vector_int4
+R 9422 5 69 mod_custom_types elems vector_int4
+R 9423 5 70 mod_custom_types elems$sd vector_int4
+R 9424 5 71 mod_custom_types elems$p vector_int4
+R 9425 5 72 mod_custom_types elems$o vector_int4
+R 9429 25 76 mod_custom_types vector_int8
+R 9431 5 78 mod_custom_types elems vector_int8
+R 9432 5 79 mod_custom_types elems$sd vector_int8
+R 9433 5 80 mod_custom_types elems$p vector_int8
+R 9434 5 81 mod_custom_types elems$o vector_int8
+R 9438 25 85 mod_custom_types matrix_int4
+R 9441 5 88 mod_custom_types elems matrix_int4
+R 9442 5 89 mod_custom_types elems$sd matrix_int4
+R 9443 5 90 mod_custom_types elems$p matrix_int4
+R 9444 5 91 mod_custom_types elems$o matrix_int4
+R 9448 25 95 mod_custom_types matrix_int8
+R 9451 5 98 mod_custom_types elems matrix_int8
+R 9452 5 99 mod_custom_types elems$sd matrix_int8
+R 9453 5 100 mod_custom_types elems$p matrix_int8
+R 9454 5 101 mod_custom_types elems$o matrix_int8
+R 9458 25 105 mod_custom_types vector_rp
+R 9460 5 107 mod_custom_types elems vector_rp
+R 9461 5 108 mod_custom_types elems$sd vector_rp
+R 9462 5 109 mod_custom_types elems$p vector_rp
+R 9463 5 110 mod_custom_types elems$o vector_rp
+R 9467 25 114 mod_custom_types matrix_rp
+R 9470 5 117 mod_custom_types elems matrix_rp
+R 9471 5 118 mod_custom_types elems$sd matrix_rp
+R 9472 5 119 mod_custom_types elems$p matrix_rp
+R 9473 5 120 mod_custom_types elems$o matrix_rp
+R 9477 25 124 mod_custom_types vector_real8
+R 9479 5 126 mod_custom_types elems vector_real8
+R 9480 5 127 mod_custom_types elems$sd vector_real8
+R 9481 5 128 mod_custom_types elems$p vector_real8
+R 9482 5 129 mod_custom_types elems$o vector_real8
+R 9486 25 133 mod_custom_types matrix_real8
+R 9489 5 136 mod_custom_types elems matrix_real8
+R 9490 5 137 mod_custom_types elems$sd matrix_real8
+R 9491 5 138 mod_custom_types elems$p matrix_real8
+R 9492 5 139 mod_custom_types elems$o matrix_real8
+R 9496 25 143 mod_custom_types jagged_vector_int4
+R 9498 5 145 mod_custom_types vector jagged_vector_int4
+R 9499 5 146 mod_custom_types vector$sd jagged_vector_int4
+R 9500 5 147 mod_custom_types vector$p jagged_vector_int4
+R 9501 5 148 mod_custom_types vector$o jagged_vector_int4
+R 9505 25 152 mod_custom_types jagged_matrix_int4
+R 9507 5 154 mod_custom_types matrix jagged_matrix_int4
+R 9508 5 155 mod_custom_types matrix$sd jagged_matrix_int4
+R 9509 5 156 mod_custom_types matrix$p jagged_matrix_int4
+R 9510 5 157 mod_custom_types matrix$o jagged_matrix_int4
+R 9514 25 161 mod_custom_types jagged_vector_int8
+R 9516 5 163 mod_custom_types vector jagged_vector_int8
+R 9517 5 164 mod_custom_types vector$sd jagged_vector_int8
+R 9518 5 165 mod_custom_types vector$p jagged_vector_int8
+R 9519 5 166 mod_custom_types vector$o jagged_vector_int8
+R 9523 25 170 mod_custom_types jagged_matrix_int8
+R 9525 5 172 mod_custom_types matrix jagged_matrix_int8
+R 9526 5 173 mod_custom_types matrix$sd jagged_matrix_int8
+R 9527 5 174 mod_custom_types matrix$p jagged_matrix_int8
+R 9528 5 175 mod_custom_types matrix$o jagged_matrix_int8
+R 9532 25 179 mod_custom_types jagged_vector_rp
+R 9534 5 181 mod_custom_types vector jagged_vector_rp
+R 9535 5 182 mod_custom_types vector$sd jagged_vector_rp
+R 9536 5 183 mod_custom_types vector$p jagged_vector_rp
+R 9537 5 184 mod_custom_types vector$o jagged_vector_rp
+R 9541 25 188 mod_custom_types jagged_matrix_rp
+R 9543 5 190 mod_custom_types matrix jagged_matrix_rp
+R 9544 5 191 mod_custom_types matrix$sd jagged_matrix_rp
+R 9545 5 192 mod_custom_types matrix$p jagged_matrix_rp
+R 9546 5 193 mod_custom_types matrix$o jagged_matrix_rp
+R 9550 25 197 mod_custom_types jagged_vector_real8
+R 9552 5 199 mod_custom_types vector jagged_vector_real8
+R 9553 5 200 mod_custom_types vector$sd jagged_vector_real8
+R 9554 5 201 mod_custom_types vector$p jagged_vector_real8
+R 9555 5 202 mod_custom_types vector$o jagged_vector_real8
+R 9559 25 206 mod_custom_types jagged_matrix_real8
+R 9561 5 208 mod_custom_types matrix jagged_matrix_real8
+R 9562 5 209 mod_custom_types matrix$sd jagged_matrix_real8
+R 9563 5 210 mod_custom_types matrix$p jagged_matrix_real8
+R 9564 5 211 mod_custom_types matrix$o jagged_matrix_real8
+R 23066 25 4 mod_nvtx nvtxeventattributes
+R 23067 5 5 mod_nvtx version nvtxeventattributes
+R 23068 5 6 mod_nvtx size nvtxeventattributes
+R 23069 5 7 mod_nvtx category nvtxeventattributes
+R 23070 5 8 mod_nvtx colortype nvtxeventattributes
+R 23071 5 9 mod_nvtx color nvtxeventattributes
+R 23072 5 10 mod_nvtx payloadtype nvtxeventattributes
+R 23073 5 11 mod_nvtx reserve_rp nvtxeventattributes
+R 23074 5 12 mod_nvtx payload nvtxeventattributes
+R 23075 5 13 mod_nvtx messagetype nvtxeventattributes
+R 23076 5 14 mod_nvtx message nvtxeventattributes
+S 24714 23 5 0 0 0 24721 624 156835 0 0 A 0 0 0 0 B 0 13 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 temporary_bc_routine_dirichlet_prim_residual_meshelasticity
+S 24715 6 3 1 0 6 1 24714 156895 800004 3000 A 0 0 0 0 B 0 13 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 npoin
+S 24716 1 3 1 0 6 1 24714 156901 4 3000 A 0 0 0 0 B 0 13 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 nboun
+S 24717 7 3 1 0 7886 1 24714 156907 800204 3000 A 0 0 0 0 B 0 13 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 bou_codes_nodes
+S 24718 7 3 1 0 7889 1 24714 156923 800204 3000 A 0 0 0 0 B 0 13 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 normalsatnodes
+S 24719 7 3 3 0 7895 1 24714 156938 800204 3000 A 0 0 0 0 B 0 13 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 aux_u
+S 24720 7 3 1 0 7892 1 24714 156944 800204 3000 A 0 0 0 0 B 0 13 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 u_buffer
+S 24721 14 5 0 0 0 1 24714 156835 200 400000 A 0 0 0 0 B 0 13 0 0 0 0 0 11281 6 0 0 0 0 0 0 0 0 0 0 0 0 13 0 624 0 0 0 0 temporary_bc_routine_dirichlet_prim_residual_meshelasticity temporary_bc_routine_dirichlet_prim_residual_meshelasticity 
+F 24721 6 24715 24716 24717 24718 24719 24720
+S 24722 6 1 0 0 7 1 24714 156953 40800006 3000 A 0 0 0 0 B 0 18 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 z_e_12077
+S 24723 6 1 0 0 7 1 24714 156963 40800006 3000 A 0 0 0 0 B 0 19 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 z_e_12079
+S 24724 6 1 0 0 7 1 24714 98414 40800006 3000 A 0 0 0 0 B 0 19 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 z_e_12081
+S 24725 23 5 0 0 0 24733 624 156973 0 0 A 0 0 0 0 B 0 40 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 temporary_bc_routine_dirichlet_prim_meshelasticity
+S 24726 6 3 1 0 6 1 24725 156895 800004 3000 A 0 0 0 0 B 0 40 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 npoin
+S 24727 1 3 1 0 6 1 24725 156901 4 3000 A 0 0 0 0 B 0 40 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 nboun
+S 24728 7 3 1 0 7898 1 24725 156907 800204 3000 A 0 0 0 0 B 0 40 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 bou_codes_nodes
+S 24729 7 3 1 0 7901 1 24725 157024 800204 3000 A 0 0 0 0 B 0 40 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 lnbn_nodes
+S 24730 7 3 1 0 7904 1 24725 156923 800204 3000 A 0 0 0 0 B 0 40 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 normalsatnodes
+S 24731 7 3 3 0 7910 1 24725 156938 800204 3000 A 0 0 0 0 B 0 40 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 aux_u
+S 24732 7 3 1 0 7907 1 24725 156944 800204 3000 A 0 0 0 0 B 0 40 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 u_buffer
+S 24733 14 5 0 0 0 1 24725 156973 200 400000 A 0 0 0 0 B 0 40 0 0 0 0 0 11288 7 0 0 0 0 0 0 0 0 0 0 0 0 40 0 624 0 0 0 0 temporary_bc_routine_dirichlet_prim_meshelasticity temporary_bc_routine_dirichlet_prim_meshelasticity 
+F 24733 7 24726 24727 24728 24729 24730 24731 24732
+S 24734 6 1 0 0 7 1 24725 157035 40800006 3000 A 0 0 0 0 B 0 45 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 z_e_12082
+S 24735 6 1 0 0 7 1 24725 157045 40800006 3000 A 0 0 0 0 B 0 47 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 z_e_12084
+S 24736 6 1 0 0 7 1 24725 157055 40800006 3000 A 0 0 0 0 B 0 47 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 z_e_12086
+A 13 2 0 0 0 6 631 0 0 0 13 0 0 0 0 0 0 0 0 0 0 0
+A 15 2 0 0 0 6 632 0 0 0 15 0 0 0 0 0 0 0 0 0 0 0
+A 17 2 0 0 0 6 633 0 0 0 17 0 0 0 0 0 0 0 0 0 0 0
+A 68 1 0 0 0 58 686 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 71 1 0 0 0 67 688 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 114 2 0 0 0 7 723 0 0 0 114 0 0 0 0 0 0 0 0 0 0 0
+A 115 2 0 0 0 7 724 0 0 0 115 0 0 0 0 0 0 0 0 0 0 0
+A 118 1 0 1 0 76 727 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 124 1 0 3 0 82 749 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 130 1 0 3 0 88 751 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 134 1 0 5 0 94 753 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 284 2 0 0 21 6 809 0 0 0 284 0 0 0 0 0 0 0 0 0 0 0
+A 709 2 0 0 0 7 836 0 0 0 709 0 0 0 0 0 0 0 0 0 0 0
+A 1410 1 0 0 0 2674 7941 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 1881 2 0 0 1737 7 9030 0 0 0 1881 0 0 0 0 0 0 0 0 0 0 0
+A 2220 2 0 0 0 7 9353 0 0 0 2220 0 0 0 0 0 0 0 0 0 0 0
+A 12076 1 0 0 8893 6 24715 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 12077 7 0 0 11863 7 12076 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 12078 1 0 0 8913 7 24722 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 12079 1 0 0 8919 7 24724 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 12080 1 0 0 8916 7 24723 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 12081 1 0 0 8922 6 24726 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 12082 7 0 0 8639 7 12081 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 12083 1 0 0 8934 7 24734 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 12084 1 0 0 8936 7 24736 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+A 12085 1 0 0 8933 7 24735 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+Z
+J 133 1 1
+V 68 58 7 0
+S 0 58 0 0 0
+A 0 6 0 0 1 2 0
+J 134 1 1
+V 71 67 7 0
+S 0 67 0 0 0
+A 0 6 0 0 1 2 0
+J 29 1 1
+V 118 76 7 0
+R 0 79 0 0
+A 0 6 0 0 1 3 0
+J 75 1 1
+V 124 82 7 0
+R 0 85 0 0
+A 0 6 0 0 1 3 1
+A 0 6 0 0 1 15 1
+A 0 6 0 0 1 13 1
+A 0 6 0 0 1 17 0
+J 77 1 1
+V 130 88 7 0
+R 0 91 0 0
+A 0 6 0 0 1 3 1
+A 0 6 0 0 1 15 1
+A 0 6 0 0 1 13 1
+A 0 6 0 0 1 17 0
+J 80 1 1
+V 134 94 7 0
+R 0 97 0 0
+A 0 6 0 0 1 13 1
+A 0 6 0 0 1 17 0
+J 36 1 1
+V 1410 2674 7 0
+S 0 2674 0 0 0
+A 0 2653 0 0 1 68 0
+T 9420 3641 0 0 0 0
+A 9424 7 3653 0 1 2 1
+A 9423 7 0 1881 1 10 0
+T 9429 3658 0 0 0 0
+A 9433 7 3670 0 1 2 1
+A 9432 7 0 1881 1 10 0
+T 9438 3675 0 0 0 0
+A 9443 7 3687 0 1 2 1
+A 9442 7 0 2220 1 10 0
+T 9448 3692 0 0 0 0
+A 9453 7 3704 0 1 2 1
+A 9452 7 0 2220 1 10 0
+T 9458 3709 0 0 0 0
+A 9462 7 3721 0 1 2 1
+A 9461 7 0 1881 1 10 0
+T 9467 3726 0 0 0 0
+A 9472 7 3738 0 1 2 1
+A 9471 7 0 2220 1 10 0
+T 9477 3743 0 0 0 0
+A 9481 7 3755 0 1 2 1
+A 9480 7 0 1881 1 10 0
+T 9486 3760 0 0 0 0
+A 9491 7 3772 0 1 2 1
+A 9490 7 0 2220 1 10 0
+T 9496 3777 0 0 0 0
+A 9500 7 3789 0 1 2 1
+A 9499 7 0 1881 1 10 0
+T 9505 3794 0 0 0 0
+A 9509 7 3806 0 1 2 1
+A 9508 7 0 1881 1 10 0
+T 9514 3811 0 0 0 0
+A 9518 7 3823 0 1 2 1
+A 9517 7 0 1881 1 10 0
+T 9523 3828 0 0 0 0
+A 9527 7 3840 0 1 2 1
+A 9526 7 0 1881 1 10 0
+T 9532 3845 0 0 0 0
+A 9536 7 3857 0 1 2 1
+A 9535 7 0 1881 1 10 0
+T 9541 3862 0 0 0 0
+A 9545 7 3874 0 1 2 1
+A 9544 7 0 1881 1 10 0
+T 9550 3879 0 0 0 0
+A 9554 7 3891 0 1 2 1
+A 9553 7 0 1881 1 10 0
+T 9559 3896 0 0 0 0
+A 9563 7 3908 0 1 2 1
+A 9562 7 0 1881 1 10 0
+T 23066 7026 0 3 0 0
+A 23067 6 0 0 1 3 1
+A 23068 6 0 0 1 284 1
+A 23069 6 0 0 1 2 1
+A 23070 6 0 0 1 3 1
+A 23072 6 0 0 1 2 1
+A 23075 6 0 0 1 3 0
+Z

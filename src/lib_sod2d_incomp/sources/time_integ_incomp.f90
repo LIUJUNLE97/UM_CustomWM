@@ -335,7 +335,7 @@ module time_integ_incomp
 
       if (noBoundaries .eqv. .false.) then
          if(isMappedFaces.and.isMeshPeriodic) call copy_periodicNodes_for_mappedInlet_incomp(u(:,:,2))
-         call temporary_bc_routine_dirichlet_prim_incomp(npoin,nboun,bou_codes_nodes,lnbn_nodes,normalsAtNodes,u(:,:,2),u_buffer,uwall_wm) ! UMAIR WM 
+         call temporary_bc_routine_dirichlet_prim_incomp(npoin,nboun,bou_codes_nodes,lnbn_nodes,normalsAtNodes,u(:,:,2),u_buffer,uwall_wm,coord) ! UMAIR WM 
       end if
       if (flag_buffer_on .eqv. .true.) call updateBuffer_incomp(npoin,npoin_w,coord,lpoin_w,maskMapped,u(:,:,2),u_buffer)
 
@@ -388,16 +388,16 @@ module time_integ_incomp
                         
       if (noBoundaries .eqv. .false.) then
          if(isMappedFaces.and.isMeshPeriodic) call copy_periodicNodes_for_mappedInlet_incomp(u(:,:,2))
-         call temporary_bc_routine_dirichlet_prim_incomp(npoin,nboun,bou_codes_nodes,lnbn_nodes,normalsAtNodes,u(:,:,2),u_buffer,uwall_wm)  ! UMAIR WM 
+         call temporary_bc_routine_dirichlet_prim_incomp(npoin,nboun,bou_codes_nodes,lnbn_nodes,normalsAtNodes,u(:,:,2),u_buffer,uwall_wm,coord)  ! UMAIR WM 
       end if
 
       call conjGrad_veloc_incomp(igtime,1.0_rp/gamma0,save_logFile_next,noBoundaries,dt,nelem,npoin,npoin_w,npoin_o,nboun,connec,lpoin_w,lpoin_o,&
                                  invAtoIJK,gmshAtoI,gmshAtoJ,gmshAtoK,dlxigp_ip,He,gpvol,Ngp,dNgp,Ml,helem,mu_fluid,mu_e,mu_sgs,u(:,:,1),u(:,:,2),&
-                                 bou_codes_nodes,normalsAtNodes,u_buffer,uwall_wm) ! UMAIR WM
+                                 bou_codes_nodes,normalsAtNodes,u_buffer,uwall_wm,coord) ! UMAIR WM
 
       if (noBoundaries .eqv. .false.) then
          if(isMappedFaces.and.isMeshPeriodic) call copy_periodicNodes_for_mappedInlet_incomp(u(:,:,2))
-         call temporary_bc_routine_dirichlet_prim_incomp(npoin,nboun,bou_codes_nodes,lnbn_nodes,normalsAtNodes,u(:,:,2),u_buffer,uwall_wm)  ! UMAIR WM 
+         call temporary_bc_routine_dirichlet_prim_incomp(npoin,nboun,bou_codes_nodes,lnbn_nodes,normalsAtNodes,u(:,:,2),u_buffer,uwall_wm,coord)  ! UMAIR WM 
          !$acc kernels
          aux_omega(:,:,3) = aux_omega(:,:,1)
          aux_omega(:,:,1) = aux_omega(:,:,2)

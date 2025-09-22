@@ -1,0 +1,46 @@
+{
+	"sources" : 
+	[
+		{
+			"file" : "/scratch/junle/UM_Sod2d/sod2d_gitlab/gpu_barce_p4/_deps/gempa-subbuild/CMakeFiles/gempa-populate"
+		},
+		{
+			"file" : "/scratch/junle/UM_Sod2d/sod2d_gitlab/gpu_barce_p4/_deps/gempa-subbuild/CMakeFiles/gempa-populate.rule"
+		},
+		{
+			"file" : "/scratch/junle/UM_Sod2d/sod2d_gitlab/gpu_barce_p4/_deps/gempa-subbuild/CMakeFiles/gempa-populate-complete.rule"
+		},
+		{
+			"file" : "/scratch/junle/UM_Sod2d/sod2d_gitlab/gpu_barce_p4/_deps/gempa-subbuild/gempa-populate-prefix/src/gempa-populate-stamp/gempa-populate-build.rule"
+		},
+		{
+			"file" : "/scratch/junle/UM_Sod2d/sod2d_gitlab/gpu_barce_p4/_deps/gempa-subbuild/gempa-populate-prefix/src/gempa-populate-stamp/gempa-populate-configure.rule"
+		},
+		{
+			"file" : "/scratch/junle/UM_Sod2d/sod2d_gitlab/gpu_barce_p4/_deps/gempa-subbuild/gempa-populate-prefix/src/gempa-populate-stamp/gempa-populate-download.rule"
+		},
+		{
+			"file" : "/scratch/junle/UM_Sod2d/sod2d_gitlab/gpu_barce_p4/_deps/gempa-subbuild/gempa-populate-prefix/src/gempa-populate-stamp/gempa-populate-install.rule"
+		},
+		{
+			"file" : "/scratch/junle/UM_Sod2d/sod2d_gitlab/gpu_barce_p4/_deps/gempa-subbuild/gempa-populate-prefix/src/gempa-populate-stamp/gempa-populate-mkdir.rule"
+		},
+		{
+			"file" : "/scratch/junle/UM_Sod2d/sod2d_gitlab/gpu_barce_p4/_deps/gempa-subbuild/gempa-populate-prefix/src/gempa-populate-stamp/gempa-populate-patch.rule"
+		},
+		{
+			"file" : "/scratch/junle/UM_Sod2d/sod2d_gitlab/gpu_barce_p4/_deps/gempa-subbuild/gempa-populate-prefix/src/gempa-populate-stamp/gempa-populate-test.rule"
+		},
+		{
+			"file" : "/scratch/junle/UM_Sod2d/sod2d_gitlab/gpu_barce_p4/_deps/gempa-subbuild/gempa-populate-prefix/src/gempa-populate-stamp/gempa-populate-update.rule"
+		}
+	],
+	"target" : 
+	{
+		"labels" : 
+		[
+			"gempa-populate"
+		],
+		"name" : "gempa-populate"
+	}
+}

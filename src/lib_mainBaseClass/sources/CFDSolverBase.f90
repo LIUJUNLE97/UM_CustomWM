@@ -44,6 +44,7 @@ module mod_arrays
 
       ! Boundary velocities from custom wall model  ! UMAIR WM
       real(rp), allocatable :: uwall_wm(:,:)
+      ! real(rp), allocatable :: y_wall(:) ! Jim's changes
 
 end module mod_arrays
 
@@ -572,7 +573,9 @@ end subroutine CFDSolverBase_findFixPressure
                else if(value .eq. "bc_type_internal_intake") then
                   bouCodes2BCType(id) = bc_type_internal_intake  
                else if(value .eq. "bc_type_slip_wall_model_kth") then ! UMAIR WM
-                  bouCodes2BCType(id) = bc_type_slip_wall_model_kth                   
+                  bouCodes2BCType(id) = bc_type_slip_wall_model_kth  
+               else if(value .eq. "bc_type_slip_wall_robin") then  
+                  bouCodes2BCType(id) = bc_type_slip_wall_robin               
                end if
             else
                if(mpi_rank .eq. 0) then
